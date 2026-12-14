@@ -36,17 +36,18 @@ func getCurrentContext() *kubeContextInfo {
 	}
 
 	info.context = mergedConfig.CurrentContext
+	info.namespace = "default"
 
 	for k, c := range mergedConfig.Contexts {
-		if k == mergedConfig.CurrentContext {
+		if k == info.context {
 			info.cluster = c.Cluster
 			info.authInfo = c.AuthInfo
 
-			if len(c.Namespace) == 0 {
-				info.namespace = "default"
-			} else {
+			if len(c.Namespace) > 0 {
 				info.namespace = c.Namespace
 			}
+
+			break
 		}
 	}
 
@@ -67,7 +68,7 @@ func (c *Car) Init() {
 			Bg:   utils.GetEnv("GBT_CAR_KUBECTL_BG", defaultRootBg),
 			Fg:   utils.GetEnv("GBT_CAR_KUBECTL_FG", defaultRootFg),
 			Fm:   utils.GetEnv("GBT_CAR_KUBECTL_FM", defaultRootFm),
-			Text: utils.GetEnv("GBT_CAR_KUBECTL_FORMAT", " {{ Icon }} {{ Context }} "),
+			Text: utils.GetEnv("GBT_CAR_KUBECTL_FORMAT", " {{ Icon }} {{ Context }} ({{ Namespace }})"),
 		},
 		"Icon": {
 			Bg: utils.GetEnv(
