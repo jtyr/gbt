@@ -27,12 +27,12 @@ setup() {
 # bytes of the Unicode characters to fix the cursor position so the markers
 # differ from Go by design.
 strip_markers() {
-    sed -e $'s/\x01//g; s/\x02//g' -e 's/%{//g; s/%}//g' -e 's/\\\[//g; s/\\\]//g'
+    LC_ALL=C sed -e $'s/\x01//g; s/\x02//g' -e 's/%{//g; s/%}//g' -e 's/\\\[//g; s/\\\]//g'
 }
 
 # Shows every escape sequence on a separate line to get readable differences.
 readable() {
-    sed -e $'s/\x1b/\\n\\e/g' -e 's/$/\\n<EOL>/' | sed 's/\\n/\n/g'
+    LC_ALL=C awk '{ gsub(/\033/, "\n\\e"); print $0 "\n<EOL>" }'
 }
 
 # Runs both implementations with the given arguments and compares the output

@@ -21,7 +21,7 @@ function GbtCarAws() {
         profileSection="profile $defaultProfileText"
     fi
 
-    defaultRegionText=$(sed -nr "/^\[$profileSection\]/ { :l /^region[ ]*=/ { s/.*=[ ]*//; p; q;}; n; b l;}" "$configFile" 2>/dev/null)
+    defaultRegionText=$(GbtIniValue "$configFile" "$profileSection" region)
 
     GbtDecorateUnicode "${GBT_CAR_AWS_ICON_TEXT-\xef\x94\xad}"
     local defaultIconText=$GBT__RETVAL

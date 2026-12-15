@@ -152,6 +152,40 @@ function GbtGetFormat() {
 }
 
 
+# Prints the value of the key from the section of an INI file. It's written in
+# pure Bash to be portable.
+function GbtIniValue() {
+    local file=$1
+    local section=$2
+    local key=$3
+
+    local line name value
+    local inSection=0
+
+    [ -r "$file" ] || return 0
+
+    while IFS= read -r line || [ -n "$line" ]; do
+        if [[ $line =~ ^[[:space:]]*\[(.*)\][[:space:]]*$ ]]; then
+            if [[ ${BASH_REMATCH[1]} == "$section" ]]; then
+                inSection=1
+            else
+                inSection=0
+            fi
+        elif [[ $inSection == 1 ]] && [[ $line =~ ^[[:space:]]*([^=]*[^=[:space:]])[[:space:]]*=[[:space:]]*(.*)$ ]]; then
+            name=${BASH_REMATCH[1]}
+            value=${BASH_REMATCH[2]}
+
+            if [[ $name == "$key" ]]; then
+                # Trim the trailing white spaces
+                echo "${value%"${value##*[![:space:]]}"}"
+
+                return 0
+            fi
+        fi
+    done < "$file"
+}
+
+
 function GbtDecorateUnicode() {
     local unicode=$1
 

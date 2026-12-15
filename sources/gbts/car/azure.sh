@@ -24,11 +24,11 @@ function GbtCarAzure() {
         configFile="$confDir/config"
 
         # Get the current Cloud Name
-        cloudText=$(sed -nr "/^\[cloud\]/ { :l /^name[ ]*=/ { s/.*=[ ]*//; p; q;}; n; b l;}" "$configFile" 2>/dev/null)
+        cloudText=$(GbtIniValue "$configFile" cloud name)
 
         # Get the default Resource Group
         if [ -z "$defaultsGroupText" ]; then
-            defaultsGroupText=$(sed -nr "/^\[defaults\]/ { :l /^group[ ]*=/ { s/.*=[ ]*//; p; q;}; n; b l;}" "$configFile" 2>/dev/null)
+            defaultsGroupText=$(GbtIniValue "$configFile" defaults group)
         fi
 
         if [ -z "$cloudText" ]; then
@@ -41,14 +41,14 @@ function GbtCarAzure() {
     if [[ -n $cloudText ]]; then
         cloudsConfigFile="$confDir/clouds.config"
 
-        subscrId=$(sed -nr "/^\[$cloudText\]/ { :l /^subscription[ ]*=/ { s/.*=[ ]*//; p; q;}; n; b l;}" "$cloudsConfigFile" 2>/dev/null)
+        subscrId=$(GbtIniValue "$cloudsConfigFile" "$cloudText" subscription)
 
         # Get the Subscription Name, User Name, User Type and State
         if [ -n "$subscrId" ]; then
             azureProfileFile="$confDir/azureProfile.json"
 
             # Flatten the JSON and extract just the matching record
-            record=$(sed -r -e 's/^.[^[]+\[//' -e 's/\]}$//' -e 's/"user": \{"name"/"user_name"/g' -e 's/"type"(: ".[^"]+")\}/"user_type"\1/g' -e 's/.*("id": "'"$subscrId"'".[^}]*).*/ \1/' "$azureProfileFile" 2>/dev/null)
+            record=$(sed -E -e 's/^.[^[]+\[//' -e 's/\]}$//' -e 's/"user": \{"name"/"user_name"/g' -e 's/"type"(: ".[^"]+")\}/"user_type"\1/g' -e 's/.*("id": "'"$subscrId"'".[^}]*).*/ \1/' "$azureProfileFile" 2>/dev/null)
 
             # Check if we got valid record and extract individual values
             if [[ ${record:0:1} != '{' ]]; then

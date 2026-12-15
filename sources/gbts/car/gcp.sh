@@ -29,11 +29,11 @@ function GbtCarGcp() {
     local configFile="$configDir/configurations/config_$defaultConfigText"
 
     if [ -z "$defaultAccountText" ]; then
-        defaultAccountText=$(sed -nr "/^\[core\]/ { :l /^account[ ]*=/ { s/.*=[ ]*//; p; q;}; n; b l;}" "$configFile" 2>/dev/null)
+        defaultAccountText=$(GbtIniValue "$configFile" core account)
     fi
 
     if [ -z "$defaultProjectText" ]; then
-        defaultProjectText=$(sed -nr "/^\[core\]/ { :l /^project[ ]*=/ { s/.*=[ ]*//; p; q;}; n; b l;}" "$configFile" 2>/dev/null)
+        defaultProjectText=$(GbtIniValue "$configFile" core project)
     fi
 
     if [ -n "$GBT_CAR_GCP_PROJECT_ALIASES" ]; then

@@ -10,6 +10,26 @@ setup() {
     setup_env
 }
 
+@test "INI value is read from the section" {
+    write_file test.ini \
+        'key = top' \
+        '[one]' \
+        'other = x' \
+        '[two]' \
+        '  key  =  a = b  ' \
+        'key = second' \
+        '[three]' \
+        'key=c'
+
+    source "$GBT__HOME/sources/gbts/car/_common.sh"
+
+    [ "$(GbtIniValue test.ini two key)" = 'a = b' ]
+    [ "$(GbtIniValue test.ini three key)" = 'c' ]
+    [ "$(GbtIniValue test.ini one key)" = '' ]
+    [ "$(GbtIniValue test.ini missing key)" = '' ]
+    [ "$(GbtIniValue missing.ini two key)" = '' ]
+}
+
 @test "status is hidden on success" {
     export GBT_CARS=status
 
