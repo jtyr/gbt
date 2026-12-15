@@ -249,6 +249,8 @@ func TestGetColor(t *testing.T) {
 		{name: "red", isFg: false, expectedOutput: "%{\x1b[48;5;1m%}", shell: "zsh"},
 		{name: "red", isFg: false, expectedOutput: "\001\x1b[48;5;1m\002", shell: "bash"},
 		{name: "red", isFg: false, expectedOutput: "\x1b[48;5;1m", shell: "plain"},
+		{name: "red", isFg: false, expectedOutput: "\x1b[48;5;1m", shell: "pwsh"},
+		{name: "red", isFg: false, expectedOutput: "\x1b[48;5;1m", shell: "powershell"},
 		{name: "red", isFg: false, expectedOutput: "\\[\\e[48;5;1m\\]", shell: "_bash"},
 		{name: "red", isFg: true, expectedOutput: "%{\x1b[38;5;1m%}", shell: "zsh"},
 		{name: "red", isFg: true, expectedOutput: "\001\x1b[38;5;1m\002", shell: "bash"},

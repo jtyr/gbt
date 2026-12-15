@@ -211,7 +211,7 @@ function GbtDecorateShell() {
         GBT__RETVAL="%{${seq}%}"
     elif [[ $GBT_SHELL == '_bash' ]]; then
         GBT__RETVAL="\\[${seq}\\]"
-    elif [[ $GBT_SHELL == 'plain' ]]; then
+    elif [[ $GBT_SHELL =~ ^(plain|pwsh|powershell)$ ]]; then
         GBT__RETVAL="$seq"
     else
         # bash

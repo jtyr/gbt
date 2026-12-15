@@ -21,6 +21,46 @@ alias gbt___sudo=gbt_sudo
 alias gbt___su=gbt_su
 ```
 
+PowerShell
+----------
+
+The PowerShell implementation is in the `gbts.ps1` file and the forwarding of
+the prompt in the `cmd/local.ps1` file:
+
+```powershell
+$Env:GBT__HOME = '/path/to/gbt'
+
+### Local prompt
+. "$Env:GBT__HOME/sources/gbts/gbts.ps1"
+
+function prompt {
+    $rc = GbtExitCode $? $LASTEXITCODE
+    Write-Host -NoNewline (GbtMain $rc)
+    return [char]0
+}
+
+### Prompt forwarding
+. "$Env:GBT__HOME/sources/gbts/cmd/local.ps1"
+
+# Remote aliases
+Set-Alias gbt___sudo gbt_sudo
+Set-Alias gbt___su gbt_su
+```
+
+The settings below are the same for PowerShell (as `$Env:` variables) with
+these differences:
+
+- `GBT__SSH_IGNORE` can be set as a global array (`$GBT__SSH_IGNORE = @('myhost1',
+  'myhost2')`) or as a space-separated env var.
+- `GBT__SOURCE_MINIMIZE`, `GBT__SOURCE_COMPRESS`, `GBT__SOURCE_MD5_LOCAL` and
+  `GBT__SOURCE_BASE64_LOCAL` are not used as the code is minimized, compressed
+  and encoded by PowerShell itself.
+- The local MySQL prompt uses the PowerShell theme
+  (`theme/mysql/default.ps1`). Use `GBT__THEME_MYSQL_PS` to set your own one.
+
+The cars are defined by the models generated from the Go code. Run `task
+psmodel` after changing the models of the cars in the Go code.
+
 Additional settings
 -------------------
 
@@ -44,7 +84,8 @@ export GBT__PLUGINS_REMOTE='docker,mysql,screen,ssh,su,sudo,vagrant'
 # List of plugins to pack for local commands
 export GBT__PLUGINS_LOCAL='docker,mysql,screen,ssh,su,sudo,vagrant'
 
-# Change default name of the alias for SSH (similarly of other plugins)
+# Change default name of the alias for SSH (similarly of other plugins, e.g.
+# GBT__GSSH_ALIAS)
 export GBT__SSH_ALIAS='sssh'
 
 # Unalias some of the remotely created aliases

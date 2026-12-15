@@ -76,3 +76,50 @@ jobs:
 
       - name: Run Bats tests
         run: bats --print-output-on-failure tests
+
+  pwsh-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Run PSScriptAnalyzer
+        shell: pwsh
+        run: ./tests/pwsh/Run.ps1 -Lint
+
+  pester:
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - macos-latest
+          - windows-latest
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      - name: Install Bash v5 and md5sum (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          brew install bash coreutils
+          echo "$(brew --prefix)/bin" >> "$GITHUB_PATH"
+          echo "$(brew --prefix coreutils)/libexec/gnubin" >> "$GITHUB_PATH"
+
+      - name: Run Pester tests
+        shell: pwsh
+        run: ./tests/pwsh/Run.ps1
+
+      - name: Render the prompt in Windows PowerShell 5.1
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $Env:GBT_CARS = 'Status, Os, Hostname, Dir, Git, Sign, Time, ExecTime, Aws, Gcp, Azure, Kubectl, PyVirtEnv, Custom'
+          . ./sources/gbts/gbts.ps1
+          $prompt = GbtMain 1
+          if (-not $prompt.Contains('gbt')) { throw "Unexpected prompt: $prompt" }
+          $prompt

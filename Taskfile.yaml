@@ -61,6 +61,7 @@ tasks:
     cmds:
       - task: test:go
       - task: test:bats
+      - task: test:pester
 
   test:go:
     desc: Run the Go tests
@@ -71,6 +72,11 @@ tasks:
     desc: Run the Bats tests of the Bash implementation
     cmds:
       - bats {{.CLI_ARGS | default "tests"}}
+
+  test:pester:
+    desc: Run the Pester tests of the PowerShell implementation
+    cmds:
+      - pwsh -NoProfile -File tests/pwsh/Run.ps1 {{.CLI_ARGS}}
 
   cover:
     desc: Generate the Go test coverage report
@@ -83,13 +89,24 @@ tasks:
     cmds:
       - go run ./tools/schema -o schema/config.json
 
+  psmodel:
+    desc: Generate the models of the cars for the PowerShell implementation
+    cmds:
+      - go run ./tools/psmodel -o sources/gbts/car/_models.ps1
+
   lint:
-    desc: Run all the linters via pre-commit
+    desc: Run all the linters
     cmds:
       - pre-commit run --all-files
+      - task: lint:pwsh
     env:
       # Tests run by the test task
       SKIP: go-test,bats
+
+  lint:pwsh:
+    desc: Run PSScriptAnalyzer on the PowerShell implementation
+    cmds:
+      - pwsh -NoProfile -File tests/pwsh/Run.ps1 -Lint
 
   clean:
     desc: Remove the build artifacts

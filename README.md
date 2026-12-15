@@ -213,8 +213,8 @@ the PowerShell profile file (`echo $profile`):
 ```powershell
 function prompt {
     $rc = [int]$(-Not $?)
-    $Env:GBT_SHELL = 'plain'
-    $Env:PWD = get-location
+    $Env:GBT_SHELL = 'pwsh'
+    $Env:PWD = Get-Location
     $Env:GBT_CAR_CUSTOM_EXECUTOR='powershell.exe'
     $Env:GBT_CAR_CUSTOM_EXECUTOR_PARAM='-Command'
     $gbt_output = & @({gbt $rc},{gbt.exe $rc})[$PSVersionTable.PSVersion.Major -lt 6 -or $IsWindows] | Out-String
@@ -224,6 +224,23 @@ function prompt {
 }
 # Needed only on Windows
 [console]::InputEncoding = [console]::OutputEncoding = New-Object System.Text.UTF8Encoding
+```
+
+GBT can be also used in PowerShell without the binary. The PowerShell
+implementation generates the same prompt like the binary and works in
+PowerShell 5.1 and above. It also loads the [config file](#config-file) if the
+binary is available. It's slower than the binary, so use it only if you cannot
+install the binary:
+
+```powershell
+. /usr/share/gbt/sources/gbts/gbts.ps1
+
+function prompt {
+    # Must be called first to get the exit code of the last command
+    $rc = GbtExitCode $? $LASTEXITCODE
+    Write-Host -NoNewline (GbtMain $rc)
+    return [char]0
+}
 ```
 
 ---
@@ -1166,6 +1183,21 @@ be loaded in the shell:
 source /usr/share/gbt/sources/exectime/bash.sh
 # For ZSH
 source /usr/share/gbt/sources/exectime/zsh.sh
+```
+
+In PowerShell, the `GbtExitCode` function from the PowerShell implementation
+(see [Activation](#activation)) sets the start time of the last command from
+the command history. When using the binary, it can be set like this:
+
+```powershell
+function prompt {
+    $rc = [int]$(-Not $?)
+    $last = Get-History -Count 1
+    if ($last) {
+        $Env:GBT_CAR_EXECTIME_SECS = ([DateTimeOffset]$last.StartExecutionTime).ToUnixTimeMilliseconds() / 1000
+    }
+    # ... the rest of the prompt function
+}
 ```
 
 On macOS the `date` command does not support `%N` format for milliseconds and
@@ -2917,6 +2949,14 @@ default `docker`, `gssh`, `kubectl`, `mysql`, `screen`, `ssh`, `su`, `sudo` and
 `vagrant`). Then just SSH to some remote server or enter some Docker container
 (even via `kubectl`) or Vagrant box and you should get GBT prompt there.
 
+In PowerShell, load the PowerShell version of the forwarding instead. The
+remote side runs the same Bash scripts, so Bash must be available there:
+
+```powershell
+$Env:GBT__HOME = '/usr/share/gbt'
+. "$Env:GBT__HOME/sources/gbts/cmd/local.ps1"
+```
+
 If you want to have some of the default aliase available only on the remote
 site, just un-alias them locally:
 
@@ -2930,6 +2970,12 @@ following alias and it will be automatically forwarded:
 
 ```shell
 alias gbt___ll='ls -l'
+```
+
+In PowerShell, the aliases are forwarded the same way:
+
+```powershell
+Set-Alias gbt___sudo gbt_sudo
 ```
 
 The idea behind prompt forwarding is coming from Vladimir Babichev
@@ -3029,6 +3075,7 @@ export GBT__SOURCE_BASE64_DEC='-D'
   unicode characters](https://bugs.mysql.com/89359) for MySQL is broken in MySQL
   5.6 and above. But it works just fine in all versions of Percona and MariaDB.
 - Plugins `su` and `sudo` are not supported on MacOS.
+- Plugins `screen`, `su` and `sudo` are not supported in PowerShell on Windows.
 
 TODO
 ----

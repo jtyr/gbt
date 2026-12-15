@@ -71,10 +71,11 @@ stub_ssh() {
 
 @test "aliases can be renamed or disabled" {
     export GBT__SSH_ALIAS=myssh
-    export GBT__PLUGINS_LOCAL=ssh
+    export GBT__GSSH_ALIAS=mygssh
+    export GBT__PLUGINS_LOCAL=ssh,gssh
 
     run fwd alias
-    [ "$output" = "alias myssh='gbt_ssh'" ]
+    [ "$output" = "alias mygssh='gbt_gssh'"$'\n'"alias myssh='gbt_ssh'" ]
 
     export GBT__AUTO_ALIASES=0
 

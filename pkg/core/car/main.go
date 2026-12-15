@@ -354,7 +354,7 @@ func decorateShell(seq, shell string) (ret string) {
 		ret = fmt.Sprintf("%%{%s%%}", seq)
 	case "_bash":
 		ret = fmt.Sprintf("\\[%s\\]", seq)
-	case "plain":
+	case "plain", "pwsh", "powershell":
 		ret = seq
 	default:
 		// bash
