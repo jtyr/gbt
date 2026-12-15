@@ -376,7 +376,7 @@
                   "description": "Formatting of the `{{ Icon }}` element. (GBT_CAR_AWS_ICON_FM)"
                 },
                 "text": {
-                  "description": "Text content of the `{{ Icon }}` element. Default: `` (GBT_CAR_AWS_ICON_TEXT)",
+                  "description": "Text content of the `{{ Icon }}` element. Default: `` (GBT_CAR_AWS_ICON_TEXT)",
                   "type": [
                     "string",
                     "number"
@@ -584,7 +584,7 @@
                   "description": "Formatting of the `{{ Icon }}` element. (GBT_CAR_AZURE_ICON_FM)"
                 },
                 "text": {
-                  "description": "Text content of the `{{ Icon }}` element. Default: `ﴃ` (GBT_CAR_AZURE_ICON_TEXT)",
+                  "description": "Text content of the `{{ Icon }}` element. Default: `` (GBT_CAR_AZURE_ICON_TEXT)",
                   "type": [
                     "string",
                     "number"

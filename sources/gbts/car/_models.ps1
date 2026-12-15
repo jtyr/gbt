@@ -9,7 +9,7 @@ function GbtModelAws {
             Bg = (GbtSetting 'GBT_CAR_AWS_ICON_BG' (GbtSetting 'GBT_CAR_AWS_BG' $defaultRootBg))
             Fg = (GbtSetting 'GBT_CAR_AWS_ICON_FG' (GbtSetting 'GBT_CAR_AWS_FG' $defaultRootFg))
             Fm = (GbtSetting 'GBT_CAR_AWS_ICON_FM' (GbtSetting 'GBT_CAR_AWS_FM' $defaultRootFm))
-            Text = (GbtSetting 'GBT_CAR_AWS_ICON_TEXT' ('' + [char]0xF52D))
+            Text = (GbtSetting 'GBT_CAR_AWS_ICON_TEXT' ('' + [char]0xF270))
         }
         'Profile' = @{
             Bg = (GbtSetting 'GBT_CAR_AWS_PROFILE_BG' (GbtSetting 'GBT_CAR_AWS_BG' $defaultRootBg))
@@ -56,7 +56,7 @@ function GbtModelAzure {
             Bg = (GbtSetting 'GBT_CAR_AZURE_ICON_BG' (GbtSetting 'GBT_CAR_AZURE_BG' $defaultRootBg))
             Fg = (GbtSetting 'GBT_CAR_AZURE_ICON_FG' (GbtSetting 'GBT_CAR_AZURE_FG' $defaultRootFg))
             Fm = (GbtSetting 'GBT_CAR_AZURE_ICON_FM' (GbtSetting 'GBT_CAR_AZURE_FM' $defaultRootFm))
-            Text = (GbtSetting 'GBT_CAR_AZURE_ICON_TEXT' ('' + [char]0xFD03))
+            Text = (GbtSetting 'GBT_CAR_AZURE_ICON_TEXT' ('' + [char]0xEBD8))
         }
         'Sep' = @{
             Bg = (GbtSetting 'GBT_CAR_AZURE_SEP_BG' (GbtSetting 'GBT_SEPARATOR_BG' $defaultSep))

@@ -6,7 +6,7 @@ It's inspired by the [Oh My ZSH](https://github.com/robbyrussell/oh-my-zsh)
 [Bullet Train](https://github.com/caiogondim/bullet-train.zsh) theme but runs
 significantly faster.
 
-![Demo](https://raw.githubusercontent.com/jtyr/gbt/master/images/demo.gif "Demo")
+![Demo](https://raw.githubusercontent.com/jtyr/gbt/main/images/demo.gif "Demo")
 
 GBT comes with an interesting feature called
 [prompt forwarding](#prompt-forwarding) which allows to forward user-defined
@@ -14,15 +14,14 @@ prompt to a remote machine and have the same-looking prompt across all machines
 via SSH but also in Docker, Kubectl, Vagrant, MySQL or in Screen without the
 need to install anything remotely.
 
-![Prompt forwarding demo](https://raw.githubusercontent.com/jtyr/gbt/master/images/prompt_forwarding.gif "Prompt forwarding demo")
+![Prompt forwarding demo](https://raw.githubusercontent.com/jtyr/gbt/main/images/prompt_forwarding.gif "Prompt forwarding demo")
 
 All the above works well on Linux (Terminator, Konsole, Gnome Terminal), Mac
 (Terminal, iTerm), Android (Termux) and Windows (PowerShell, Windows Terminal).
 
-[![Release](https://img.shields.io/github/release/jtyr/gbt.svg)](https://github.com/jtyr/gbt/releases)
-[![Build status](https://travis-ci.org/jtyr/gbt.svg?branch=master)](https://travis-ci.org/jtyr/gbt)
-[![Coverage Status](https://coveralls.io/repos/github/jtyr/gbt/badge.svg?branch=master)](https://coveralls.io/github/jtyr/gbt?branch=master)
-[![Packagecloud](https://img.shields.io/badge/%E2%98%81-Packagecloud-707aed.svg)](https://packagecloud.io/gbt/release)
+[![Release](https://img.shields.io/github/v/release/jtyr/gbt)](https://github.com/jtyr/gbt/releases/latest)
+[![Build status](https://github.com/jtyr/gbt/actions/workflows/pr.yaml/badge.svg?branch=main)](https://github.com/jtyr/gbt/actions/workflows/pr.yaml?query=branch%3Amain)
+[![Coverage status](https://coveralls.io/repos/github/jtyr/gbt/badge.svg?branch=main)](https://coveralls.io/github/jtyr/gbt?branch=main)
 
 Table of contents
 -----------------
@@ -30,12 +29,13 @@ Table of contents
 - [Setup](#setup)
   - [Installation](#installation)
     - [Arch Linux](#arch-linux)
-    - [CentOS/RHEL](#centosrhel)
+    - [Fedora/CentOS/RHEL](#fedoracentosrhel)
     - [Ubuntu/Debian](#ubuntudebian)
     - [Mac](#mac)
     - [Windows](#windows)
     - [Android](#android)
     - [From the source code](#from-the-source-code)
+    - [Verification](#verification)
   - [Activation](#activation)
   - [Fonts and colors](#fonts-and-colors)
 - [Configuration](#configuration)
@@ -79,56 +79,49 @@ terminal (optional).
 
 #### Arch Linux
 
+Using an [AUR helper](https://wiki.archlinux.org/title/AUR_helpers) (e.g.
+[`yay`](https://github.com/Jguer/yay)):
+
 ```shell
-yaourt -S gbt
+yay -S gbt
 ```
 
 Or install `gbt-git` if you would like to run the latest greatest from the
-`master` branch.
+`main` branch.
 
-#### CentOS/RHEL
+#### Fedora/CentOS/RHEL
 
-Packages hosted by [Packagecloud](https://packagecloud.io/gbt/release):
+Download the RPM package for your architecture from the [latest
+release](https://github.com/jtyr/gbt/releases/latest) and install it:
 
 ```shell
-echo '[gbt]
-name=GBT YUM repo
-baseurl=https://packagecloud.io/gbt/release/el/7/$basearch
-gpgkey=https://packagecloud.io/gbt/release/gpgkey
-       https://packagecloud.io/gbt/release/gpgkey/gbt-release-4C6E79EFF45439B6.pub.gpg
-gpgcheck=1
-repo_gpgcheck=1' | sudo tee /etc/yum.repos.d/gbt.repo >/dev/null
-sudo yum install gbt
+# Import the key used to sign the packages
+sudo rpm --import https://github.com/jtyr/gbt/releases/latest/download/gbt-signing-key.asc
+# Use the version of the latest release
+sudo dnf install https://github.com/jtyr/gbt/releases/download/v2.1.0/gbt-2.1.0-1.x86_64.rpm
 ```
-
-Use the exact repository definition from above for all RedHat-based
-distribution regardless its version.
 
 #### Ubuntu/Debian
 
-Packages hosted by [Packagecloud](https://packagecloud.io/gbt/release):
+Download the DEB package for your architecture from the [latest
+release](https://github.com/jtyr/gbt/releases/latest) and install it:
 
 ```shell
-curl -L https://packagecloud.io/gbt/release/gpgkey | sudo apt-key add -
-echo 'deb https://packagecloud.io/gbt/release/ubuntu/ xenial main' | sudo tee /etc/apt/sources.list.d/gbt.list >/dev/null
-sudo apt-get update
-sudo apt-get install gbt
+# Use the version of the latest release
+curl -LO https://github.com/jtyr/gbt/releases/download/v2.1.0/gbt_2.1.0_amd64.deb
+sudo apt install ./gbt_2.1.0_amd64.deb
 ```
-
-Use the exact repository definition from above for all Debian-based
-distribution regardless its version.
 
 #### Mac
 
 Using [`brew`](https://brew.sh):
 
 ```shell
-brew tap jtyr/repo
-brew install gbt
+brew install --cask jtyr/repo/gbt
 ```
 
 Or install `gbt-git` if you would like to run the latest greatest from the
-`master` branch:
+`main` branch:
 
 ```shell
 brew tap jtyr/repo
@@ -149,8 +142,9 @@ Using [`scoop`](https://scoop.sh):
 scoop install gbt
 ```
 
-Or manually by copying the `gbt.exe` file into a directory listed in the `PATH`
-environment variable (e.g. `C:\Windows\system32`).
+Or manually by copying the `gbt.exe` file from the archive of the [latest
+release](https://github.com/jtyr/gbt/releases/latest) into a directory listed
+in the `PATH` environment variable.
 
 #### Android
 
@@ -164,23 +158,26 @@ apt install gbt
 
 #### From the source code
 
-Make sure [Go](https://golang.org) is installed and then run the following on
-Linux and Mac:
+Make sure [Go](https://go.dev) is installed and then run:
 
 ```shell
-mkdir ~/go
-export GOPATH=~/go
-export PATH="$PATH:$GOPATH/bin"
-go get github.com/jtyr/gbt/cmd/gbt
+go install github.com/jtyr/gbt/cmd/gbt@latest
 ```
 
-Or the following on Windows using PowerShell:
+The binary is installed into the `bin` directory of `go env GOPATH`. Clone the
+repository to get the [themes](themes) and the [sources](sources) (e.g. for the
+[prompt forwarding](#prompt-forwarding)).
 
-```powershell
-mkdir ~/go
-$Env:GOPATH = '~/go'
-$Env:PATH = "~/go/bin;$Env:PATH"
-go install github.com/jtyr/gbt/cmd/gbt@latest
+#### Verification
+
+The checksums of all the release files are signed by the [GPG
+key](https://github.com/jtyr/gbt/releases/latest/download/gbt-signing-key.asc)
+which is also used to sign the DEB and RPM packages:
+
+```shell
+curl -L https://github.com/jtyr/gbt/releases/latest/download/gbt-signing-key.asc | gpg --import
+gpg --verify gbt-2.1.0-checksums-sha256.txt.sig gbt-2.1.0-checksums-sha256.txt
+sha256sum --check --ignore-missing gbt-2.1.0-checksums-sha256.txt
 ```
 
 ---
@@ -248,46 +245,39 @@ function prompt {
 ### Fonts and colors
 
 Although GBT can be configured to use only ASCII characters (see
-[`basic`](blob/master/themes/basic.sh) theme), the default configuration uses
+[`basic`](themes/basic.sh) theme), the default configuration uses
 some UTF-8 characters which require special font. In order to display all
 characters of the default prompt correctly, the shell should support UTF-8 and
-[Nerd](https://github.com/ryanoasis/nerd-fonts) fonts (or at least the
-[DejaVuSansMono
-Nerd](https://github.com/ryanoasis/nerd-fonts/tree/master/patched-fonts/DejaVuSansMono/Regular/complete)
-font) should be installed. On Linux, you can install it like this:
+[Nerd](https://github.com/ryanoasis/nerd-fonts) fonts v2.2 or above (or at
+least the [DejaVuSansMono Nerd](https://www.nerdfonts.com/font-downloads) font)
+should be installed. On Linux, you can install it like this:
 
 ```shell
-mkdir ~/.fonts
-curl -L -o ~/.fonts/DejaVuSansMonoNerdFontCompleteMono.ttf https://github.com/ryanoasis/nerd-fonts/raw/master/patched-fonts/DejaVuSansMono/Regular/complete/DejaVu%20Sans%20Mono%20Nerd%20Font%20Complete%20Mono.ttf
+mkdir -p ~/.local/share/fonts
+curl -L https://github.com/ryanoasis/nerd-fonts/releases/latest/download/DejaVuSansMono.tar.xz | tar -xJ -C ~/.local/share/fonts
 fc-cache
 ```
 
 On Mac, it can be installed via `brew`:
 
 ```shell
-brew tap homebrew/cask-fonts
 brew install --cask font-dejavu-sans-mono-nerd-font
 ```
 
-On Windows, it can be installed via `choco`:
-
-```powershell
-choco install font-nerd-DejaVuSansMono
-```
-
-Or via `scoop`:
+On Windows, it can be installed via `scoop`:
 
 ```powershell
 scoop bucket add nerd-fonts
 scoop install DejaVuSansMono-NF
 ```
 
-Or just [download](https://github.com/ryanoasis/nerd-fonts/raw/master/patched-fonts/DejaVuSansMono/Regular/complete/DejaVu%20Sans%20Mono%20Nerd%20Font%20Complete%20Mono%20Windows%20Compatible.ttf)
-the font, open it and then install it.
+Or just [download](https://github.com/ryanoasis/nerd-fonts/releases/latest/download/DejaVuSansMono.zip)
+the fonts, open the `DejaVuSansMNerdFontMono-Regular.ttf` file and then install
+it.
 
 Once the font is installed, it has to be set in the terminal application to
-render all prompt characters correctly. Search for the font name `DejaVuSansMono
-Nerd Font Mono` on Linux and Mac and `DejaVuSansMono NF` on Windows.
+render all prompt characters correctly. Search for the font name `DejaVuSansM
+Nerd Font Mono`.
 
 In order to have the Nerd font in Termux on Android, you have to install
 [Termux:Styling](https://play.google.com/store/apps/details?id=com.termux.styling)
@@ -639,7 +629,7 @@ configuration.
 
   Formatting of the `{{ Icon }}` element.
 
-- `GBT_CAR_AWS_ICON_TEXT=''`
+- `GBT_CAR_AWS_ICON_TEXT=''`
 
   Text content of the `{{ Icon }}` element.
 
@@ -732,7 +722,7 @@ configuration.
 
   Formatting of the `{{ Icon }}` element.
 
-- `GBT_CAR_AZURE_ICON_TEXT='ﴃ'`
+- `GBT_CAR_AZURE_ICON_TEXT=''`
 
   Text content of the `{{ Icon }}` element.
 

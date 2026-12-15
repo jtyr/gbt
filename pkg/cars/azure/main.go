@@ -154,7 +154,7 @@ func (c *Car) Init() {
 			Fm: c.Setting(
 				"GBT_CAR_AZURE_ICON_FM", c.Setting(
 					"GBT_CAR_AZURE_FM", defaultRootFm)),
-			Text: c.Setting("GBT_CAR_AZURE_ICON_TEXT", "\ufd03"),
+			Text: c.Setting("GBT_CAR_AZURE_ICON_TEXT", "\uebd8"),
 		},
 		"Cloud": {
 			Bg: c.Setting(

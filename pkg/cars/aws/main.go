@@ -63,7 +63,7 @@ func (c *Car) Init() {
 			Fm: c.Setting(
 				"GBT_CAR_AWS_ICON_FM", c.Setting(
 					"GBT_CAR_AWS_FM", defaultRootFm)),
-			Text: c.Setting("GBT_CAR_AWS_ICON_TEXT", "\uf52d"),
+			Text: c.Setting("GBT_CAR_AWS_ICON_TEXT", "\uf270"),
 		},
 		"Profile": {
 			Bg: c.Setting(

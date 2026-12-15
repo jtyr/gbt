@@ -23,7 +23,7 @@ function GbtCarAws() {
 
     defaultRegionText=$(GbtIniValue "$configFile" "$profileSection" region)
 
-    GbtDecorateUnicode "${GBT_CAR_AWS_ICON_TEXT-\xef\x94\xad}"
+    GbtDecorateUnicode "${GBT_CAR_AWS_ICON_TEXT-\xef\x89\xb0}"
     local defaultIconText=$GBT__RETVAL
 
     # shellcheck disable=SC2034,SC2154
