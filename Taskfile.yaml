@@ -56,6 +56,16 @@ tasks:
     cmds:
       - go build -ldflags="{{.LDFLAGS}}" -o {{.BIN_DIR}}/gbt_{{.GOOS}}_{{.GOARCH}}{{.EXT}} ./cmd/gbt
 
+  release:snapshot:
+    desc: Build the release artifacts locally without publishing them
+    env:
+      GPG_KEY_FILE: ""
+      GPG_PUBLIC_KEY_FILE: /dev/null
+      HOMEBREW_TAP_TOKEN: none
+      AUR_SSH_KEY: none
+    cmds:
+      - goreleaser release --snapshot --clean --skip=sign
+
   test:
     desc: Run all the tests
     cmds:
@@ -111,4 +121,4 @@ tasks:
   clean:
     desc: Remove the build artifacts
     cmds:
-      - rm -rf {{.BIN_DIR}} coverage.out
+      - rm -rf {{.BIN_DIR}} coverage.out dist

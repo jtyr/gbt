@@ -1,0 +1,124 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - v[0-9]+.[0-9]+.[0-9]+
+      - v[0-9]+.[0-9]+.[0-9]+-*
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      - name: Run Go tests
+        run: go test -race ./...
+
+  release:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      - name: Get the version
+        id: version
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [[ $version == *-* ]]; then
+            echo 'prerelease=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'prerelease=false' >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Import the GPG key
+        id: gpg
+        uses: crazy-max/ghaction-import-gpg@a5df6135843fedd691afbe38f541d68ee155b7fb # v7.1.0
+        with:
+          gpg_private_key: ${{ secrets.GPG_PRIVATE_KEY }}
+          passphrase: ${{ secrets.GPG_PASSPHRASE }}
+
+      - name: Export the GPG keys for the packages
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+        run: |
+          printf '%s\n' "$GPG_PRIVATE_KEY" > "$RUNNER_TEMP/gpg.key"
+          gpg --armor --export '${{ steps.gpg.outputs.fingerprint }}' > "$RUNNER_TEMP/gpg.pub"
+
+      - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+        with:
+          distribution: goreleaser
+          version: ~> v2
+          args: release --clean
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GPG_FINGERPRINT: ${{ steps.gpg.outputs.fingerprint }}
+          GPG_KEY_FILE: ${{ runner.temp }}/gpg.key
+          GPG_PUBLIC_KEY_FILE: ${{ runner.temp }}/gpg.pub
+          NFPM_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+          HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+          AUR_SSH_KEY: ${{ secrets.AUR_SSH_KEY }}
+
+      - name: Remove the GPG key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/gpg.key"
+
+  chocolatey:
+    needs: release
+    if: needs.release.outputs.prerelease == 'false'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Create the package
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $sums = @{}
+          gh release download "v$Env:VERSION" --pattern "gbt-$Env:VERSION-checksums-sha256.txt" --output - |
+            ForEach-Object { $sum, $file = $_ -split '\s+'; $sums[$file] = $sum }
+          $sum386 = $sums["gbt-$Env:VERSION-windows-386.zip"]
+          $sumAmd64 = $sums["gbt-$Env:VERSION-windows-amd64.zip"]
+          if (-not $sum386 -or -not $sumAmd64) { throw 'Checksums not found' }
+
+          Set-Location packaging/chocolatey
+          (Get-Content gbt.nuspec -Raw).Replace('VERSION', $Env:VERSION) | Set-Content gbt.nuspec
+          $install = 'tools/chocolateyinstall.ps1'
+          (Get-Content $install -Raw).Replace('VERSION', $Env:VERSION).Replace('CHECKSUM_386', $sum386).Replace('CHECKSUM_AMD64', $sumAmd64) |
+            Set-Content $install
+          choco pack gbt.nuspec
+
+      - name: Test the package
+        shell: pwsh
+        run: |
+          choco install gbt --source "'packaging/chocolatey;https://community.chocolatey.org/api/v2/'" --yes
+          gbt -version
+
+      - name: Push the package
+        shell: pwsh
+        env:
+          CHOCOLATEY_API_KEY: ${{ secrets.CHOCOLATEY_API_KEY }}
+          VERSION: ${{ needs.release.outputs.version }}
+        run: choco push "packaging/chocolatey/gbt.$Env:VERSION.nupkg" --source https://push.chocolatey.org/ --api-key $Env:CHOCOLATEY_API_KEY

@@ -23,7 +23,7 @@ if ($Lint) {
     Import-GbtModule PSScriptAnalyzer 1.21.0
 
     $settings = Join-Path $root 'PSScriptAnalyzerSettings.psd1'
-    $results = foreach ($dir in 'sources', 'tests/pwsh') {
+    $results = foreach ($dir in 'packaging', 'sources', 'tests/pwsh') {
         Invoke-ScriptAnalyzer -Path (Join-Path $root $dir) -Recurse -Settings $settings
     }
 

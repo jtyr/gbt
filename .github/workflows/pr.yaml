@@ -2,9 +2,13 @@ name: PR
 
 on:
   pull_request:
+  push:
+    # Baseline of the test coverage
+    branches:
+      - main
 
 concurrency:
-  group: pr-${{ github.event.pull_request.number }}
+  group: pr-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -43,7 +47,14 @@ jobs:
           go-version-file: go.mod
 
       - name: Run Go tests
-        run: go test -race -cover ./...
+        run: go test -race -cover -coverprofile=coverage.out ./...
+
+      - name: Upload the test coverage
+        if: runner.os == 'Linux'
+        uses: coverallsapp/github-action@8d6379e14d29928660c4ba802d8e85393440b329 # v2.3.8
+        with:
+          file: coverage.out
+          format: golang
 
       - name: Build
         run: go build -o gbt ./cmd/gbt && ./gbt -version

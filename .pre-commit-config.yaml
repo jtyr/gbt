@@ -48,8 +48,6 @@ repos:
     hooks:
       - id: shellcheck
         name: Lint shell scripts
-        # Replaced by GoReleaser
-        exclude: ^dist/
 
   - repo: https://github.com/python-jsonschema/check-jsonschema
     rev: 0.40.0
