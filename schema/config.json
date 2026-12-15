@@ -2853,11 +2853,18 @@
                 },
                 "fg": {
                   "$ref": "#/$defs/color",
-                  "description": "Foreground color of the `{{ Icon }}` element. (GBT_CAR_PYVIRTENV_ICON_FG)"
+                  "description": "Foreground color of the `{{ Icon }}` element. Default: `33` (GBT_CAR_PYVIRTENV_ICON_FG)"
                 },
                 "fm": {
                   "$ref": "#/$defs/format",
                   "description": "Formatting of the `{{ Icon }}` element. (GBT_CAR_PYVIRTENV_ICON_FM)"
+                },
+                "text": {
+                  "description": "Text content of the `{{ Icon }}` element. Default: `` (GBT_CAR_PYVIRTENV_ICON_TEXT)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
                 }
               },
               "type": "object"
@@ -2871,7 +2878,7 @@
                 },
                 "fg": {
                   "$ref": "#/$defs/color",
-                  "description": "Foreground color of the `{{ NAME }}` element. Default: `33` (GBT_CAR_PYVIRTENV_NAME_FG)"
+                  "description": "Foreground color of the `{{ Name }}` element. (GBT_CAR_PYVIRTENV_NAME_FG)"
                 },
                 "fm": {
                   "$ref": "#/$defs/format",

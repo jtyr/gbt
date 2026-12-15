@@ -36,7 +36,7 @@ func (c *Car) Init() {
 			Fm: c.Setting(
 				"GBT_CAR_PYVIRTENV_ICON_FM", c.Setting(
 					"GBT_CAR_PYVIRTENV_FM", defaultRootFm)),
-			Text: c.Setting("GBT_CAR_PYVIRTENV_NAME_TEXT", "\ue73c"),
+			Text: c.Setting("GBT_CAR_PYVIRTENV_ICON_TEXT", "\ue73c"),
 		},
 		"Name": {
 			Bg: c.Setting(

@@ -599,7 +599,7 @@ function GbtModelPyvirtenv {
             Bg = (GbtSetting 'GBT_CAR_PYVIRTENV_ICON_BG' (GbtSetting 'GBT_CAR_PYVIRTENV_BG' $defaultRootBg))
             Fg = (GbtSetting 'GBT_CAR_PYVIRTENV_ICON_FG' (GbtSetting 'GBT_CAR_PYVIRTENV_FG' '33'))
             Fm = (GbtSetting 'GBT_CAR_PYVIRTENV_ICON_FM' (GbtSetting 'GBT_CAR_PYVIRTENV_FM' $defaultRootFm))
-            Text = (GbtSetting 'GBT_CAR_PYVIRTENV_NAME_TEXT' ('' + [char]0xE73C))
+            Text = (GbtSetting 'GBT_CAR_PYVIRTENV_ICON_TEXT' ('' + [char]0xE73C))
         }
         'Name' = @{
             Bg = (GbtSetting 'GBT_CAR_PYVIRTENV_NAME_BG' (GbtSetting 'GBT_CAR_PYVIRTENV_BG' $defaultRootBg))

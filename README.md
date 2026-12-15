@@ -2421,7 +2421,7 @@ Variables used by the car:
 
   Background color of the `{{ Icon }}` element.
 
-- `GBT_CAR_PYVIRTENV_ICON_FG`
+- `GBT_CAR_PYVIRTENV_ICON_FG='33'`
 
   Foreground color of the `{{ Icon }}` element.
 
@@ -2429,7 +2429,7 @@ Variables used by the car:
 
   Formatting of the `{{ Icon }}` element.
 
-- `GBT_CAR_PYVIRTENV_ICON_TEXT`
+- `GBT_CAR_PYVIRTENV_ICON_TEXT=''`
 
   Text content of the `{{ Icon }}` element.
 
@@ -2437,9 +2437,9 @@ Variables used by the car:
 
   Background color of the `{{ Name }}` element.
 
-- `GBT_CAR_PYVIRTENV_NAME_FG='33'`
+- `GBT_CAR_PYVIRTENV_NAME_FG`
 
-  Foreground color of the `{{ NAME }}` element.
+  Foreground color of the `{{ Name }}` element.
 
 - `GBT_CAR_PYVIRTENV_NAME_FM`
 

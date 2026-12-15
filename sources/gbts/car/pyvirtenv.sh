@@ -4,7 +4,7 @@ function GbtCarPyVirtEnv() {
     local defaultRootFg=${GBT_CAR_FG:-black}
     local defaultRootFm=${GBT_CAR_FM:-none}
 
-    GbtDecorateUnicode "${GBT_CAR_PYVIRTENV_NAME_TEXT-\xee\x9c\xbc}"
+    GbtDecorateUnicode "${GBT_CAR_PYVIRTENV_ICON_TEXT-\xee\x9c\xbc}"
     local defaultIconText=$GBT__RETVAL
 
     local defaultSep="\x00"
