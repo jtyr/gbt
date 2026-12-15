@@ -1,15 +1,12 @@
 package pyvirtenv
 
 import (
-	"os"
 	"testing"
 
-	ct "github.com/jtyr/gbt/pkg/core/testing"
+	"github.com/jtyr/gbt/pkg/core/settings"
 )
 
 func TestInit(t *testing.T) {
-	ct.ResetEnv()
-
 	tests := []struct {
 		virtenv         string
 		expectedDisplay bool
@@ -25,9 +22,8 @@ func TestInit(t *testing.T) {
 	}
 
 	for i, test := range tests {
-		os.Setenv("VIRTUAL_ENV", test.virtenv)
-
 		car := Car{}
+		car.SetSettings(settings.FromMap(map[string]string{"VIRTUAL_ENV": test.virtenv}))
 
 		car.Init()
 

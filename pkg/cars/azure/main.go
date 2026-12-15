@@ -9,7 +9,6 @@ import (
 	"strings"
 
 	"github.com/jtyr/gbt/pkg/core/car"
-	"github.com/jtyr/gbt/pkg/core/utils"
 
 	"gopkg.in/go-ini/ini.v1"
 )
@@ -46,22 +45,22 @@ var usr, _ = user.Current()
 
 // Init initializes the car.
 func (c *Car) Init() {
-	defaultRootBg := utils.GetEnv("GBT_CAR_BG", "32")
-	defaultRootFg := utils.GetEnv("GBT_CAR_FG", "white")
-	defaultRootFm := utils.GetEnv("GBT_CAR_FM", "none")
+	defaultRootBg := c.Setting("GBT_CAR_BG", "32")
+	defaultRootFg := c.Setting("GBT_CAR_FG", "white")
+	defaultRootFm := c.Setting("GBT_CAR_FM", "none")
 	defaultSep := "\000"
 
-	cloud := os.Getenv("AZURE_CLOUD_NAME")
+	cloud := c.Setting("AZURE_CLOUD_NAME", "")
 	subscription := ""
 	userName := ""
 	userType := ""
 	state := ""
-	defaultsGroup := os.Getenv("AZURE_DEFAULTS_GROUP")
+	defaultsGroup := c.Setting("AZURE_DEFAULTS_GROUP", "")
 
-	c.Display = utils.GetEnvBool("GBT_CAR_AZURE_DISPLAY", true)
+	c.Display = c.SettingBool("GBT_CAR_AZURE_DISPLAY", true)
 
 	if c.Display {
-		confDir := os.Getenv("AZURE_CONFIG_DIR")
+		confDir := c.Setting("AZURE_CONFIG_DIR", "")
 
 		if confDir == "" {
 			userHome := usr.HomeDir
@@ -142,111 +141,111 @@ func (c *Car) Init() {
 
 	c.Model = map[string]car.ModelElement{
 		"root": {
-			Bg:   utils.GetEnv("GBT_CAR_AZURE_BG", defaultRootBg),
-			Fg:   utils.GetEnv("GBT_CAR_AZURE_FG", defaultRootFg),
-			Fm:   utils.GetEnv("GBT_CAR_AZURE_FM", defaultRootFm),
-			Text: utils.GetEnv("GBT_CAR_AZURE_FORMAT", " {{ Icon }} {{ Subscription }} "),
+			Bg:   c.Setting("GBT_CAR_AZURE_BG", defaultRootBg),
+			Fg:   c.Setting("GBT_CAR_AZURE_FG", defaultRootFg),
+			Fm:   c.Setting("GBT_CAR_AZURE_FM", defaultRootFm),
+			Text: c.Setting("GBT_CAR_AZURE_FORMAT", " {{ Icon }} {{ Subscription }} "),
 		},
 		"Icon": {
-			Bg: utils.GetEnv(
-				"GBT_CAR_AZURE_ICON_BG", utils.GetEnv(
+			Bg: c.Setting(
+				"GBT_CAR_AZURE_ICON_BG", c.Setting(
 					"GBT_CAR_AZURE_BG", defaultRootBg)),
-			Fg: utils.GetEnv(
-				"GBT_CAR_AZURE_ICON_FG", utils.GetEnv(
+			Fg: c.Setting(
+				"GBT_CAR_AZURE_ICON_FG", c.Setting(
 					"GBT_CAR_AZURE_FG", defaultRootFg)),
-			Fm: utils.GetEnv(
-				"GBT_CAR_AZURE_ICON_FM", utils.GetEnv(
+			Fm: c.Setting(
+				"GBT_CAR_AZURE_ICON_FM", c.Setting(
 					"GBT_CAR_AZURE_FM", defaultRootFm)),
-			Text: utils.GetEnv("GBT_CAR_AZURE_ICON_TEXT", "\ufd03"),
+			Text: c.Setting("GBT_CAR_AZURE_ICON_TEXT", "\ufd03"),
 		},
 		"Cloud": {
-			Bg: utils.GetEnv(
-				"GBT_CAR_AZURE_CLOUD_BG", utils.GetEnv(
+			Bg: c.Setting(
+				"GBT_CAR_AZURE_CLOUD_BG", c.Setting(
 					"GBT_CAR_AZURE_BG", defaultRootBg)),
-			Fg: utils.GetEnv(
-				"GBT_CAR_AZURE_CLOUD_FG", utils.GetEnv(
+			Fg: c.Setting(
+				"GBT_CAR_AZURE_CLOUD_FG", c.Setting(
 					"GBT_CAR_AZURE_FG", defaultRootFg)),
-			Fm: utils.GetEnv(
-				"GBT_CAR_AZURE_CLOUD_FM", utils.GetEnv(
+			Fm: c.Setting(
+				"GBT_CAR_AZURE_CLOUD_FM", c.Setting(
 					"GBT_CAR_AZURE_FM", defaultRootFm)),
-			Text: utils.GetEnv("GBT_CAR_AZURE_CLOUD_TEXT", cloud),
+			Text: c.Setting("GBT_CAR_AZURE_CLOUD_TEXT", cloud),
 		},
 		"Subscription": {
-			Bg: utils.GetEnv(
-				"GBT_CAR_AZURE_SUBSCRIPTION_BG", utils.GetEnv(
+			Bg: c.Setting(
+				"GBT_CAR_AZURE_SUBSCRIPTION_BG", c.Setting(
 					"GBT_CAR_AZURE_BG", defaultRootBg)),
-			Fg: utils.GetEnv(
-				"GBT_CAR_AZURE_SUBSCRIPTION_FG", utils.GetEnv(
+			Fg: c.Setting(
+				"GBT_CAR_AZURE_SUBSCRIPTION_FG", c.Setting(
 					"GBT_CAR_AZURE_FG", defaultRootFg)),
-			Fm: utils.GetEnv(
-				"GBT_CAR_AZURE_SUBSCRIPTION_FM", utils.GetEnv(
+			Fm: c.Setting(
+				"GBT_CAR_AZURE_SUBSCRIPTION_FM", c.Setting(
 					"GBT_CAR_AZURE_FM", defaultRootFm)),
-			Text: utils.GetEnv("GBT_CAR_AZURE_SUBSCRIPTION_TEXT", subscription),
+			Text: c.Setting("GBT_CAR_AZURE_SUBSCRIPTION_TEXT", subscription),
 		},
 		"UserName": {
-			Bg: utils.GetEnv(
-				"GBT_CAR_AZURE_USERNAME_BG", utils.GetEnv(
+			Bg: c.Setting(
+				"GBT_CAR_AZURE_USERNAME_BG", c.Setting(
 					"GBT_CAR_AZURE_BG", defaultRootBg)),
-			Fg: utils.GetEnv(
-				"GBT_CAR_AZURE_USERNAME_FG", utils.GetEnv(
+			Fg: c.Setting(
+				"GBT_CAR_AZURE_USERNAME_FG", c.Setting(
 					"GBT_CAR_AZURE_FG", defaultRootFg)),
-			Fm: utils.GetEnv(
-				"GBT_CAR_AZURE_USERNAME_FM", utils.GetEnv(
+			Fm: c.Setting(
+				"GBT_CAR_AZURE_USERNAME_FM", c.Setting(
 					"GBT_CAR_AZURE_FM", defaultRootFm)),
-			Text: utils.GetEnv("GBT_CAR_AZURE_USERNAME_TEXT", userName),
+			Text: c.Setting("GBT_CAR_AZURE_USERNAME_TEXT", userName),
 		},
 		"UserType": {
-			Bg: utils.GetEnv(
-				"GBT_CAR_AZURE_USERTYPE_BG", utils.GetEnv(
+			Bg: c.Setting(
+				"GBT_CAR_AZURE_USERTYPE_BG", c.Setting(
 					"GBT_CAR_AZURE_BG", defaultRootBg)),
-			Fg: utils.GetEnv(
-				"GBT_CAR_AZURE_USERTYPE_FG", utils.GetEnv(
+			Fg: c.Setting(
+				"GBT_CAR_AZURE_USERTYPE_FG", c.Setting(
 					"GBT_CAR_AZURE_FG", defaultRootFg)),
-			Fm: utils.GetEnv(
-				"GBT_CAR_AZURE_USERTYPE_FM", utils.GetEnv(
+			Fm: c.Setting(
+				"GBT_CAR_AZURE_USERTYPE_FM", c.Setting(
 					"GBT_CAR_AZURE_FM", defaultRootFm)),
-			Text: utils.GetEnv("GBT_CAR_AZURE_USERTYPE_TEXT", userType),
+			Text: c.Setting("GBT_CAR_AZURE_USERTYPE_TEXT", userType),
 		},
 		"State": {
-			Bg: utils.GetEnv(
-				"GBT_CAR_AZURE_STATE_BG", utils.GetEnv(
+			Bg: c.Setting(
+				"GBT_CAR_AZURE_STATE_BG", c.Setting(
 					"GBT_CAR_AZURE_BG", defaultRootBg)),
-			Fg: utils.GetEnv(
-				"GBT_CAR_AZURE_STATE_FG", utils.GetEnv(
+			Fg: c.Setting(
+				"GBT_CAR_AZURE_STATE_FG", c.Setting(
 					"GBT_CAR_AZURE_FG", defaultRootFg)),
-			Fm: utils.GetEnv(
-				"GBT_CAR_AZURE_STATE_FM", utils.GetEnv(
+			Fm: c.Setting(
+				"GBT_CAR_AZURE_STATE_FM", c.Setting(
 					"GBT_CAR_AZURE_FM", defaultRootFm)),
-			Text: utils.GetEnv("GBT_CAR_AZURE_STATE_TEXT", state),
+			Text: c.Setting("GBT_CAR_AZURE_STATE_TEXT", state),
 		},
 		"DefaultsGroup": {
-			Bg: utils.GetEnv(
-				"GBT_CAR_AZURE_DEFAULTS_GROUP_BG", utils.GetEnv(
+			Bg: c.Setting(
+				"GBT_CAR_AZURE_DEFAULTS_GROUP_BG", c.Setting(
 					"GBT_CAR_AZURE_BG", defaultRootBg)),
-			Fg: utils.GetEnv(
-				"GBT_CAR_AZURE_DEFAULTS_GROUP_FG", utils.GetEnv(
+			Fg: c.Setting(
+				"GBT_CAR_AZURE_DEFAULTS_GROUP_FG", c.Setting(
 					"GBT_CAR_AZURE_FG", defaultRootFg)),
-			Fm: utils.GetEnv(
-				"GBT_CAR_AZURE_DEFAULTS_GROUP_FM", utils.GetEnv(
+			Fm: c.Setting(
+				"GBT_CAR_AZURE_DEFAULTS_GROUP_FM", c.Setting(
 					"GBT_CAR_AZURE_FM", defaultRootFm)),
-			Text: utils.GetEnv("GBT_CAR_AZURE_DEFAULTS_GROUP_TEXT", defaultsGroup),
+			Text: c.Setting("GBT_CAR_AZURE_DEFAULTS_GROUP_TEXT", defaultsGroup),
 		},
 		"Sep": {
-			Bg: utils.GetEnv(
-				"GBT_CAR_AZURE_SEP_BG", utils.GetEnv(
+			Bg: c.Setting(
+				"GBT_CAR_AZURE_SEP_BG", c.Setting(
 					"GBT_SEPARATOR_BG", defaultSep)),
-			Fg: utils.GetEnv(
-				"GBT_CAR_AZURE_SEP_FG", utils.GetEnv(
+			Fg: c.Setting(
+				"GBT_CAR_AZURE_SEP_FG", c.Setting(
 					"GBT_SEPARATOR_FG", defaultSep)),
-			Fm: utils.GetEnv(
-				"GBT_CAR_AZURE_SEP_FM", utils.GetEnv(
+			Fm: c.Setting(
+				"GBT_CAR_AZURE_SEP_FM", c.Setting(
 					"GBT_SEPARATOR_FM", defaultSep)),
-			Text: utils.GetEnv(
-				"GBT_CAR_AZURE_SEP", utils.GetEnv(
-					"GBT_CAR_AZURE_SEP_TEXT", utils.GetEnv(
+			Text: c.Setting(
+				"GBT_CAR_AZURE_SEP", c.Setting(
+					"GBT_CAR_AZURE_SEP_TEXT", c.Setting(
 						"GBT_SEPARATOR", defaultSep))),
 		},
 	}
 
-	c.Wrap = utils.GetEnvBool("GBT_CAR_AZURE_WRAP", false)
+	c.Wrap = c.SettingBool("GBT_CAR_AZURE_WRAP", false)
 }

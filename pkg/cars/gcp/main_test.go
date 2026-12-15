@@ -7,12 +7,10 @@ import (
 	"path/filepath"
 	"testing"
 
-	ct "github.com/jtyr/gbt/pkg/core/testing"
+	"github.com/jtyr/gbt/pkg/core/settings"
 )
 
 func TestInit(t *testing.T) {
-	ct.ResetEnv()
-
 	tests := []struct {
 		configName      string
 		configContent   string
@@ -70,21 +68,15 @@ func TestInit(t *testing.T) {
 	}
 
 	for i, test := range tests {
-		tmp := os.TempDir()
-
 		tmpHomeDir := ""
 		credFile := ""
 
 		// Write config
 		if test.configContent != "" {
-			tmpDir, err := os.MkdirTemp(tmp, "testGcp")
+			tmpDir := t.TempDir()
 			tmpHomeDir = tmpDir
-			if err != nil {
-				t.Errorf("failed to create temp home dir: %s", err)
-			}
-			defer os.RemoveAll(tmpDir)
 
-			err = os.MkdirAll(filepath.Join(tmpDir, ".config", "gcloud", "configurations"), 0755)
+			err := os.MkdirAll(filepath.Join(tmpDir, ".config", "gcloud", "configurations"), 0755)
 			if err != nil {
 				t.Errorf("failed to create temp dir: %s", err)
 			}
@@ -102,28 +94,19 @@ func TestInit(t *testing.T) {
 
 		// Write cred file
 		if test.credFileContent != "" {
-			tmpFile, err := os.CreateTemp(tmp, "testGcpCredFile")
-			credFile = tmpFile.Name()
-			if err != nil {
-				t.Errorf("failed to crete cred file: %s", err)
-			}
-			defer os.Remove(tmpFile.Name())
+			credFile = filepath.Join(t.TempDir(), "cred.json")
 
-			if _, err := tmpFile.Write([]byte(test.credFileContent)); err != nil {
+			if err := os.WriteFile(credFile, []byte(test.credFileContent), 0644); err != nil {
 				t.Errorf("failed to write cred file: %s", err)
-			}
-
-			if err := tmpFile.Close(); err != nil {
-				t.Errorf("failed to close cred file: %s", err)
 			}
 		}
 
 		runtimeOs = test.os
 
+		s := map[string]string{}
+
 		if test.credFileContent != "" {
-			os.Setenv("CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE", credFile)
-		} else {
-			os.Unsetenv("CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE")
+			s["CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE"] = credFile
 		}
 
 		if test.os == "linux" {
@@ -131,16 +114,15 @@ func TestInit(t *testing.T) {
 				HomeDir: tmpHomeDir,
 			}
 		} else {
-			os.Setenv("APPDATA", fmt.Sprintf("%s/.config", tmpHomeDir))
+			s["APPDATA"] = filepath.Join(tmpHomeDir, ".config")
 		}
 
 		if test.projectAliases != "" {
-			os.Setenv("GBT_CAR_GCP_PROJECT_ALIASES", test.projectAliases)
-		} else {
-			os.Unsetenv("GBT_CAR_GCP_PROJECT_ALIASES")
+			s["GBT_CAR_GCP_PROJECT_ALIASES"] = test.projectAliases
 		}
 
 		car := Car{}
+		car.SetSettings(settings.FromMap(s))
 		car.Init()
 
 		if car.Model["Config"].Text != test.expectedConfig {

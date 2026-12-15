@@ -1,15 +1,12 @@
 package custom
 
 import (
-	"os"
 	"testing"
 
-	ct "github.com/jtyr/gbt/pkg/core/testing"
+	"github.com/jtyr/gbt/pkg/core/settings"
 )
 
 func TestInit(t *testing.T) {
-	ct.ResetEnv()
-
 	tests := []struct {
 		cmdText         string
 		cmdDisplay      string
@@ -37,10 +34,11 @@ func TestInit(t *testing.T) {
 	}
 
 	for i, test := range tests {
-		os.Setenv("GBT_CAR_CUSTOM_TEXT_CMD", test.cmdText)
-		os.Setenv("GBT_CAR_CUSTOM_DISPLAY_CMD", test.cmdDisplay)
-
 		car := Car{}
+		car.SetSettings(settings.FromMap(map[string]string{
+			"GBT_CAR_CUSTOM_TEXT_CMD":    test.cmdText,
+			"GBT_CAR_CUSTOM_DISPLAY_CMD": test.cmdDisplay,
+		}))
 		car.SetParamStr("name", "")
 		car.Init()
 

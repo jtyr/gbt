@@ -2,13 +2,19 @@ package dir
 
 import (
 	"os"
+	"os/user"
 	"testing"
 
-	ct "github.com/jtyr/gbt/pkg/core/testing"
+	"github.com/jtyr/gbt/pkg/core/settings"
 )
 
 func TestInit(t *testing.T) {
-	ct.ResetEnv()
+	usr, err := user.Current()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	home := usr.HomeDir
 
 	tests := []struct {
 		pwd            string
@@ -40,7 +46,7 @@ func TestInit(t *testing.T) {
 			expectedOutput: "//",
 		},
 		{
-			pwd:            os.Getenv("HOME"),
+			pwd:            home,
 			expectedOutput: "~",
 		},
 		{
@@ -87,21 +93,18 @@ func TestInit(t *testing.T) {
 	}
 
 	for i, test := range tests {
-		car := Car{}
-
-		os.Setenv("PWD", test.pwd)
+		s := map[string]string{"PWD": test.pwd}
 
 		if test.depth != "" {
-			os.Setenv("GBT_CAR_DIR_DEPTH", test.depth)
-		} else {
-			os.Unsetenv("GBT_CAR_DIR_DEPTH")
+			s["GBT_CAR_DIR_DEPTH"] = test.depth
 		}
 
 		if test.nonCurLen != "" {
-			os.Setenv("GBT_CAR_DIR_NONCURLEN", test.nonCurLen)
-		} else {
-			os.Unsetenv("GBT_CAR_DIR_NONCURLEN")
+			s["GBT_CAR_DIR_NONCURLEN"] = test.nonCurLen
 		}
+
+		car := Car{}
+		car.SetSettings(settings.FromMap(s))
 
 		if test.sep != "" {
 			osSep = test.sep

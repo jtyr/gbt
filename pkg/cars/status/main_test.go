@@ -3,12 +3,10 @@ package status
 import (
 	"testing"
 
-	ct "github.com/jtyr/gbt/pkg/core/testing"
+	"github.com/jtyr/gbt/pkg/core/settings"
 )
 
 func TestInit(t *testing.T) {
-	ct.ResetEnv()
-
 	tests := []struct {
 		args            string
 		dropArgs        bool
@@ -170,6 +168,7 @@ func TestInit(t *testing.T) {
 
 	for i, test := range tests {
 		car := Car{}
+		car.SetSettings(settings.FromMap(nil))
 
 		if test.dropArgs {
 			delete(car.Params, "args")

@@ -6,12 +6,10 @@ import (
 	"path/filepath"
 	"testing"
 
-	ct "github.com/jtyr/gbt/pkg/core/testing"
+	"github.com/jtyr/gbt/pkg/core/settings"
 )
 
 func TestInit(t *testing.T) {
-	ct.ResetEnv()
-
 	tests := []struct {
 		configContent   string
 		profileName     string
@@ -39,20 +37,14 @@ func TestInit(t *testing.T) {
 	}
 
 	for i, test := range tests {
-		tmp := os.TempDir()
-
 		tmpHomeDir := ""
 
 		// Write config
 		if test.configContent != "" {
-			tmpDir, err := os.MkdirTemp(tmp, "testAws")
+			tmpDir := t.TempDir()
 			tmpHomeDir = tmpDir
-			if err != nil {
-				t.Errorf("failed to create temp home dir: %s", err)
-			}
-			defer os.RemoveAll(tmpDir)
 
-			err = os.MkdirAll(filepath.Join(tmpDir, ".aws"), 0755)
+			err := os.MkdirAll(filepath.Join(tmpDir, ".aws"), 0755)
 			if err != nil {
 				t.Errorf("failed to create temp dir: %s", err)
 			}
@@ -67,13 +59,14 @@ func TestInit(t *testing.T) {
 			HomeDir: tmpHomeDir,
 		}
 
+		s := map[string]string{}
+
 		if test.profileName != "" {
-			os.Setenv("AWS_PROFILE", test.profileName)
-		} else {
-			os.Unsetenv("AWS_PROFILE")
+			s["AWS_PROFILE"] = test.profileName
 		}
 
 		car := Car{}
+		car.SetSettings(settings.FromMap(s))
 		car.Init()
 
 		if car.Model["Profile"].Text != test.expectedProfile {

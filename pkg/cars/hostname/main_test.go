@@ -4,12 +4,10 @@ import (
 	"os/user"
 	"testing"
 
-	ct "github.com/jtyr/gbt/pkg/core/testing"
+	"github.com/jtyr/gbt/pkg/core/settings"
 )
 
 func TestInit(t *testing.T) {
-	ct.ResetEnv()
-
 	curUser, _ := user.Current()
 
 	tests := []struct {
@@ -28,6 +26,7 @@ func TestInit(t *testing.T) {
 
 	for i, test := range tests {
 		car := Car{}
+		car.SetSettings(settings.FromMap(nil))
 
 		adminUID = test.uid
 

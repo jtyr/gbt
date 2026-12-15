@@ -3,12 +3,10 @@ package git
 import (
 	"testing"
 
-	ct "github.com/jtyr/gbt/pkg/core/testing"
+	"github.com/jtyr/gbt/pkg/core/settings"
 )
 
 func TestInit(t *testing.T) {
-	ct.ResetEnv()
-
 	tests := []struct {
 		runIsGitDir      []string
 		runGetBranch     []string
@@ -175,10 +173,10 @@ func TestInit(t *testing.T) {
 			runStash = []string{"git", "stash", "list"}
 		}
 
-		defaultRootFormat = " {{ Icon }} {{ Head }} {{ Status }}{{ Ahead }}{{ Behind }}{{ Stash }} "
-
 		car := Car{}
-
+		car.SetSettings(settings.FromMap(map[string]string{
+			"GBT_CAR_GIT_FORMAT": " {{ Icon }} {{ Head }} {{ Status }}{{ Ahead }}{{ Behind }}{{ Stash }} ",
+		}))
 		car.Init()
 
 		if car.Display != test.expectedDisplay {

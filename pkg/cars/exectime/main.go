@@ -6,7 +6,6 @@ import (
 	"time"
 
 	"github.com/jtyr/gbt/pkg/core/car"
-	"github.com/jtyr/gbt/pkg/core/utils"
 )
 
 // Car inherits the core.Car.
@@ -18,10 +17,10 @@ type Car struct {
 var tnow = time.Now
 
 // Returns duration of the execution time.
-func getDuration() string {
-	precision := utils.GetEnvInt("GBT_CAR_EXECTIME_PRECISION", 0)
+func (c *Car) getDuration() string {
+	precision := c.SettingInt("GBT_CAR_EXECTIME_PRECISION", 0)
 	now := float64(tnow().UnixNano()) / float64(1e9)
-	execs := now - utils.GetEnvFloat("GBT_CAR_EXECTIME_SECS", now)
+	execs := now - c.SettingFloat("GBT_CAR_EXECTIME_SECS", now)
 	subsecs := execs - float64(int(execs))
 
 	hours := int(execs / 3600)
@@ -76,10 +75,10 @@ func getDuration() string {
 }
 
 // Returns execution time in seconds.
-func getSeconds() string {
-	precision := utils.GetEnvInt("GBT_CAR_EXECTIME_PRECISION", 0)
+func (c *Car) getSeconds() string {
+	precision := c.SettingInt("GBT_CAR_EXECTIME_PRECISION", 0)
 	now := float64(tnow().UnixNano()) / float64(1e9)
-	execs := now - utils.GetEnvFloat("GBT_CAR_EXECTIME_SECS", now)
+	execs := now - c.SettingFloat("GBT_CAR_EXECTIME_SECS", now)
 
 	secondstime := fmt.Sprintf("%0.*f", precision, execs)
 
@@ -87,10 +86,10 @@ func getSeconds() string {
 }
 
 // Returns the execution time.
-func getTime() string {
-	precision := utils.GetEnvInt("GBT_CAR_EXECTIME_PRECISION", 0)
+func (c *Car) getTime() string {
+	precision := c.SettingInt("GBT_CAR_EXECTIME_PRECISION", 0)
 	now := float64(tnow().UnixNano()) / float64(1e9)
-	execs := now - utils.GetEnvFloat("GBT_CAR_EXECTIME_SECS", now)
+	execs := now - c.SettingFloat("GBT_CAR_EXECTIME_SECS", now)
 	subsecs := ""
 
 	if precision > 0 {
@@ -109,71 +108,71 @@ func getTime() string {
 
 // Init initializes the car.
 func (c *Car) Init() {
-	defaultRootBg := utils.GetEnv("GBT_CAR_BG", "light_gray")
-	defaultRootFg := utils.GetEnv("GBT_CAR_FG", "black")
-	defaultRootFm := utils.GetEnv("GBT_CAR_FM", "none")
+	defaultRootBg := c.Setting("GBT_CAR_BG", "light_gray")
+	defaultRootFg := c.Setting("GBT_CAR_FG", "black")
+	defaultRootFm := c.Setting("GBT_CAR_FM", "none")
 	defaultSep := "\000"
 
 	c.Model = map[string]car.ModelElement{
 		"root": {
-			Bg:   utils.GetEnv("GBT_CAR_EXECTIME_BG", defaultRootBg),
-			Fg:   utils.GetEnv("GBT_CAR_EXECTIME_FG", defaultRootFg),
-			Fm:   utils.GetEnv("GBT_CAR_EXECTIME_FM", defaultRootFm),
-			Text: utils.GetEnv("GBT_CAR_EXECTIME_FORMAT", " {{ Time }} "),
+			Bg:   c.Setting("GBT_CAR_EXECTIME_BG", defaultRootBg),
+			Fg:   c.Setting("GBT_CAR_EXECTIME_FG", defaultRootFg),
+			Fm:   c.Setting("GBT_CAR_EXECTIME_FM", defaultRootFm),
+			Text: c.Setting("GBT_CAR_EXECTIME_FORMAT", " {{ Time }} "),
 		},
 		"Duration": {
-			Bg: utils.GetEnv(
-				"GBT_CAR_EXECTIME_DURATION_BG", utils.GetEnv(
+			Bg: c.Setting(
+				"GBT_CAR_EXECTIME_DURATION_BG", c.Setting(
 					"GBT_CAR_EXECTIME_BG", defaultRootBg)),
-			Fg: utils.GetEnv(
-				"GBT_CAR_EXECTIME_DURATION_FG", utils.GetEnv(
+			Fg: c.Setting(
+				"GBT_CAR_EXECTIME_DURATION_FG", c.Setting(
 					"GBT_CAR_EXECTIME_FG", defaultRootFg)),
-			Fm: utils.GetEnv(
-				"GBT_CAR_EXECTIME_DURATION_FM", utils.GetEnv(
+			Fm: c.Setting(
+				"GBT_CAR_EXECTIME_DURATION_FM", c.Setting(
 					"GBT_CAR_EXECTIME_FM", defaultRootFm)),
-			Text: utils.GetEnv("GBT_CAR_EXECTIME_DURATION_TEXT", getDuration()),
+			Text: c.Setting("GBT_CAR_EXECTIME_DURATION_TEXT", c.getDuration()),
 		},
 		"Seconds": {
-			Bg: utils.GetEnv(
-				"GBT_CAR_EXECTIME_SECONDS_BG", utils.GetEnv(
+			Bg: c.Setting(
+				"GBT_CAR_EXECTIME_SECONDS_BG", c.Setting(
 					"GBT_CAR_EXECTIME_BG", defaultRootBg)),
-			Fg: utils.GetEnv(
-				"GBT_CAR_EXECTIME_SECONDS_FG", utils.GetEnv(
+			Fg: c.Setting(
+				"GBT_CAR_EXECTIME_SECONDS_FG", c.Setting(
 					"GBT_CAR_EXECTIME_FG", defaultRootFg)),
-			Fm: utils.GetEnv(
-				"GBT_CAR_EXECTIME_SECONDS_FM", utils.GetEnv(
+			Fm: c.Setting(
+				"GBT_CAR_EXECTIME_SECONDS_FM", c.Setting(
 					"GBT_CAR_EXECTIME_FM", defaultRootFm)),
-			Text: utils.GetEnv("GBT_CAR_EXECTIME_SECONDS_TEXT", getSeconds()),
+			Text: c.Setting("GBT_CAR_EXECTIME_SECONDS_TEXT", c.getSeconds()),
 		},
 		"Time": {
-			Bg: utils.GetEnv(
-				"GBT_CAR_EXECTIME_TIME_BG", utils.GetEnv(
+			Bg: c.Setting(
+				"GBT_CAR_EXECTIME_TIME_BG", c.Setting(
 					"GBT_CAR_EXECTIME_BG", defaultRootBg)),
-			Fg: utils.GetEnv(
-				"GBT_CAR_EXECTIME_TIME_FG", utils.GetEnv(
+			Fg: c.Setting(
+				"GBT_CAR_EXECTIME_TIME_FG", c.Setting(
 					"GBT_CAR_EXECTIME_FG", defaultRootFg)),
-			Fm: utils.GetEnv(
-				"GBT_CAR_EXECTIME_TIME_FM", utils.GetEnv(
+			Fm: c.Setting(
+				"GBT_CAR_EXECTIME_TIME_FM", c.Setting(
 					"GBT_CAR_EXECTIME_FM", defaultRootFm)),
-			Text: utils.GetEnv("GBT_CAR_EXECTIME_TIME_TEXT", getTime()),
+			Text: c.Setting("GBT_CAR_EXECTIME_TIME_TEXT", c.getTime()),
 		},
 		"Sep": {
-			Bg: utils.GetEnv(
-				"GBT_CAR_EXECTIME_SEP_BG", utils.GetEnv(
+			Bg: c.Setting(
+				"GBT_CAR_EXECTIME_SEP_BG", c.Setting(
 					"GBT_SEPARATOR_BG", defaultSep)),
-			Fg: utils.GetEnv(
-				"GBT_CAR_EXECTIME_SEP_FG", utils.GetEnv(
+			Fg: c.Setting(
+				"GBT_CAR_EXECTIME_SEP_FG", c.Setting(
 					"GBT_SEPARATOR_FG", defaultSep)),
-			Fm: utils.GetEnv(
-				"GBT_CAR_EXECTIME_SEP_FM", utils.GetEnv(
+			Fm: c.Setting(
+				"GBT_CAR_EXECTIME_SEP_FM", c.Setting(
 					"GBT_SEPARATOR_FM", defaultSep)),
-			Text: utils.GetEnv(
-				"GBT_CAR_EXECTIME_SEP", utils.GetEnv(
-					"GBT_CAR_EXECTIME_SEP_TEXT", utils.GetEnv(
+			Text: c.Setting(
+				"GBT_CAR_EXECTIME_SEP", c.Setting(
+					"GBT_CAR_EXECTIME_SEP_TEXT", c.Setting(
 						"GBT_SEPARATOR", defaultSep))),
 		},
 	}
 
-	c.Display = utils.GetEnvBool("GBT_CAR_EXECTIME_DISPLAY", true)
-	c.Wrap = utils.GetEnvBool("GBT_CAR_EXECTIME_WRAP", false)
+	c.Display = c.SettingBool("GBT_CAR_EXECTIME_DISPLAY", true)
+	c.Wrap = c.SettingBool("GBT_CAR_EXECTIME_WRAP", false)
 }

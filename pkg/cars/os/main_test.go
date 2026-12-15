@@ -4,12 +4,10 @@ import (
 	"os"
 	"testing"
 
-	ct "github.com/jtyr/gbt/pkg/core/testing"
+	"github.com/jtyr/gbt/pkg/core/settings"
 )
 
 func TestInitDefault(t *testing.T) {
-	ct.ResetEnv()
-
 	tests := []struct {
 		goos           string
 		name           string
@@ -68,7 +66,7 @@ func TestInitDefault(t *testing.T) {
 		}
 
 		car := Car{}
-
+		car.SetSettings(settings.FromMap(nil))
 		car.Init()
 
 		if car.Model["Symbol"].Text != test.expectedOutput {

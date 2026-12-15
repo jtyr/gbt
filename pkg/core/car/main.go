@@ -7,7 +7,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/jtyr/gbt/pkg/core/utils"
+	"github.com/jtyr/gbt/pkg/core/settings"
 )
 
 // ModelElement is an element of which the car model is constructed from.
@@ -25,13 +25,41 @@ type Car struct {
 	Sep     string
 	Wrap    bool
 	Params  map[string]interface{}
+
+	// Settings from which the car reads its configuration. If nil, the
+	// settings are read from the environment.
+	Settings *settings.Settings
 }
 
-// Shell type.
-var Shell = utils.GetEnv("GBT_SHELL", path.Base(utils.GetEnv("SHELL", "bash")))
+// SetSettings sets the settings from which the car reads its configuration.
+func (c *Car) SetSettings(s *settings.Settings) {
+	c.Settings = s
+}
 
-// Higher colors convertor flag.
-var forceHigherColors = utils.GetEnvBool("GBT_FORCE_HIGHER_COLORS", true)
+// Setting returns the value of the setting or the fallback if it's not set.
+func (c *Car) Setting(key, fallback string) string {
+	return c.Settings.Get(key, fallback)
+}
+
+// SettingBool is the same like Setting but for boolean values.
+func (c *Car) SettingBool(key string, fallback bool) bool {
+	return c.Settings.GetBool(key, fallback)
+}
+
+// SettingInt is the same like Setting but for integer values.
+func (c *Car) SettingInt(key string, fallback int) int {
+	return c.Settings.GetInt(key, fallback)
+}
+
+// SettingFloat is the same like Setting but for float values.
+func (c *Car) SettingFloat(key string, fallback float64) float64 {
+	return c.Settings.GetFloat(key, fallback)
+}
+
+// shell returns the shell type for which the escape sequences are generated.
+func (c *Car) shell() string {
+	return c.Setting("GBT_SHELL", path.Base(c.Setting("SHELL", "bash")))
+}
 
 // List of named Standard and High-intensity colors and their ANSI codes.
 var colors = map[string]string{
@@ -175,7 +203,10 @@ func (c *Car) GetColor(name string, isFg bool) (ret string) {
 		kind = "3"
 	}
 
-	if Shell == "_bash" {
+	shell := c.shell()
+	forceHigherColors := c.SettingBool("GBT_FORCE_HIGHER_COLORS", true)
+
+	if shell == "_bash" {
 		esc = "\\e"
 	}
 
@@ -215,7 +246,7 @@ func (c *Car) GetColor(name string, isFg bool) (ret string) {
 		}
 	}
 
-	ret = decorateShell(seq)
+	ret = decorateShell(seq, shell)
 
 	return
 }
@@ -230,7 +261,9 @@ func (c *Car) GetFormat(name string, end bool) (ret string) {
 		kind = "2"
 	}
 
-	if Shell == "_bash" {
+	shell := c.shell()
+
+	if shell == "_bash" {
 		esc = "\\e"
 	}
 
@@ -270,18 +303,18 @@ func (c *Car) GetFormat(name string, end bool) (ret string) {
 		seq += fmt.Sprintf("%s[%s9m", esc, kind)
 	}
 
-	ret = decorateShell(seq)
+	ret = decorateShell(seq, shell)
 
 	return
 }
 
 // decorateShell decorates the string with shell-specific closure.
-func decorateShell(seq string) (ret string) {
+func decorateShell(seq, shell string) (ret string) {
 	if len(seq) == 0 {
 		return ""
 	}
 
-	switch Shell {
+	switch shell {
 	case "zsh":
 		ret = fmt.Sprintf("%%{%s%%}", seq)
 	case "_bash":

@@ -2,14 +2,13 @@ package kubectl
 
 import (
 	"os"
+	"path/filepath"
 	"testing"
 
-	ct "github.com/jtyr/gbt/pkg/core/testing"
+	"github.com/jtyr/gbt/pkg/core/settings"
 )
 
 func TestInit(t *testing.T) {
-	ct.ResetEnv()
-
 	tests := []struct {
 		config            string
 		expectedDisplay   bool
@@ -43,9 +42,9 @@ func TestInit(t *testing.T) {
 			expectedNamespace: "",
 		},
 		{
-			config:            "",
-			expectedDisplay:   false,
-			expectedContext:   "",
+			config:            "{apiVersion: v1, kind: Config, current-context: missing, contexts: [{name: context, context: {cluster: cluster, user: authinfo, namespace: namespace}}]}",
+			expectedDisplay:   true,
+			expectedContext:   "missing",
 			expectedCluster:   "",
 			expectedAuthInfo:  "",
 			expectedNamespace: "",
@@ -61,19 +60,14 @@ func TestInit(t *testing.T) {
 	}
 
 	for i, test := range tests {
-		config, err := os.CreateTemp("", "")
-		if err != nil {
-			t.Errorf("failed to create config file: %s", err)
-		}
+		config := filepath.Join(t.TempDir(), "config")
 
-		if err := os.WriteFile(config.Name(), []byte(test.config), 0644); err != nil {
+		if err := os.WriteFile(config, []byte(test.config), 0644); err != nil {
 			t.Errorf("failed to write config file: %s", err)
 		}
 
-		os.Setenv("KUBECONFIG", config.Name())
-
 		car := Car{}
-
+		car.SetSettings(settings.FromMap(map[string]string{"KUBECONFIG": config}))
 		car.Init()
 
 		if car.Display != test.expectedDisplay {

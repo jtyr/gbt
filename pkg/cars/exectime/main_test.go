@@ -1,18 +1,13 @@
 package exectime
 
 import (
-	"os"
 	"testing"
 	"time"
 
-	ct "github.com/jtyr/gbt/pkg/core/testing"
+	"github.com/jtyr/gbt/pkg/core/settings"
 )
 
 func TestInit(t *testing.T) {
-	ct.ResetEnv()
-
-	os.Setenv("GBT_CAR_EXECTIME_SECS", "1515278961.987654321")
-
 	fakedDate := time.Date(2018, time.January, 6, 23, 57, 41, 123456789, time.UTC)
 	tnow = func() time.Time {
 		return fakedDate
@@ -56,9 +51,11 @@ func TestInit(t *testing.T) {
 	}
 
 	for i, test := range tests {
-		os.Setenv("GBT_CAR_EXECTIME_PRECISION", test.precision)
-
 		car := Car{}
+		car.SetSettings(settings.FromMap(map[string]string{
+			"GBT_CAR_EXECTIME_SECS":      "1515278961.987654321",
+			"GBT_CAR_EXECTIME_PRECISION": test.precision,
+		}))
 		car.Init()
 
 		if car.Model[test.format].Text != test.expectedOutput {

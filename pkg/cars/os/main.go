@@ -8,7 +8,6 @@ import (
 	"strings"
 
 	"github.com/jtyr/gbt/pkg/core/car"
-	"github.com/jtyr/gbt/pkg/core/utils"
 )
 
 // Car inherits the core.Car.
@@ -111,8 +110,8 @@ func getOsName() string {
 }
 
 // Returns the OS symbol.
-func getOsSymbol() (ret string) {
-	name := strings.ToLower(utils.GetEnv("GBT_CAR_OS_NAME", getOsName()))
+func (c *Car) getOsSymbol() (ret string) {
+	name := strings.ToLower(c.Setting("GBT_CAR_OS_NAME", getOsName()))
 
 	if val, ok := symbols[name]; ok {
 		ret = val.icon
@@ -124,8 +123,8 @@ func getOsSymbol() (ret string) {
 }
 
 // Returns the OS color.
-func getOsColor() (ret string) {
-	name := strings.ToLower(utils.GetEnv("GBT_CAR_OS_NAME", getOsName()))
+func (c *Car) getOsColor() (ret string) {
+	name := strings.ToLower(c.Setting("GBT_CAR_OS_NAME", getOsName()))
 
 	if val, ok := symbols[name]; ok {
 		ret = val.color
@@ -138,48 +137,48 @@ func getOsColor() (ret string) {
 
 // Init initializes the car.
 func (c *Car) Init() {
-	defaultRootBg := utils.GetEnv("GBT_CAR_BG", "235")
-	defaultRootFg := utils.GetEnv("GBT_CAR_FG", "white")
-	defaultRootFm := utils.GetEnv("GBT_CAR_FM", "none")
+	defaultRootBg := c.Setting("GBT_CAR_BG", "235")
+	defaultRootFg := c.Setting("GBT_CAR_FG", "white")
+	defaultRootFm := c.Setting("GBT_CAR_FM", "none")
 	defaultSep := "\000"
 
 	c.Model = map[string]car.ModelElement{
 		"root": {
-			Bg:   utils.GetEnv("GBT_CAR_OS_BG", defaultRootBg),
-			Fg:   utils.GetEnv("GBT_CAR_OS_FG", defaultRootFg),
-			Fm:   utils.GetEnv("GBT_CAR_OS_FM", defaultRootFm),
-			Text: utils.GetEnv("GBT_CAR_OS_FORMAT", " {{ Symbol }} "),
+			Bg:   c.Setting("GBT_CAR_OS_BG", defaultRootBg),
+			Fg:   c.Setting("GBT_CAR_OS_FG", defaultRootFg),
+			Fm:   c.Setting("GBT_CAR_OS_FM", defaultRootFm),
+			Text: c.Setting("GBT_CAR_OS_FORMAT", " {{ Symbol }} "),
 		},
 		"Symbol": {
-			Bg: utils.GetEnv(
-				"GBT_CAR_OS_SYMBOL_BG", utils.GetEnv(
+			Bg: c.Setting(
+				"GBT_CAR_OS_SYMBOL_BG", c.Setting(
 					"GBT_CAR_OS_BG", defaultRootBg)),
-			Fg: utils.GetEnv(
-				"GBT_CAR_OS_SYMBOL_FG", utils.GetEnv(
-					"GBT_CAR_OS_FG", getOsColor())),
-			Fm: utils.GetEnv(
-				"GBT_CAR_OS_SYMBOL_FM", utils.GetEnv(
+			Fg: c.Setting(
+				"GBT_CAR_OS_SYMBOL_FG", c.Setting(
+					"GBT_CAR_OS_FG", c.getOsColor())),
+			Fm: c.Setting(
+				"GBT_CAR_OS_SYMBOL_FM", c.Setting(
 					"GBT_CAR_OS_FM", defaultRootFm)),
-			Text: utils.GetEnv(
-				"GBT_CAR_OS_SYMBOL_TEXT", getOsSymbol()),
+			Text: c.Setting(
+				"GBT_CAR_OS_SYMBOL_TEXT", c.getOsSymbol()),
 		},
 		"Sep": {
-			Bg: utils.GetEnv(
-				"GBT_CAR_OS_SEP_BG", utils.GetEnv(
+			Bg: c.Setting(
+				"GBT_CAR_OS_SEP_BG", c.Setting(
 					"GBT_SEPARATOR_BG", defaultSep)),
-			Fg: utils.GetEnv(
-				"GBT_CAR_OS_SEP_FG", utils.GetEnv(
+			Fg: c.Setting(
+				"GBT_CAR_OS_SEP_FG", c.Setting(
 					"GBT_SEPARATOR_FG", defaultSep)),
-			Fm: utils.GetEnv(
-				"GBT_CAR_OS_SEP_FM", utils.GetEnv(
+			Fm: c.Setting(
+				"GBT_CAR_OS_SEP_FM", c.Setting(
 					"GBT_SEPARATOR_FM", defaultSep)),
-			Text: utils.GetEnv(
-				"GBT_CAR_OS_SEP", utils.GetEnv(
-					"GBT_CAR_OS_SEP_TEXT", utils.GetEnv(
+			Text: c.Setting(
+				"GBT_CAR_OS_SEP", c.Setting(
+					"GBT_CAR_OS_SEP_TEXT", c.Setting(
 						"GBT_SEPARATOR", defaultSep))),
 		},
 	}
 
-	c.Display = utils.GetEnvBool("GBT_CAR_OS_DISPLAY", true)
-	c.Wrap = utils.GetEnvBool("GBT_CAR_OS_WRAP", false)
+	c.Display = c.SettingBool("GBT_CAR_OS_DISPLAY", true)
+	c.Wrap = c.SettingBool("GBT_CAR_OS_WRAP", false)
 }

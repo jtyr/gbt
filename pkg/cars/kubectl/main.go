@@ -2,10 +2,9 @@
 package kubectl
 
 import (
-	"os"
+	"path/filepath"
 
 	"github.com/jtyr/gbt/pkg/core/car"
-	"github.com/jtyr/gbt/pkg/core/utils"
 
 	"k8s.io/client-go/tools/clientcmd"
 )
@@ -23,12 +22,17 @@ type kubeContextInfo struct {
 }
 
 // Return the current context information for kubectl.
-func getCurrentContext() *kubeContextInfo {
+func (c *Car) getCurrentContext() *kubeContextInfo {
 	info := &kubeContextInfo{}
 
+	// Like kubectl, use the files from KUBECONFIG if set, otherwise the
+	// default config file in the home directory.
 	loadingRules := clientcmd.ClientConfigLoadingRules{
-		Precedence:       []string{os.Getenv(clientcmd.RecommendedConfigPathEnvVar), clientcmd.RecommendedHomeFile},
-		WarnIfAllMissing: false,
+		Precedence: []string{clientcmd.RecommendedHomeFile},
+	}
+
+	if kubeconfig := c.Setting(clientcmd.RecommendedConfigPathEnvVar, ""); kubeconfig != "" {
+		loadingRules.Precedence = filepath.SplitList(kubeconfig)
 	}
 
 	mergedConfig, err := loadingRules.Load()
@@ -54,97 +58,97 @@ func getCurrentContext() *kubeContextInfo {
 
 // Init initializes the car.
 func (c *Car) Init() {
-	defaultRootBg := utils.GetEnv("GBT_CAR_BG", "26")
-	defaultRootFg := utils.GetEnv("GBT_CAR_FG", "white")
-	defaultRootFm := utils.GetEnv("GBT_CAR_FM", "none")
+	defaultRootBg := c.Setting("GBT_CAR_BG", "26")
+	defaultRootFg := c.Setting("GBT_CAR_FG", "white")
+	defaultRootFm := c.Setting("GBT_CAR_FM", "none")
 	defaultSep := "\000"
 
-	contextInfo := getCurrentContext()
+	contextInfo := c.getCurrentContext()
 
 	c.Model = map[string]car.ModelElement{
 		"root": {
-			Bg:   utils.GetEnv("GBT_CAR_KUBECTL_BG", defaultRootBg),
-			Fg:   utils.GetEnv("GBT_CAR_KUBECTL_FG", defaultRootFg),
-			Fm:   utils.GetEnv("GBT_CAR_KUBECTL_FM", defaultRootFm),
-			Text: utils.GetEnv("GBT_CAR_KUBECTL_FORMAT", " {{ Icon }} {{ Context }} ({{ Namespace }}) "),
+			Bg:   c.Setting("GBT_CAR_KUBECTL_BG", defaultRootBg),
+			Fg:   c.Setting("GBT_CAR_KUBECTL_FG", defaultRootFg),
+			Fm:   c.Setting("GBT_CAR_KUBECTL_FM", defaultRootFm),
+			Text: c.Setting("GBT_CAR_KUBECTL_FORMAT", " {{ Icon }} {{ Context }} ({{ Namespace }}) "),
 		},
 		"Icon": {
-			Bg: utils.GetEnv(
-				"GBT_CAR_KUBECTL_ICON_BG", utils.GetEnv(
+			Bg: c.Setting(
+				"GBT_CAR_KUBECTL_ICON_BG", c.Setting(
 					"GBT_CAR_KUBECTL_BG", defaultRootBg)),
-			Fg: utils.GetEnv(
-				"GBT_CAR_KUBECTL_ICON_FG", utils.GetEnv(
+			Fg: c.Setting(
+				"GBT_CAR_KUBECTL_ICON_FG", c.Setting(
 					"GBT_CAR_KUBECTL_FG", defaultRootFg)),
-			Fm: utils.GetEnv(
-				"GBT_CAR_KUBECTL_ICON_FM", utils.GetEnv(
+			Fm: c.Setting(
+				"GBT_CAR_KUBECTL_ICON_FM", c.Setting(
 					"GBT_CAR_KUBECTL_FM", defaultRootFm)),
-			Text: utils.GetEnv("GBT_CAR_KUBECTL_ICON_TEXT", "\u2388"),
+			Text: c.Setting("GBT_CAR_KUBECTL_ICON_TEXT", "\u2388"),
 		},
 		"Context": {
-			Bg: utils.GetEnv(
-				"GBT_CAR_KUBECTL_CONTEXT_BG", utils.GetEnv(
+			Bg: c.Setting(
+				"GBT_CAR_KUBECTL_CONTEXT_BG", c.Setting(
 					"GBT_CAR_KUBECTL_BG", defaultRootBg)),
-			Fg: utils.GetEnv(
-				"GBT_CAR_KUBECTL_CONTEXT_FG", utils.GetEnv(
+			Fg: c.Setting(
+				"GBT_CAR_KUBECTL_CONTEXT_FG", c.Setting(
 					"GBT_CAR_KUBECTL_FG", defaultRootFg)),
-			Fm: utils.GetEnv(
-				"GBT_CAR_KUBECTL_CONTEXT_FM", utils.GetEnv(
+			Fm: c.Setting(
+				"GBT_CAR_KUBECTL_CONTEXT_FM", c.Setting(
 					"GBT_CAR_KUBECTL_FM", defaultRootFm)),
-			Text: utils.GetEnv("GBT_CAR_KUBECTL_CONTEXT_TEXT", contextInfo.context),
+			Text: c.Setting("GBT_CAR_KUBECTL_CONTEXT_TEXT", contextInfo.context),
 		},
 		"Cluster": {
-			Bg: utils.GetEnv(
-				"GBT_CAR_KUBECTL_CLUSTER_BG", utils.GetEnv(
+			Bg: c.Setting(
+				"GBT_CAR_KUBECTL_CLUSTER_BG", c.Setting(
 					"GBT_CAR_KUBECTL_BG", defaultRootBg)),
-			Fg: utils.GetEnv(
-				"GBT_CAR_KUBECTL_CLUSTER_FG", utils.GetEnv(
+			Fg: c.Setting(
+				"GBT_CAR_KUBECTL_CLUSTER_FG", c.Setting(
 					"GBT_CAR_KUBECTL_FG", defaultRootFg)),
-			Fm: utils.GetEnv(
-				"GBT_CAR_KUBECTL_CLUSTER_FM", utils.GetEnv(
+			Fm: c.Setting(
+				"GBT_CAR_KUBECTL_CLUSTER_FM", c.Setting(
 					"GBT_CAR_KUBECTL_FM", defaultRootFm)),
-			Text: utils.GetEnv("GBT_CAR_KUBECTL_CLUSTER_TEXT", contextInfo.cluster),
+			Text: c.Setting("GBT_CAR_KUBECTL_CLUSTER_TEXT", contextInfo.cluster),
 		},
 		"AuthInfo": {
-			Bg: utils.GetEnv(
-				"GBT_CAR_KUBECTL_AUTHINFO_BG", utils.GetEnv(
+			Bg: c.Setting(
+				"GBT_CAR_KUBECTL_AUTHINFO_BG", c.Setting(
 					"GBT_CAR_KUBECTL_BG", defaultRootBg)),
-			Fg: utils.GetEnv(
-				"GBT_CAR_KUBECTL_AUTHINFO_FG", utils.GetEnv(
+			Fg: c.Setting(
+				"GBT_CAR_KUBECTL_AUTHINFO_FG", c.Setting(
 					"GBT_CAR_KUBECTL_FG", defaultRootFg)),
-			Fm: utils.GetEnv(
-				"GBT_CAR_KUBECTL_AUTHINFO_FM", utils.GetEnv(
+			Fm: c.Setting(
+				"GBT_CAR_KUBECTL_AUTHINFO_FM", c.Setting(
 					"GBT_CAR_KUBECTL_FM", defaultRootFm)),
-			Text: utils.GetEnv("GBT_CAR_KUBECTL_AUTHINFO_TEXT", contextInfo.authInfo),
+			Text: c.Setting("GBT_CAR_KUBECTL_AUTHINFO_TEXT", contextInfo.authInfo),
 		},
 		"Namespace": {
-			Bg: utils.GetEnv(
-				"GBT_CAR_KUBECTL_NAMESPACE_BG", utils.GetEnv(
+			Bg: c.Setting(
+				"GBT_CAR_KUBECTL_NAMESPACE_BG", c.Setting(
 					"GBT_CAR_KUBECTL_BG", defaultRootBg)),
-			Fg: utils.GetEnv(
-				"GBT_CAR_KUBECTL_NAMESPACE_FG", utils.GetEnv(
+			Fg: c.Setting(
+				"GBT_CAR_KUBECTL_NAMESPACE_FG", c.Setting(
 					"GBT_CAR_KUBECTL_FG", defaultRootFg)),
-			Fm: utils.GetEnv(
-				"GBT_CAR_KUBECTL_NAMESPACE_FM", utils.GetEnv(
+			Fm: c.Setting(
+				"GBT_CAR_KUBECTL_NAMESPACE_FM", c.Setting(
 					"GBT_CAR_KUBECTL_FM", defaultRootFm)),
-			Text: utils.GetEnv("GBT_CAR_KUBECTL_NAMESPACE_TEXT", contextInfo.namespace),
+			Text: c.Setting("GBT_CAR_KUBECTL_NAMESPACE_TEXT", contextInfo.namespace),
 		},
 		"Sep": {
-			Bg: utils.GetEnv(
-				"GBT_CAR_KUBECTL_SEP_BG", utils.GetEnv(
+			Bg: c.Setting(
+				"GBT_CAR_KUBECTL_SEP_BG", c.Setting(
 					"GBT_SEPARATOR_BG", defaultSep)),
-			Fg: utils.GetEnv(
-				"GBT_CAR_KUBECTL_SEP_FG", utils.GetEnv(
+			Fg: c.Setting(
+				"GBT_CAR_KUBECTL_SEP_FG", c.Setting(
 					"GBT_SEPARATOR_FG", defaultSep)),
-			Fm: utils.GetEnv(
-				"GBT_CAR_KUBECTL_SEP_FM", utils.GetEnv(
+			Fm: c.Setting(
+				"GBT_CAR_KUBECTL_SEP_FM", c.Setting(
 					"GBT_SEPARATOR_FM", defaultSep)),
-			Text: utils.GetEnv(
-				"GBT_CAR_KUBECTL_SEP", utils.GetEnv(
-					"GBT_CAR_KUBECTL_SEP_TEXT", utils.GetEnv(
+			Text: c.Setting(
+				"GBT_CAR_KUBECTL_SEP", c.Setting(
+					"GBT_CAR_KUBECTL_SEP_TEXT", c.Setting(
 						"GBT_SEPARATOR", defaultSep))),
 		},
 	}
 
-	c.Display = utils.GetEnvBool("GBT_CAR_KUBECTL_DISPLAY", len(contextInfo.context) > 0)
-	c.Wrap = utils.GetEnvBool("GBT_CAR_KUBECTL_WRAP", false)
+	c.Display = c.SettingBool("GBT_CAR_KUBECTL_DISPLAY", len(contextInfo.context) > 0)
+	c.Wrap = c.SettingBool("GBT_CAR_KUBECTL_WRAP", false)
 }

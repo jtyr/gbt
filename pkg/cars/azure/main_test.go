@@ -6,12 +6,10 @@ import (
 	"path/filepath"
 	"testing"
 
-	ct "github.com/jtyr/gbt/pkg/core/testing"
+	"github.com/jtyr/gbt/pkg/core/settings"
 )
 
 func TestInit(t *testing.T) {
-	ct.ResetEnv()
-
 	tests := []struct {
 		config                string
 		cloudsConfig          string
@@ -61,16 +59,10 @@ func TestInit(t *testing.T) {
 	}
 
 	for i, test := range tests {
-		tmp := os.TempDir()
-
 		// Create faked home and config directory
-		tmpDir, err := os.MkdirTemp(tmp, "testAzure")
-		if err != nil {
-			t.Errorf("failed to create temp home dir: %s", err)
-		}
-		defer os.RemoveAll(tmpDir)
+		tmpDir := t.TempDir()
 
-		err = os.MkdirAll(filepath.Join(tmpDir, ".azure"), 0755)
+		err := os.MkdirAll(filepath.Join(tmpDir, ".azure"), 0755)
 		if err != nil {
 			t.Errorf("failed to create .azure dir: %s", err)
 		}
@@ -103,19 +95,18 @@ func TestInit(t *testing.T) {
 			}
 		}
 
+		s := map[string]string{}
+
 		if test.envCloud != "" {
-			os.Setenv("AZURE_CLOUD_NAME", test.envCloud)
-		} else {
-			os.Unsetenv("AZURE_CLOUD_NAME")
+			s["AZURE_CLOUD_NAME"] = test.envCloud
 		}
 
 		if test.envDefaultsGroup != "" {
-			os.Setenv("AZURE_DEFAULTS_GROUP", test.envDefaultsGroup)
-		} else {
-			os.Unsetenv("AZURE_DEFAULTS_GROUP")
+			s["AZURE_DEFAULTS_GROUP"] = test.envDefaultsGroup
 		}
 
 		car := Car{}
+		car.SetSettings(settings.FromMap(s))
 		car.Init()
 
 		if car.Model["Cloud"].Text != test.expectedCloud {

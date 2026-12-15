@@ -3,7 +3,6 @@ package status
 
 import (
 	"github.com/jtyr/gbt/pkg/core/car"
-	"github.com/jtyr/gbt/pkg/core/utils"
 )
 
 // Car inherits the core.Car.
@@ -106,12 +105,12 @@ func (c *Car) isOk() (ret bool) {
 
 // Init initializes the car.
 func (c *Car) Init() {
-	defaultErrorBg := utils.GetEnv("GBT_CAR_BG", "red")
-	defaultErrorFg := utils.GetEnv("GBT_CAR_FG", "light_gray")
-	defaultErrorFm := utils.GetEnv("GBT_CAR_FM", "none")
-	defaultOkBg := utils.GetEnv("GBT_CAR_BG", "green")
-	defaultOkFg := utils.GetEnv("GBT_CAR_FG", "light_gray")
-	defaultOkFm := utils.GetEnv("GBT_CAR_FM", "none")
+	defaultErrorBg := c.Setting("GBT_CAR_BG", "red")
+	defaultErrorFg := c.Setting("GBT_CAR_FG", "light_gray")
+	defaultErrorFm := c.Setting("GBT_CAR_FM", "none")
+	defaultOkBg := c.Setting("GBT_CAR_BG", "green")
+	defaultOkFg := c.Setting("GBT_CAR_FG", "light_gray")
+	defaultOkFm := c.Setting("GBT_CAR_FM", "none")
 	defaultRootBg := defaultErrorBg
 	defaultRootFg := defaultErrorFg
 	defaultRootFm := defaultErrorFm
@@ -132,120 +131,120 @@ func (c *Car) Init() {
 		defaultDetailsFormat = ""
 		defaultSymbolFormat = "{{ Ok }}"
 	} else {
-		defaultDetailsFormat = utils.GetEnv(
+		defaultDetailsFormat = c.Setting(
 			"GBT_CAR_STATUS_DETAILS_FORMAT", defaultDetailsFormat)
 	}
 
 	c.Model = map[string]car.ModelElement{
 		"root": {
-			Bg:   utils.GetEnv("GBT_CAR_STATUS_BG", defaultRootBg),
-			Fg:   utils.GetEnv("GBT_CAR_STATUS_FG", defaultRootFg),
-			Fm:   utils.GetEnv("GBT_CAR_STATUS_FM", defaultRootFm),
-			Text: utils.GetEnv("GBT_CAR_STATUS_FORMAT", " {{ Symbol }} "),
+			Bg:   c.Setting("GBT_CAR_STATUS_BG", defaultRootBg),
+			Fg:   c.Setting("GBT_CAR_STATUS_FG", defaultRootFg),
+			Fm:   c.Setting("GBT_CAR_STATUS_FM", defaultRootFm),
+			Text: c.Setting("GBT_CAR_STATUS_FORMAT", " {{ Symbol }} "),
 		},
 		"Error": {
-			Bg: utils.GetEnv(
-				"GBT_CAR_STATUS_ERROR_BG", utils.GetEnv(
-					"GBT_CAR_STATUS_SYMBOL_BG", utils.GetEnv(
+			Bg: c.Setting(
+				"GBT_CAR_STATUS_ERROR_BG", c.Setting(
+					"GBT_CAR_STATUS_SYMBOL_BG", c.Setting(
 						"GBT_CAR_STATUS_BG", defaultErrorBg))),
-			Fg: utils.GetEnv(
-				"GBT_CAR_STATUS_ERROR_FG", utils.GetEnv(
-					"GBT_CAR_STATUS_SYMBOL_FG", utils.GetEnv(
+			Fg: c.Setting(
+				"GBT_CAR_STATUS_ERROR_FG", c.Setting(
+					"GBT_CAR_STATUS_SYMBOL_FG", c.Setting(
 						"GBT_CAR_STATUS_FG", defaultErrorFg))),
-			Fm: utils.GetEnv(
-				"GBT_CAR_STATUS_ERROR_FM", utils.GetEnv(
-					"GBT_CAR_STATUS_SYMBOL_FM", utils.GetEnv(
+			Fm: c.Setting(
+				"GBT_CAR_STATUS_ERROR_FM", c.Setting(
+					"GBT_CAR_STATUS_SYMBOL_FM", c.Setting(
 						"GBT_CAR_STATUS_FM", defaultErrorFm))),
-			Text: utils.GetEnv("GBT_CAR_STATUS_ERROR_TEXT", "\u2718"),
+			Text: c.Setting("GBT_CAR_STATUS_ERROR_TEXT", "\u2718"),
 		},
 		"Ok": {
-			Bg: utils.GetEnv(
-				"GBT_CAR_STATUS_OK_BG", utils.GetEnv(
-					"GBT_CAR_STATUS_SYMBOL_BG", utils.GetEnv(
+			Bg: c.Setting(
+				"GBT_CAR_STATUS_OK_BG", c.Setting(
+					"GBT_CAR_STATUS_SYMBOL_BG", c.Setting(
 						"GBT_CAR_STATUS_BG", defaultOkBg))),
-			Fg: utils.GetEnv(
-				"GBT_CAR_STATUS_OK_FG", utils.GetEnv(
-					"GBT_CAR_STATUS_SYMBOL_FG", utils.GetEnv(
+			Fg: c.Setting(
+				"GBT_CAR_STATUS_OK_FG", c.Setting(
+					"GBT_CAR_STATUS_SYMBOL_FG", c.Setting(
 						"GBT_CAR_STATUS_FG", defaultOkFg))),
-			Fm: utils.GetEnv(
-				"GBT_CAR_STATUS_OK_FM", utils.GetEnv(
-					"GBT_CAR_STATUS_SYMBOL_FM", utils.GetEnv(
+			Fm: c.Setting(
+				"GBT_CAR_STATUS_OK_FM", c.Setting(
+					"GBT_CAR_STATUS_SYMBOL_FM", c.Setting(
 						"GBT_CAR_STATUS_FM", defaultOkFm))),
-			Text: utils.GetEnv("GBT_CAR_STATUS_OK_TEXT", "\u2714"),
+			Text: c.Setting("GBT_CAR_STATUS_OK_TEXT", "\u2714"),
 		},
 		"Symbol": {
-			Bg: utils.GetEnv(
-				"GBT_CAR_STATUS_SYMBOL_BG", utils.GetEnv(
+			Bg: c.Setting(
+				"GBT_CAR_STATUS_SYMBOL_BG", c.Setting(
 					"GBT_CAR_STATUS_BG", defaultRootBg)),
-			Fg: utils.GetEnv(
-				"GBT_CAR_STATUS_SYMBOL_FG", utils.GetEnv(
+			Fg: c.Setting(
+				"GBT_CAR_STATUS_SYMBOL_FG", c.Setting(
 					"GBT_CAR_STATUS_FG", defaultRootFg)),
-			Fm: utils.GetEnv(
-				"GBT_CAR_STATUS_SYMBOL_FM", utils.GetEnv(
+			Fm: c.Setting(
+				"GBT_CAR_STATUS_SYMBOL_FM", c.Setting(
 					"GBT_CAR_STATUS_FM", defaultRootFm)),
-			Text: utils.GetEnv(
+			Text: c.Setting(
 				"GBT_CAR_STATUS_SYMBOL_FORMAT", defaultSymbolFormat),
 		},
 		"Details": {
-			Bg: utils.GetEnv(
-				"GBT_CAR_STATUS_DETAILS_BG", utils.GetEnv(
+			Bg: c.Setting(
+				"GBT_CAR_STATUS_DETAILS_BG", c.Setting(
 					"GBT_CAR_STATUS_BG", defaultRootBg)),
-			Fg: utils.GetEnv(
-				"GBT_CAR_STATUS_DETAILS_FG", utils.GetEnv(
+			Fg: c.Setting(
+				"GBT_CAR_STATUS_DETAILS_FG", c.Setting(
 					"GBT_CAR_STATUS_FG", defaultRootFg)),
-			Fm: utils.GetEnv(
-				"GBT_CAR_STATUS_DETAILS_FM", utils.GetEnv(
+			Fm: c.Setting(
+				"GBT_CAR_STATUS_DETAILS_FM", c.Setting(
 					"GBT_CAR_STATUS_FM", defaultRootFm)),
 			Text: defaultDetailsFormat,
 		},
 		"Code": {
-			Bg: utils.GetEnv(
-				"GBT_CAR_STATUS_CODE_BG", utils.GetEnv(
+			Bg: c.Setting(
+				"GBT_CAR_STATUS_CODE_BG", c.Setting(
 					"GBT_CAR_STATUS_BG", defaultRootBg)),
-			Fg: utils.GetEnv(
-				"GBT_CAR_STATUS_CODE_FG", utils.GetEnv(
+			Fg: c.Setting(
+				"GBT_CAR_STATUS_CODE_FG", c.Setting(
 					"GBT_CAR_STATUS_FG", defaultRootFg)),
-			Fm: utils.GetEnv(
-				"GBT_CAR_STATUS_CODE_FM", utils.GetEnv(
+			Fm: c.Setting(
+				"GBT_CAR_STATUS_CODE_FM", c.Setting(
 					"GBT_CAR_STATUS_FM", defaultRootFm)),
-			Text: utils.GetEnv(
+			Text: c.Setting(
 				"GBT_CAR_STATUS_CODE_TEXT", defaultCodeText),
 		},
 		"Signal": {
-			Bg: utils.GetEnv(
-				"GBT_CAR_STATUS_SIGNAL_BG", utils.GetEnv(
+			Bg: c.Setting(
+				"GBT_CAR_STATUS_SIGNAL_BG", c.Setting(
 					"GBT_CAR_STATUS_BG", defaultRootBg)),
-			Fg: utils.GetEnv(
-				"GBT_CAR_STATUS_SIGNAL_FG", utils.GetEnv(
+			Fg: c.Setting(
+				"GBT_CAR_STATUS_SIGNAL_FG", c.Setting(
 					"GBT_CAR_STATUS_FG", defaultRootFg)),
-			Fm: utils.GetEnv(
-				"GBT_CAR_STATUS_SIGNAL_FM", utils.GetEnv(
+			Fm: c.Setting(
+				"GBT_CAR_STATUS_SIGNAL_FM", c.Setting(
 					"GBT_CAR_STATUS_FM", defaultRootFm)),
-			Text: utils.GetEnv(
+			Text: c.Setting(
 				"GBT_CAR_STATUS_SIGNAL_TEXT", c.getSignal()),
 		},
 		"Sep": {
-			Bg: utils.GetEnv(
-				"GBT_CAR_STATUS_SEP_BG", utils.GetEnv(
+			Bg: c.Setting(
+				"GBT_CAR_STATUS_SEP_BG", c.Setting(
 					"GBT_SEPARATOR_BG", defaultSep)),
-			Fg: utils.GetEnv(
-				"GBT_CAR_STATUS_SEP_FG", utils.GetEnv(
+			Fg: c.Setting(
+				"GBT_CAR_STATUS_SEP_FG", c.Setting(
 					"GBT_SEPARATOR_FG", defaultSep)),
-			Fm: utils.GetEnv(
-				"GBT_CAR_STATUS_SEP_FM", utils.GetEnv(
+			Fm: c.Setting(
+				"GBT_CAR_STATUS_SEP_FM", c.Setting(
 					"GBT_SEPARATOR_FM", defaultSep)),
-			Text: utils.GetEnv(
-				"GBT_CAR_STATUS_SEP", utils.GetEnv(
-					"GBT_CAR_STATUS_SEP_TEXT", utils.GetEnv(
+			Text: c.Setting(
+				"GBT_CAR_STATUS_SEP", c.Setting(
+					"GBT_CAR_STATUS_SEP_TEXT", c.Setting(
 						"GBT_SEPARATOR", defaultSep))),
 		},
 	}
 
 	if c.isOk() {
-		c.Display = utils.GetEnvBool("GBT_CAR_STATUS_DISPLAY", false)
+		c.Display = c.SettingBool("GBT_CAR_STATUS_DISPLAY", false)
 	} else {
-		c.Display = utils.GetEnvBool("GBT_CAR_STATUS_DISPLAY", true)
+		c.Display = c.SettingBool("GBT_CAR_STATUS_DISPLAY", true)
 	}
 
-	c.Wrap = utils.GetEnvBool("GBT_CAR_STATUS_WRAP", false)
+	c.Wrap = c.SettingBool("GBT_CAR_STATUS_WRAP", false)
 }

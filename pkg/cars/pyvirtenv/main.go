@@ -5,7 +5,6 @@ import (
 	"path"
 
 	"github.com/jtyr/gbt/pkg/core/car"
-	"github.com/jtyr/gbt/pkg/core/utils"
 )
 
 // Car inherits the core.Car.
@@ -15,66 +14,66 @@ type Car struct {
 
 // Init initializes the car.
 func (c *Car) Init() {
-	defaultRootBg := utils.GetEnv("GBT_CAR_BG", "222")
-	defaultRootFg := utils.GetEnv("GBT_CAR_FG", "black")
-	defaultRootFm := utils.GetEnv("GBT_CAR_FM", "none")
+	defaultRootBg := c.Setting("GBT_CAR_BG", "222")
+	defaultRootFg := c.Setting("GBT_CAR_FG", "black")
+	defaultRootFm := c.Setting("GBT_CAR_FM", "none")
 	defaultSep := "\000"
 
 	c.Model = map[string]car.ModelElement{
 		"root": {
-			Bg:   utils.GetEnv("GBT_CAR_PYVIRTENV_BG", defaultRootBg),
-			Fg:   utils.GetEnv("GBT_CAR_PYVIRTENV_FG", defaultRootFg),
-			Fm:   utils.GetEnv("GBT_CAR_PYVIRTENV_FM", defaultRootFm),
-			Text: utils.GetEnv("GBT_CAR_PYVIRTENV_FORMAT", " {{ Icon }} {{ Name }} "),
+			Bg:   c.Setting("GBT_CAR_PYVIRTENV_BG", defaultRootBg),
+			Fg:   c.Setting("GBT_CAR_PYVIRTENV_FG", defaultRootFg),
+			Fm:   c.Setting("GBT_CAR_PYVIRTENV_FM", defaultRootFm),
+			Text: c.Setting("GBT_CAR_PYVIRTENV_FORMAT", " {{ Icon }} {{ Name }} "),
 		},
 		"Icon": {
-			Bg: utils.GetEnv(
-				"GBT_CAR_PYVIRTENV_ICON_BG", utils.GetEnv(
+			Bg: c.Setting(
+				"GBT_CAR_PYVIRTENV_ICON_BG", c.Setting(
 					"GBT_CAR_PYVIRTENV_BG", defaultRootBg)),
-			Fg: utils.GetEnv(
-				"GBT_CAR_PYVIRTENV_ICON_FG", utils.GetEnv(
+			Fg: c.Setting(
+				"GBT_CAR_PYVIRTENV_ICON_FG", c.Setting(
 					"GBT_CAR_PYVIRTENV_FG", "33")),
-			Fm: utils.GetEnv(
-				"GBT_CAR_PYVIRTENV_ICON_FM", utils.GetEnv(
+			Fm: c.Setting(
+				"GBT_CAR_PYVIRTENV_ICON_FM", c.Setting(
 					"GBT_CAR_PYVIRTENV_FM", defaultRootFm)),
-			Text: utils.GetEnv("GBT_CAR_PYVIRTENV_NAME_TEXT", "\ue73c"),
+			Text: c.Setting("GBT_CAR_PYVIRTENV_NAME_TEXT", "\ue73c"),
 		},
 		"Name": {
-			Bg: utils.GetEnv(
-				"GBT_CAR_PYVIRTENV_NAME_BG", utils.GetEnv(
+			Bg: c.Setting(
+				"GBT_CAR_PYVIRTENV_NAME_BG", c.Setting(
 					"GBT_CAR_PYVIRTENV_BG", defaultRootBg)),
-			Fg: utils.GetEnv(
-				"GBT_CAR_PYVIRTENV_NAME_FG", utils.GetEnv(
+			Fg: c.Setting(
+				"GBT_CAR_PYVIRTENV_NAME_FG", c.Setting(
 					"GBT_CAR_PYVIRTENV_FG", defaultRootFg)),
-			Fm: utils.GetEnv(
-				"GBT_CAR_PYVIRTENV_NAME_FM", utils.GetEnv(
+			Fm: c.Setting(
+				"GBT_CAR_PYVIRTENV_NAME_FM", c.Setting(
 					"GBT_CAR_PYVIRTENV_FM", defaultRootFm)),
-			Text: utils.GetEnv(
+			Text: c.Setting(
 				"GBT_CAR_PYVIRTENV_NAME_TEXT",
-				path.Base(utils.GetEnv("VIRTUAL_ENV", ""))),
+				path.Base(c.Setting("VIRTUAL_ENV", ""))),
 		},
 		"Sep": {
-			Bg: utils.GetEnv(
-				"GBT_CAR_PYVIRTENV_SEP_BG", utils.GetEnv(
+			Bg: c.Setting(
+				"GBT_CAR_PYVIRTENV_SEP_BG", c.Setting(
 					"GBT_SEPARATOR_BG", defaultSep)),
-			Fg: utils.GetEnv(
-				"GBT_CAR_PYVIRTENV_SEP_FG", utils.GetEnv(
+			Fg: c.Setting(
+				"GBT_CAR_PYVIRTENV_SEP_FG", c.Setting(
 					"GBT_SEPARATOR_FG", defaultSep)),
-			Fm: utils.GetEnv(
-				"GBT_CAR_PYVIRTENV_SEP_FM", utils.GetEnv(
+			Fm: c.Setting(
+				"GBT_CAR_PYVIRTENV_SEP_FM", c.Setting(
 					"GBT_SEPARATOR_FM", defaultSep)),
-			Text: utils.GetEnv(
-				"GBT_CAR_PYVIRTENV_SEP", utils.GetEnv(
-					"GBT_CAR_PYVIRTENV_SEP_TEXT", utils.GetEnv(
+			Text: c.Setting(
+				"GBT_CAR_PYVIRTENV_SEP", c.Setting(
+					"GBT_CAR_PYVIRTENV_SEP_TEXT", c.Setting(
 						"GBT_SEPARATOR", defaultSep))),
 		},
 	}
 
-	if utils.GetEnv("VIRTUAL_ENV", "") != "" {
-		c.Display = utils.GetEnvBool("GBT_CAR_PYVIRTENV_DISPLAY", true)
+	if c.Setting("VIRTUAL_ENV", "") != "" {
+		c.Display = c.SettingBool("GBT_CAR_PYVIRTENV_DISPLAY", true)
 	} else {
-		c.Display = utils.GetEnvBool("GBT_CAR_PYVIRTENV_DISPLAY", false)
+		c.Display = c.SettingBool("GBT_CAR_PYVIRTENV_DISPLAY", false)
 	}
 
-	c.Wrap = utils.GetEnvBool("GBT_CAR_PYVIRTENV_WRAP", false)
+	c.Wrap = c.SettingBool("GBT_CAR_PYVIRTENV_WRAP", false)
 }

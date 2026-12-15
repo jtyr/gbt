@@ -3,6 +3,8 @@ package car
 import (
 	"fmt"
 	"testing"
+
+	"github.com/jtyr/gbt/pkg/core/settings"
 )
 
 func getTestPrefix(testN int) string {
@@ -154,10 +156,10 @@ func TestFormat(t *testing.T) {
 
 	for i, test := range tests {
 		testPrefix := getTestPrefix(i)
-		Shell = test.shell
 		car := Car{
-			Model:   test.model,
-			Display: test.display,
+			Model:    test.model,
+			Display:  test.display,
+			Settings: settings.FromMap(map[string]string{"GBT_SHELL": test.shell}),
 		}
 
 		output := car.Format()
@@ -198,10 +200,10 @@ func TestDecorateElement(t *testing.T) {
 
 	for i, test := range tests {
 		testPrefix := getTestPrefix(i)
-		Shell = test.shell
 		car := Car{
-			Model:   test.model,
-			Display: test.display,
+			Model:    test.model,
+			Display:  test.display,
+			Settings: settings.FromMap(map[string]string{"GBT_SHELL": test.shell}),
 		}
 
 		output := car.DecorateElement(
@@ -278,19 +280,15 @@ func TestGetColor(t *testing.T) {
 		{name: "1", isFg: true, expectedOutput: "\\[\\e[38;5;124m\\]", shell: "_bash", higherColors: true},
 	}
 
-	car := Car{
-		Model:   make(map[string]ModelElement),
-		Display: true,
-	}
-
 	for i, test := range tests {
-		if test.higherColors {
-			forceHigherColors = true
-		} else {
-			forceHigherColors = false
+		car := Car{
+			Model:   make(map[string]ModelElement),
+			Display: true,
+			Settings: settings.FromMap(map[string]string{
+				"GBT_SHELL":               test.shell,
+				"GBT_FORCE_HIGHER_COLORS": fmt.Sprint(test.higherColors),
+			}),
 		}
-
-		Shell = test.shell
 		testPrefix := getTestPrefix(i)
 		output := car.GetColor(test.name, test.isFg)
 
@@ -381,18 +379,62 @@ func TestGetFormat(t *testing.T) {
 		{name: "none", isEnd: true, expectedOutput: "", shell: "_bash"},
 	}
 
-	car := Car{
-		Model:   make(map[string]ModelElement),
-		Display: true,
-	}
-
 	for i, test := range tests {
-		Shell = test.shell
+		car := Car{
+			Model:    make(map[string]ModelElement),
+			Display:  true,
+			Settings: settings.FromMap(map[string]string{"GBT_SHELL": test.shell}),
+		}
 		testPrefix := getTestPrefix(i)
 		output := car.GetFormat(test.name, test.isEnd)
 
 		if output != test.expectedOutput {
 			t.Errorf("%sExpected (%s) %x, found %x.", testPrefix, test.shell, test.expectedOutput, output)
+		}
+	}
+}
+
+func TestSettings(t *testing.T) {
+	car := Car{}
+	car.SetSettings(settings.FromMap(map[string]string{
+		"STR":   "text",
+		"BOOL":  "yes",
+		"INT":   "3",
+		"FLOAT": "1.5",
+	}))
+
+	if val := car.Setting("STR", "x"); val != "text" {
+		t.Errorf("Expected 'text', found '%s'.", val)
+	}
+
+	if val := car.SettingBool("BOOL", false); !val {
+		t.Errorf("Expected true, found %t.", val)
+	}
+
+	if val := car.SettingInt("INT", 0); val != 3 {
+		t.Errorf("Expected 3, found %d.", val)
+	}
+
+	if val := car.SettingFloat("FLOAT", 0); val != 1.5 {
+		t.Errorf("Expected 1.5, found %f.", val)
+	}
+}
+
+func TestShell(t *testing.T) {
+	tests := []struct {
+		settings map[string]string
+		expected string
+	}{
+		{settings: map[string]string{}, expected: "bash"},
+		{settings: map[string]string{"SHELL": "/usr/bin/zsh"}, expected: "zsh"},
+		{settings: map[string]string{"SHELL": "/usr/bin/zsh", "GBT_SHELL": "plain"}, expected: "plain"},
+	}
+
+	for i, test := range tests {
+		car := Car{Settings: settings.FromMap(test.settings)}
+
+		if val := car.shell(); val != test.expected {
+			t.Errorf("%sExpected '%s', found '%s'.", getTestPrefix(i), test.expected, val)
 		}
 	}
 }

@@ -1,90 +1,16 @@
-// Package utils provides helpers for reading env vars and running commands.
+// Package utils provides helpers for running commands.
 package utils
 
 import (
 	"bytes"
-	"os"
 	"os/exec"
-	"strconv"
 	"strings"
 	"syscall"
 )
 
-// IsTrue returns true if the string value is one of the true strings.
-func IsTrue(value string) (ret bool) {
-	ret = false
-	trueValues := [7]string{
-		"true",
-		"True",
-		"TRUE",
-		"yes",
-		"Yes",
-		"YES",
-		"1",
-	}
-
-	for _, v := range trueValues {
-		if value == v {
-			ret = true
-			break
-		}
-	}
-
-	return
-}
-
-// GetEnv returns the value of the environment variable or provided fallback.
-// value if the environment variable is not defined.
-func GetEnv(key string, fallback string) string {
-	if value, ok := os.LookupEnv(key); ok {
-		return value
-	}
-
-	return fallback
-}
-
-// GetEnvBool is the same like GetEnv but for boolean values.
-func GetEnvBool(key string, fallback bool) bool {
-	if value, ok := os.LookupEnv(key); ok {
-		return IsTrue(value)
-	}
-
-	return fallback
-}
-
-// GetEnvInt is the same like GetEnv but for integer values.
-func GetEnvInt(key string, fallback int) int {
-	if value, ok := os.LookupEnv(key); ok {
-		val, err := strconv.Atoi(value)
-
-		if err != nil {
-			return fallback
-		}
-
-		return val
-	}
-
-	return fallback
-}
-
-// GetEnvFloat is the same like GetEnv but for float values.
-func GetEnvFloat(key string, fallback float64) float64 {
-	if value, ok := os.LookupEnv(key); ok {
-		val, err := strconv.ParseFloat(value, 64)
-
-		if err != nil {
-			return fallback
-		}
-
-		return val
-	}
-
-	return fallback
-}
-
 const defaultFailedCode = 1
 
-// Run runs a command and returns the exit code, stdour and stderr output.
+// Run runs a command and returns the exit code, stdout and stderr output.
 func Run(args []string, params ...bool) (rc int, stdout string, stderr string) {
 	trim := len(params) == 0 || params[0]
 

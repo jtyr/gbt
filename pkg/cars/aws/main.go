@@ -3,12 +3,10 @@ package aws
 
 import (
 	"fmt"
-	"os"
 	"os/user"
 	"path/filepath"
 
 	"github.com/jtyr/gbt/pkg/core/car"
-	"github.com/jtyr/gbt/pkg/core/utils"
 
 	"gopkg.in/go-ini/ini.v1"
 )
@@ -23,15 +21,15 @@ var usr, _ = user.Current()
 
 // Init initializes the car.
 func (c *Car) Init() {
-	defaultRootBg := utils.GetEnv("GBT_CAR_BG", "166")
-	defaultRootFg := utils.GetEnv("GBT_CAR_FG", "white")
-	defaultRootFm := utils.GetEnv("GBT_CAR_FM", "none")
+	defaultRootBg := c.Setting("GBT_CAR_BG", "166")
+	defaultRootFg := c.Setting("GBT_CAR_FG", "white")
+	defaultRootFm := c.Setting("GBT_CAR_FM", "none")
 	defaultSep := "\000"
 
-	profile := utils.GetEnv("AWS_PROFILE", "default")
-	region := os.Getenv("AWS_DEFAULT_REGION")
+	profile := c.Setting("AWS_PROFILE", "default")
+	region := c.Setting("AWS_DEFAULT_REGION", "")
 
-	c.Display = utils.GetEnvBool("GBT_CAR_AWS_DISPLAY", true)
+	c.Display = c.SettingBool("GBT_CAR_AWS_DISPLAY", true)
 
 	if c.Display {
 		configFile := filepath.Join(usr.HomeDir, ".aws", "config")
@@ -52,63 +50,63 @@ func (c *Car) Init() {
 
 	c.Model = map[string]car.ModelElement{
 		"root": {
-			Bg:   utils.GetEnv("GBT_CAR_AWS_BG", defaultRootBg),
-			Fg:   utils.GetEnv("GBT_CAR_AWS_FG", defaultRootFg),
-			Fm:   utils.GetEnv("GBT_CAR_AWS_FM", defaultRootFm),
-			Text: utils.GetEnv("GBT_CAR_AWS_FORMAT", " {{ Icon }} {{ Profile }} "),
+			Bg:   c.Setting("GBT_CAR_AWS_BG", defaultRootBg),
+			Fg:   c.Setting("GBT_CAR_AWS_FG", defaultRootFg),
+			Fm:   c.Setting("GBT_CAR_AWS_FM", defaultRootFm),
+			Text: c.Setting("GBT_CAR_AWS_FORMAT", " {{ Icon }} {{ Profile }} "),
 		},
 		"Icon": {
-			Bg: utils.GetEnv(
-				"GBT_CAR_AWS_ICON_BG", utils.GetEnv(
+			Bg: c.Setting(
+				"GBT_CAR_AWS_ICON_BG", c.Setting(
 					"GBT_CAR_AWS_BG", defaultRootBg)),
-			Fg: utils.GetEnv(
-				"GBT_CAR_AWS_ICON_FG", utils.GetEnv(
+			Fg: c.Setting(
+				"GBT_CAR_AWS_ICON_FG", c.Setting(
 					"GBT_CAR_AWS_FG", defaultRootFg)),
-			Fm: utils.GetEnv(
-				"GBT_CAR_AWS_ICON_FM", utils.GetEnv(
+			Fm: c.Setting(
+				"GBT_CAR_AWS_ICON_FM", c.Setting(
 					"GBT_CAR_AWS_FM", defaultRootFm)),
-			Text: utils.GetEnv("GBT_CAR_AWS_ICON_TEXT", "\uf52d"),
+			Text: c.Setting("GBT_CAR_AWS_ICON_TEXT", "\uf52d"),
 		},
 		"Profile": {
-			Bg: utils.GetEnv(
-				"GBT_CAR_AWS_CONFIG_BG", utils.GetEnv(
+			Bg: c.Setting(
+				"GBT_CAR_AWS_CONFIG_BG", c.Setting(
 					"GBT_CAR_AWS_BG", defaultRootBg)),
-			Fg: utils.GetEnv(
-				"GBT_CAR_AWS_CONFIG_FG", utils.GetEnv(
+			Fg: c.Setting(
+				"GBT_CAR_AWS_CONFIG_FG", c.Setting(
 					"GBT_CAR_AWS_FG", defaultRootFg)),
-			Fm: utils.GetEnv(
-				"GBT_CAR_AWS_CONFIG_FM", utils.GetEnv(
+			Fm: c.Setting(
+				"GBT_CAR_AWS_CONFIG_FM", c.Setting(
 					"GBT_CAR_AWS_FM", defaultRootFm)),
-			Text: utils.GetEnv("GBT_CAR_AWS_CONFIG_TEXT", profile),
+			Text: c.Setting("GBT_CAR_AWS_CONFIG_TEXT", profile),
 		},
 		"Region": {
-			Bg: utils.GetEnv(
-				"GBT_CAR_AWS_ACCOUNT_BG", utils.GetEnv(
+			Bg: c.Setting(
+				"GBT_CAR_AWS_ACCOUNT_BG", c.Setting(
 					"GBT_CAR_AWS_BG", defaultRootBg)),
-			Fg: utils.GetEnv(
-				"GBT_CAR_AWS_ACCOUNT_FG", utils.GetEnv(
+			Fg: c.Setting(
+				"GBT_CAR_AWS_ACCOUNT_FG", c.Setting(
 					"GBT_CAR_AWS_FG", defaultRootFg)),
-			Fm: utils.GetEnv(
-				"GBT_CAR_AWS_ACCOUNT_FM", utils.GetEnv(
+			Fm: c.Setting(
+				"GBT_CAR_AWS_ACCOUNT_FM", c.Setting(
 					"GBT_CAR_AWS_FM", defaultRootFm)),
-			Text: utils.GetEnv("GBT_CAR_AWS_ACCOUNT_TEXT", region),
+			Text: c.Setting("GBT_CAR_AWS_ACCOUNT_TEXT", region),
 		},
 		"Sep": {
-			Bg: utils.GetEnv(
-				"GBT_CAR_AWS_SEP_BG", utils.GetEnv(
+			Bg: c.Setting(
+				"GBT_CAR_AWS_SEP_BG", c.Setting(
 					"GBT_SEPARATOR_BG", defaultSep)),
-			Fg: utils.GetEnv(
-				"GBT_CAR_AWS_SEP_FG", utils.GetEnv(
+			Fg: c.Setting(
+				"GBT_CAR_AWS_SEP_FG", c.Setting(
 					"GBT_SEPARATOR_FG", defaultSep)),
-			Fm: utils.GetEnv(
-				"GBT_CAR_AWS_SEP_FM", utils.GetEnv(
+			Fm: c.Setting(
+				"GBT_CAR_AWS_SEP_FM", c.Setting(
 					"GBT_SEPARATOR_FM", defaultSep)),
-			Text: utils.GetEnv(
-				"GBT_CAR_AWS_SEP", utils.GetEnv(
-					"GBT_CAR_AWS_SEP_TEXT", utils.GetEnv(
+			Text: c.Setting(
+				"GBT_CAR_AWS_SEP", c.Setting(
+					"GBT_CAR_AWS_SEP_TEXT", c.Setting(
 						"GBT_SEPARATOR", defaultSep))),
 		},
 	}
 
-	c.Wrap = utils.GetEnvBool("GBT_CAR_AWS_WRAP", false)
+	c.Wrap = c.SettingBool("GBT_CAR_AWS_WRAP", false)
 }
