@@ -64,7 +64,7 @@ Describe 'Comparison with the Go implementation' {
         $Env:GBT_CARS = 'dir'
         # Non-ASCII characters are written as codes to keep the file ASCII
         $utf = "$([char]0x17E)lu$([char]0x165)"
-        $dir = New-Item -ItemType Directory -Force (Join-Path $TestDrive "work/my dir/a*b/$utf/x")
+        $dir = New-Item -ItemType Directory -Force (Join-Path $TestDrive "work/my dir/a&b/$utf/x")
         Set-Location -LiteralPath $dir.FullName
 
         Assert-GbtSame
