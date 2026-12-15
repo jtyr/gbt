@@ -2,6 +2,7 @@ package car
 
 import (
 	"fmt"
+	"os/user"
 	"testing"
 
 	"github.com/jtyr/gbt/pkg/core/settings"
@@ -451,6 +452,30 @@ func TestShell(t *testing.T) {
 		car := Car{Settings: settings.FromMap(test.settings)}
 
 		if val := car.shell(); val != test.expected {
+			t.Errorf("%sExpected '%s', found '%s'.", getTestPrefix(i), test.expected, val)
+		}
+	}
+}
+
+func TestHomeDir(t *testing.T) {
+	usr, err := user.Current()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	tests := []struct {
+		settings map[string]string
+		expected string
+	}{
+		{settings: map[string]string{"HOME": "/home/test", "USERPROFILE": "C:\\Users\\test"}, expected: "/home/test"},
+		{settings: map[string]string{"USERPROFILE": "C:\\Users\\test"}, expected: "C:\\Users\\test"},
+		{settings: map[string]string{}, expected: usr.HomeDir},
+	}
+
+	for i, test := range tests {
+		car := Car{Settings: settings.FromMap(test.settings)}
+
+		if val := car.HomeDir(); val != test.expected {
 			t.Errorf("%sExpected '%s', found '%s'.", getTestPrefix(i), test.expected, val)
 		}
 	}

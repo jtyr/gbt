@@ -3,7 +3,6 @@ package aws
 
 import (
 	"fmt"
-	"os/user"
 	"path/filepath"
 
 	"github.com/jtyr/gbt/pkg/core/car"
@@ -17,7 +16,6 @@ type Car struct {
 }
 
 // To be able to fake the user's home directory
-var usr, _ = user.Current()
 
 // Init initializes the car.
 func (c *Car) Init() {
@@ -32,7 +30,7 @@ func (c *Car) Init() {
 	c.Display = c.SettingBool("GBT_CAR_AWS_DISPLAY", true)
 
 	if c.Display {
-		configFile := filepath.Join(usr.HomeDir, ".aws", "config")
+		configFile := filepath.Join(c.HomeDir(), ".aws", "config")
 		cfg, err := ini.Load(configFile)
 
 		if err == nil {

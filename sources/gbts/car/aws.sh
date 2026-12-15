@@ -21,9 +21,9 @@ function GbtCarAws() {
         profileSection="profile $defaultProfileText"
     fi
 
-    defaultRegionText=$(sed -nr "/^\[$profileSection\]/ { :l /^region[ ]*=/ { s/.*=[ ]*//; p; q;}; n; b l;}" "$configFile")
+    defaultRegionText=$(sed -nr "/^\[$profileSection\]/ { :l /^region[ ]*=/ { s/.*=[ ]*//; p; q;}; n; b l;}" "$configFile" 2>/dev/null)
 
-    GbtDecorateUnicode "${GBT_CAR_AWS_ICON_TEXT-'\xef\x94\xad'}"
+    GbtDecorateUnicode "${GBT_CAR_AWS_ICON_TEXT-\xef\x94\xad}"
     local defaultIconText=$GBT__RETVAL
 
     # shellcheck disable=SC2034,SC2154
@@ -48,9 +48,9 @@ function GbtCarAws() {
         [model-Region-Fm]=${GBT_CAR_AWS_REGION_FM:-${GBT_CAR_AWS_FM:-$defaultRootFm}}
         [model-Region-Text]=${GBT_CAR_AWS_REGION_TEXT-$defaultRegionText}
 
-        [model-Sep-Bg]=${GBT_CAR_AWS_SEP_BG:-$defaultSep}
-        [model-Sep-Fg]=${GBT_CAR_AWS_SEP_FG:-$defaultSep}
-        [model-Sep-Fm]=${GBT_CAR_AWS_SEP_FM:-$defaultSep}
+        [model-Sep-Bg]=${GBT_CAR_AWS_SEP_BG:-${GBT_SEPARATOR_BG:-$defaultSep}}
+        [model-Sep-Fg]=${GBT_CAR_AWS_SEP_FG:-${GBT_SEPARATOR_FG:-$defaultSep}}
+        [model-Sep-Fm]=${GBT_CAR_AWS_SEP_FM:-${GBT_SEPARATOR_FM:-$defaultSep}}
         [model-Sep-Text]=${GBT_CAR_AWS_SEP_TEXT:-${GBT_CAR_AWS_SEP:-${GBT_SEPARATOR:-$defaultSep}}}
 
         [display]=${GBT_CAR_AWS_DISPLAY:-1}

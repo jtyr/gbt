@@ -3,7 +3,6 @@ package dir
 
 import (
 	"os"
-	"os/user"
 	"strings"
 
 	"github.com/jtyr/gbt/pkg/core/car"
@@ -32,8 +31,7 @@ func (c *Car) getDir() (ret string) {
 	nonCurLen := c.SettingInt("GBT_CAR_DIR_NONCURLEN", maxDirNameLen)
 
 	if userDirSign != "" {
-		usr, _ := user.Current()
-		pwd = strings.Replace(pwd, usr.HomeDir, userDirSign, 1)
+		pwd = strings.Replace(pwd, c.HomeDir(), userDirSign, 1)
 	}
 
 	dirs := strings.Split(pwd, sep)

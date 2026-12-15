@@ -81,3 +81,10 @@ repos:
         language: system
         files: (\.go|^go\.(mod|sum))$
         pass_filenames: false
+
+      - id: bats
+        name: Run Bats tests
+        entry: bats tests
+        language: system
+        files: ^(sources/|tests/|pkg/|cmd/)
+        pass_filenames: false

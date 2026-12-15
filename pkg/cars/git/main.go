@@ -83,7 +83,8 @@ func isDirty() (bool, statusCount) {
 		out = strings.ReplaceAll(out, "\r", "\n")
 
 		for _, line := range strings.Split(out, "\n") {
-			if len(line) > 4 {
+			// The shortest line is "XY f"
+			if len(line) >= 4 {
 				switch line[1] {
 				case 'A':
 					status.added++

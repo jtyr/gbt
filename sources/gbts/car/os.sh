@@ -79,13 +79,13 @@ function GbtCarOs() {
         [model-root-Text]=${GBT_CAR_OS_FORMAT-' {{ Symbol }} '}
 
         [model-Symbol-Bg]=${GBT_CAR_OS_SYMBOL_BG:-${GBT_CAR_OS_BG:-$defaultRootBg}}
-        [model-Symbol-Fg]=${GBT_CAR_OS_SYMBOL_FG:-${GBT_CAR_OS_FG:-${GBT__OS_SYMBOLS["${os}_color"]:-none}}}
+        [model-Symbol-Fg]=${GBT_CAR_OS_SYMBOL_FG:-${GBT_CAR_OS_FG:-${GBT__OS_SYMBOLS["${os}_color"]:-white}}}
         [model-Symbol-Fm]=${GBT_CAR_OS_SYMBOL_FM:-${GBT_CAR_OS_FM:-$defaultRootFm}}
         [model-Symbol-Text]=$defaultSymbolText
 
-        [model-Sep-Bg]=${GBT_CAR_OS_SEP_BG:-$defaultSep}
-        [model-Sep-Fg]=${GBT_CAR_OS_SEP_FG:-$defaultSep}
-        [model-Sep-Fm]=${GBT_CAR_OS_SEP_FM:-$defaultSep}
+        [model-Sep-Bg]=${GBT_CAR_OS_SEP_BG:-${GBT_SEPARATOR_BG:-$defaultSep}}
+        [model-Sep-Fg]=${GBT_CAR_OS_SEP_FG:-${GBT_SEPARATOR_FG:-$defaultSep}}
+        [model-Sep-Fm]=${GBT_CAR_OS_SEP_FM:-${GBT_SEPARATOR_FM:-$defaultSep}}
         [model-Sep-Text]=${GBT_CAR_OS_SEP_TEXT:-${GBT_CAR_OS_SEP:-${GBT_SEPARATOR:-$defaultSep}}}
 
         [display]=${GBT_CAR_OS_DISPLAY:-1}

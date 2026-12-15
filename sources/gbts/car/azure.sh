@@ -24,11 +24,11 @@ function GbtCarAzure() {
         configFile="$confDir/config"
 
         # Get the current Cloud Name
-        cloudText=$(sed -nr "/^\[cloud\]/ { :l /^name[ ]*=/ { s/.*=[ ]*//; p; q;}; n; b l;}" "$configFile")
+        cloudText=$(sed -nr "/^\[cloud\]/ { :l /^name[ ]*=/ { s/.*=[ ]*//; p; q;}; n; b l;}" "$configFile" 2>/dev/null)
 
         # Get the default Resource Group
         if [ -z "$defaultsGroupText" ]; then
-            defaultsGroupText=$(sed -nr "/^\[defaults\]/ { :l /^group[ ]*=/ { s/.*=[ ]*//; p; q;}; n; b l;}" "$configFile")
+            defaultsGroupText=$(sed -nr "/^\[defaults\]/ { :l /^group[ ]*=/ { s/.*=[ ]*//; p; q;}; n; b l;}" "$configFile" 2>/dev/null)
         fi
 
         if [ -z "$cloudText" ]; then
@@ -41,14 +41,14 @@ function GbtCarAzure() {
     if [[ -n $cloudText ]]; then
         cloudsConfigFile="$confDir/clouds.config"
 
-        subscrId=$(sed -nr "/^\[$cloudText\]/ { :l /^subscription[ ]*=/ { s/.*=[ ]*//; p; q;}; n; b l;}" "$cloudsConfigFile")
+        subscrId=$(sed -nr "/^\[$cloudText\]/ { :l /^subscription[ ]*=/ { s/.*=[ ]*//; p; q;}; n; b l;}" "$cloudsConfigFile" 2>/dev/null)
 
         # Get the Subscription Name, User Name, User Type and State
         if [ -n "$subscrId" ]; then
             azureProfileFile="$confDir/azureProfile.json"
 
             # Flatten the JSON and extract just the matching record
-            record=$(sed -r -e 's/^.[^[]+\[//' -e 's/\]}$//' -e 's/"user": \{"name"/"user_name"/g' -e 's/"type"(: ".[^"]+")\}/"user_type"\1/g' -e 's/.*("id": "'"$subscrId"'".[^}]*).*/ \1/' "$azureProfileFile")
+            record=$(sed -r -e 's/^.[^[]+\[//' -e 's/\]}$//' -e 's/"user": \{"name"/"user_name"/g' -e 's/"type"(: ".[^"]+")\}/"user_type"\1/g' -e 's/.*("id": "'"$subscrId"'".[^}]*).*/ \1/' "$azureProfileFile" 2>/dev/null)
 
             # Check if we got valid record and extract individual values
             if [[ ${record:0:1} != '{' ]]; then
@@ -82,7 +82,7 @@ function GbtCarAzure() {
         fi
     fi
 
-    GbtDecorateUnicode "${GBT_CAR_AZURE_ICON_TEXT-'\xef\xb4\x83'}"
+    GbtDecorateUnicode "${GBT_CAR_AZURE_ICON_TEXT-\xef\xb4\x83}"
     local defaultIconText=$GBT__RETVAL
 
     # shellcheck disable=SC2034,SC2154
@@ -127,9 +127,9 @@ function GbtCarAzure() {
         [model-DefaultsGroup-Fm]=${GBT_CAR_AZURE_DEFAULTS_GROUP_FM:-${GBT_CAR_AZURE_FM:-$defaultRootFm}}
         [model-DefaultsGroup-Text]=${GBT_CAR_AZURE_DEFAULTS_GROUP_TEXT-$defaultsGroupText}
 
-        [model-Sep-Bg]=${GBT_CAR_AZURE_SEP_BG:-$defaultSep}
-        [model-Sep-Fg]=${GBT_CAR_AZURE_SEP_FG:-$defaultSep}
-        [model-Sep-Fm]=${GBT_CAR_AZURE_SEP_FM:-$defaultSep}
+        [model-Sep-Bg]=${GBT_CAR_AZURE_SEP_BG:-${GBT_SEPARATOR_BG:-$defaultSep}}
+        [model-Sep-Fg]=${GBT_CAR_AZURE_SEP_FG:-${GBT_SEPARATOR_FG:-$defaultSep}}
+        [model-Sep-Fm]=${GBT_CAR_AZURE_SEP_FM:-${GBT_SEPARATOR_FM:-$defaultSep}}
         [model-Sep-Text]=${GBT_CAR_AZURE_SEP_TEXT:-${GBT_CAR_AZURE_SEP:-${GBT_SEPARATOR:-$defaultSep}}}
 
         [display]=${GBT_CAR_AZURE_DISPLAY:-1}

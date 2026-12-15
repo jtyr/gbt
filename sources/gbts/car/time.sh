@@ -59,9 +59,9 @@ function GbtCarTime() {
         [model-Time-Fm]=${GBT_CAR_TIME_TIME_FM:-${GBT_CAR_TIME_DATETIME_FM:-${GBT_CAR_TIME_FM:-$defaultRootFm}}}
         [model-Time-Text]=$defaultTimeText
 
-        [model-Sep-Bg]=${GBT_CAR_TIME_SEP_BG:-$defaultSep}
-        [model-Sep-Fg]=${GBT_CAR_TIME_SEP_FG:-$defaultSep}
-        [model-Sep-Fm]=${GBT_CAR_TIME_SEP_FM:-$defaultSep}
+        [model-Sep-Bg]=${GBT_CAR_TIME_SEP_BG:-${GBT_SEPARATOR_BG:-$defaultSep}}
+        [model-Sep-Fg]=${GBT_CAR_TIME_SEP_FG:-${GBT_SEPARATOR_FG:-$defaultSep}}
+        [model-Sep-Fm]=${GBT_CAR_TIME_SEP_FM:-${GBT_SEPARATOR_FM:-$defaultSep}}
         [model-Sep-Text]=${GBT_CAR_TIME_SEP_TEXT:-${GBT_CAR_TIME_SEP:-${GBT_SEPARATOR:-$defaultSep}}}
 
         [display]=${GBT_CAR_TIME_DISPLAY:-1}

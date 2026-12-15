@@ -5,7 +5,6 @@ import (
 	"bytes"
 	"encoding/json"
 	"os"
-	"os/user"
 	"strings"
 
 	"github.com/jtyr/gbt/pkg/core/car"
@@ -41,7 +40,6 @@ type azureProfileSubscriptionUser struct {
 const osSep = string(os.PathSeparator)
 
 // To be able to fake the user's home directory.
-var usr, _ = user.Current()
 
 // Init initializes the car.
 func (c *Car) Init() {
@@ -63,7 +61,7 @@ func (c *Car) Init() {
 		confDir := c.Setting("AZURE_CONFIG_DIR", "")
 
 		if confDir == "" {
-			userHome := usr.HomeDir
+			userHome := c.HomeDir()
 			confDir = strings.Join([]string{userHome, ".azure"}, osSep)
 		}
 

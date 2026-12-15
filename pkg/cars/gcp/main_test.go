@@ -3,7 +3,6 @@ package gcp
 import (
 	"fmt"
 	"os"
-	"os/user"
 	"path/filepath"
 	"testing"
 
@@ -110,9 +109,7 @@ func TestInit(t *testing.T) {
 		}
 
 		if test.os == "linux" {
-			usr = &user.User{
-				HomeDir: tmpHomeDir,
-			}
+			s["HOME"] = tmpHomeDir
 		} else {
 			s["APPDATA"] = filepath.Join(tmpHomeDir, ".config")
 		}

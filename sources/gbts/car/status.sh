@@ -42,19 +42,19 @@ function GbtCarStatus() {
     fi
 
     local defaultErrorBg=${GBT_CAR_BG:-red}
-    local defaultErrorFg=${GBT_CAR_BG:-light_gray}
-    local defaultErrorFm=${GBT_CAR_BG:-none}
+    local defaultErrorFg=${GBT_CAR_FG:-light_gray}
+    local defaultErrorFm=${GBT_CAR_FM:-none}
     local defaultOkBg=${GBT_CAR_BG:-green}
-    local defaultOkFg=${GBT_CAR_BG:-light_gray}
-    local defaultOkFm=${GBT_CAR_BG:-none}
+    local defaultOkFg=${GBT_CAR_FG:-light_gray}
+    local defaultOkFm=${GBT_CAR_FM:-none}
 
     local defaultRootBg=$defaultErrorBg
     local defaultRootFg=$defaultErrorFg
     local defaultRootFm=$defaultErrorFm
 
-    GbtDecorateUnicode "${GBT_CAR_STATUS_ERROR_TEXT-'\xe2\x9c\x98'}"
+    GbtDecorateUnicode "${GBT_CAR_STATUS_ERROR_TEXT-\xe2\x9c\x98}"
     local defaultErrorText=$GBT__RETVAL
-    GbtDecorateUnicode "${GBT_CAR_STATUS_OK_TEXT-'\xe2\x9c\x94'}"
+    GbtDecorateUnicode "${GBT_CAR_STATUS_OK_TEXT-\xe2\x9c\x94}"
     local defaultOkText=$GBT__RETVAL
 
     local defaultDetailsFormat=' {{ Signal }}'
@@ -113,9 +113,9 @@ function GbtCarStatus() {
         [model-Signal-Fm]=${GBT_CAR_STATUS_SIGNAL_FM:-${GBT_CAR_STATUS_FM:-$defaultRootFm}}
         [model-Signal-Text]=${GBT_CAR_STATUS_SIGNAL_TEXT-${GBT__STATUS_SIGNALS[$defaultCodeText]:-UNK}}
 
-        [model-Sep-Bg]=${GBT_CAR_STATUS_SEP_BG:-$defaultSep}
-        [model-Sep-Fg]=${GBT_CAR_STATUS_SEP_FG:-$defaultSep}
-        [model-Sep-Fm]=${GBT_CAR_STATUS_SEP_FM:-$defaultSep}
+        [model-Sep-Bg]=${GBT_CAR_STATUS_SEP_BG:-${GBT_SEPARATOR_BG:-$defaultSep}}
+        [model-Sep-Fg]=${GBT_CAR_STATUS_SEP_FG:-${GBT_SEPARATOR_FG:-$defaultSep}}
+        [model-Sep-Fm]=${GBT_CAR_STATUS_SEP_FM:-${GBT_SEPARATOR_FM:-$defaultSep}}
         [model-Sep-Text]=${GBT_CAR_STATUS_SEP_TEXT:-${GBT_CAR_STATUS_SEP:-${GBT_SEPARATOR:-$defaultSep}}}
 
         [display]=${GBT_CAR_STATUS_DISPLAY:-1}

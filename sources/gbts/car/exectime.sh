@@ -8,21 +8,27 @@ function GbtCarExecTime() {
 
     local precision=${GBT_CAR_EXECTIME_PRECISION:-0}
     local now
-    now=$(${GBT__SOURCE_DATE:-date} "${GBT__SOURCE_DATE_ARG:-'+%s.%N'}")
+    now=$(${GBT__SOURCE_DATE:-date} "${GBT__SOURCE_DATE_ARG:-+%s.%N}")
     local execs
     execs=$(echo "$now ${GBT_CAR_EXECTIME_SECS:-$now}" | awk '{printf "%9f", $1 - $2}')
     local subsecs="0.${execs#*.}"
 
     local hours mins secs
-    hours=$(echo "$execs" | awk '{printf "%.0f", $1 / 3600}')
-    mins=$(echo "$execs $hours" | awk '{printf "%.0f", ($1 - $2 * 3600) / 60}')
-    secs=$(echo "$execs $hours $mins" | awk '{printf "%.0f", $1 - $2 * 3600 - $3 * 60}')
+    hours=$(echo "$execs" | awk '{printf "%d", $1 / 3600}')
+    mins=$(echo "$execs $hours" | awk '{printf "%d", ($1 - $2 * 3600) / 60}')
+    secs=$(echo "$execs $hours $mins" | awk '{printf "%d", $1 - $2 * 3600 - $3 * 60}')
 
     local durationtime=''
     local secondstime=''
     local exectime=''
 
-    if [[ ${GBT_CAR_EXECTIME_FORMAT-' {{ Time }} '} == *' {{ Duration }} '* ]]; then
+    # Compute only the elements used in the format
+    local format=${GBT_CAR_EXECTIME_FORMAT-' {{ Time }} '}
+    local reDuration='\{\{ *Duration *\}\}'
+    local reSeconds='\{\{ *Seconds *\}\}'
+    local reTime='\{\{ *Time *\}\}'
+
+    if [[ $format =~ $reDuration ]]; then
         # Duration
         local millis=0
         local micros=0
@@ -66,18 +72,24 @@ function GbtCarExecTime() {
         if [[ $nanos -gt 0 ]]; then
             durationtime+="${nanos}ns"
         fi
-    elif [[ ${GBT_CAR_EXECTIME_FORMAT-' {{ Time }} '} == *' {{ Seconds }} '* ]]; then
+    fi
+
+    if [[ $format =~ $reSeconds ]]; then
         # Seconds
-        local secondstime
         secondstime=$(echo "$precision $execs" | awk '{printf "%0.*f", $1, $2}')
-    elif [[ ${GBT_CAR_EXECTIME_FORMAT-' {{ Time }} '} == *' {{ Time }} '* ]]; then
+    fi
+
+    if [[ $format =~ $reTime ]]; then
         # Time
+        local timesubsecs="0.${execs#*.}"
+
         if [[ $precision == 0 ]]; then
-            subsecs=''
+            timesubsecs=''
+        else
+            timesubsecs=$(echo "$precision $timesubsecs" | awk '{printf "%0.*f", $1, $2}')
         fi
 
-        local exectime
-        exectime=$(echo "${hours%%.*} ${mins%%.*} ${secs%%.*} ${subsecs:1:$precision+1}" | awk '{printf "%.2d:%.2d:%02d%s", $1, $2, $3, $4 }')
+        exectime=$(echo "${hours%%.*} ${mins%%.*} ${secs%%.*} ${timesubsecs:1}" | awk '{printf "%.2d:%.2d:%02d%s", $1, $2, $3, $4 }')
     fi
 
     # shellcheck disable=SC2034,SC2154
@@ -102,9 +114,9 @@ function GbtCarExecTime() {
         [model-Time-Fm]=${GBT_CAR_EXECTIME_TIME_FM:-${GBT_CAR_EXECTIME_FM:-$defaultRootFm}}
         [model-Time-Text]=${GBT_CAR_EXECTIME_TIME_TEXT-$exectime}
 
-        [model-Sep-Bg]=${GBT_CAR_EXECTIME_SEP_BG:-$defaultSep}
-        [model-Sep-Fg]=${GBT_CAR_EXECTIME_SEP_FG:-$defaultSep}
-        [model-Sep-Fm]=${GBT_CAR_EXECTIME_SEP_FM:-$defaultSep}
+        [model-Sep-Bg]=${GBT_CAR_EXECTIME_SEP_BG:-${GBT_SEPARATOR_BG:-$defaultSep}}
+        [model-Sep-Fg]=${GBT_CAR_EXECTIME_SEP_FG:-${GBT_SEPARATOR_FG:-$defaultSep}}
+        [model-Sep-Fm]=${GBT_CAR_EXECTIME_SEP_FM:-${GBT_SEPARATOR_FM:-$defaultSep}}
         [model-Sep-Text]=${GBT_CAR_EXECTIME_SEP_TEXT:-${GBT_CAR_EXECTIME_SEP:-${GBT_SEPARATOR:-$defaultSep}}}
 
         [display]=${GBT_CAR_EXECTIME_DISPLAY:-1}

@@ -3,10 +3,14 @@
 # shellcheck disable=SC1091
 source "$GBT__HOME/sources/gbts/car/_common.sh"
 
-for car in $(echo "${GBT_CARS:-status,os,hostname,dir,git,sign}" | sed -E 's/,\ */ /g' | tr '[:upper:]' '[:lower:]'); do
+# Load the cars of the left and the right prompt, ignoring unknown cars
+for car in $(echo "${GBT_CARS:-status,os,hostname,dir,git,sign},${GBT_RCARS:-time}" | sed -E 's/,\ */ /g' | tr '[:upper:]' '[:lower:]'); do
     [ "${car:0:6}" == 'custom' ] && car=${car:0:6}
-    # shellcheck disable=SC1090
-    source "$GBT__HOME/sources/gbts/car/$car.sh"
+
+    if [ -f "$GBT__HOME/sources/gbts/car/$car.sh" ]; then
+        # shellcheck disable=SC1090
+        source "$GBT__HOME/sources/gbts/car/$car.sh"
+    fi
 done
 
 if [ -z "$GBT_SHELL" ]; then

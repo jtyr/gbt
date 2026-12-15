@@ -188,3 +188,15 @@ func TestInit(t *testing.T) {
 		}
 	}
 }
+
+func TestIsDirtyShortNames(t *testing.T) {
+	runIsDirty = []string{"printf", " M a\nA  b\n?? c\n"}
+
+	t.Cleanup(func() { runIsDirty = []string{"git", "status", "--porcelain"} })
+
+	dirty, status := isDirty()
+
+	if !dirty || status.modified != 1 || status.staged != 1 || status.untracked != 1 {
+		t.Errorf("Expected dirty with 1 modified, 1 staged and 1 untracked, found %t and %+v.", dirty, status)
+	}
+}

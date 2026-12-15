@@ -33,7 +33,7 @@ function GbtCarKubectl() {
         done
     fi
 
-    GbtDecorateUnicode "${GBT_CAR_KUBECTL_ICON_TEXT-'\xe2\x8e\x88'}"
+    GbtDecorateUnicode "${GBT_CAR_KUBECTL_ICON_TEXT-\xe2\x8e\x88}"
     local defaultIconText=$GBT__RETVAL
 
     # shellcheck disable=SC2034,SC2154
@@ -68,9 +68,9 @@ function GbtCarKubectl() {
         [model-Namespace-Fm]=${GBT_CAR_KUBECTL_NAMESPACE_FM:-${GBT_CAR_KUBECTL_FM:-$defaultRootFm}}
         [model-Namespace-Text]=${GBT_CAR_KUBECTL_NAMESPACE_TEXT-${contextInfo[namespace]}}
 
-        [model-Sep-Bg]=${GBT_CAR_KUBECTL_SEP_BG:-$defaultSep}
-        [model-Sep-Fg]=${GBT_CAR_KUBECTL_SEP_FG:-$defaultSep}
-        [model-Sep-Fm]=${GBT_CAR_KUBECTL_SEP_FM:-$defaultSep}
+        [model-Sep-Bg]=${GBT_CAR_KUBECTL_SEP_BG:-${GBT_SEPARATOR_BG:-$defaultSep}}
+        [model-Sep-Fg]=${GBT_CAR_KUBECTL_SEP_FG:-${GBT_SEPARATOR_FG:-$defaultSep}}
+        [model-Sep-Fm]=${GBT_CAR_KUBECTL_SEP_FM:-${GBT_SEPARATOR_FM:-$defaultSep}}
         [model-Sep-Text]=${GBT_CAR_KUBECTL_SEP_TEXT:-${GBT_CAR_KUBECTL_SEP:-${GBT_SEPARATOR:-$defaultSep}}}
 
         [display]=${GBT_CAR_KUBECTL_DISPLAY:-$isKubectlCurrentContextSet}

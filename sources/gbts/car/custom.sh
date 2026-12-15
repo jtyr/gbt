@@ -62,9 +62,9 @@ function GbtCarCustom() {
         [model-Text-Fm]=${!C_TEXT_FM:-${!C_FM:-$defaultRootFm}}
         [model-Text-Text]=${!C_TEXT_TEXT-$defaultTextText}
 
-        [model-Sep-Bg]=${!C_SEP_BG:-$defaultSep}
-        [model-Sep-Fg]=${!C_SEP_FG:-$defaultSep}
-        [model-Sep-Fm]=${!C_SEP_FM:-$defaultSep}
+        [model-Sep-Bg]=${!C_SEP_BG:-${GBT_SEPARATOR_BG:-$defaultSep}}
+        [model-Sep-Fg]=${!C_SEP_FG:-${GBT_SEPARATOR_FG:-$defaultSep}}
+        [model-Sep-Fm]=${!C_SEP_FM:-${GBT_SEPARATOR_FM:-$defaultSep}}
         [model-Sep-Text]=${!C_SEP_TEXT:-${!C_SEP:-${GBT_SEPARATOR:-$defaultSep}}}
 
         [display]=${!C_DISPLAY:-$defaultDisplay}

@@ -2,7 +2,6 @@ package azure
 
 import (
 	"os"
-	"os/user"
 	"path/filepath"
 	"testing"
 
@@ -67,10 +66,6 @@ func TestInit(t *testing.T) {
 			t.Errorf("failed to create .azure dir: %s", err)
 		}
 
-		usr = &user.User{
-			HomeDir: tmpDir,
-		}
-
 		// Write config
 		if test.config != "" {
 			config := filepath.Join(tmpDir, ".azure", "config")
@@ -95,7 +90,7 @@ func TestInit(t *testing.T) {
 			}
 		}
 
-		s := map[string]string{}
+		s := map[string]string{"HOME": tmpDir}
 
 		if test.envCloud != "" {
 			s["AZURE_CLOUD_NAME"] = test.envCloud

@@ -8,6 +8,7 @@ function GbtCarHostname() {
 
     local hostname
     hostname=$(hostname)
+    hostname=${hostname%%.*}
 
     if [ -z "$hostname" ]; then
         hostname='localhost'
@@ -46,9 +47,9 @@ function GbtCarHostname() {
         [model-Host-Fm]=${GBT_CAR_HOSTNAME_HOST_FM:-${GBT_CAR_HOSTNAME_FM:-$defaultRootFm}}
         [model-Host-Text]=${GBT_CAR_HOSTNAME_HOST_TEXT-${hostname%%.*}}
 
-        [model-Sep-Bg]=${GBT_CAR_HOSTNAME_SEP_BG:-$defaultSep}
-        [model-Sep-Fg]=${GBT_CAR_HOSTNAME_SEP_FG:-$defaultSep}
-        [model-Sep-Fm]=${GBT_CAR_HOSTNAME_SEP_FM:-$defaultSep}
+        [model-Sep-Bg]=${GBT_CAR_HOSTNAME_SEP_BG:-${GBT_SEPARATOR_BG:-$defaultSep}}
+        [model-Sep-Fg]=${GBT_CAR_HOSTNAME_SEP_FG:-${GBT_SEPARATOR_FG:-$defaultSep}}
+        [model-Sep-Fm]=${GBT_CAR_HOSTNAME_SEP_FM:-${GBT_SEPARATOR_FM:-$defaultSep}}
         [model-Sep-Text]=${GBT_CAR_HOSTNAME_SEP_TEXT:-${GBT_CAR_HOSTNAME_SEP:-${GBT_SEPARATOR:-$defaultSep}}}
 
         [display]=${GBT_CAR_HOSTNAME_DISPLAY:-1}

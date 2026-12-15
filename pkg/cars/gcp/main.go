@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
-	"os/user"
 	"runtime"
 	"strings"
 
@@ -26,7 +25,6 @@ const osSep = string(os.PathSeparator)
 var runtimeOs = runtime.GOOS
 
 // To be able to fake the user's home directory
-var usr, _ = user.Current()
 
 // getDefaultConfDir returns location of the configuration directory used by gcloud.
 func (c *Car) getDefaultConfDir() (defaultDir string) {
@@ -35,7 +33,7 @@ func (c *Car) getDefaultConfDir() (defaultDir string) {
 	if runtimeOs == "windows" {
 		baseDir = c.Setting("APPDATA", c.Setting("SystemDrive", "C:"))
 	} else {
-		userHome := usr.HomeDir
+		userHome := c.HomeDir()
 		baseDir = strings.Join([]string{userHome, ".config"}, osSep)
 	}
 

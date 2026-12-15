@@ -13,7 +13,7 @@ function gbt_kubectl() {
 
         $KUBECTL_BIN cp "${@:2:$(( $# - 2 ))}" "$GBT__CONF $GBT__POD_ID:$(dirname "$GBT__CONF")"
         $KUBECTL_BIN exec "${@:2:$(( $# - 2 ))}" -it "$GBT__POD_ID" -- bash -c "exec -a gbt.bash bash --rcfile $GBT__CONF"
-        $KUBECTL_BIN exec "${@:2:$(( $# - 2 ))}" -it "$GBT__POD_ID" -- rm -f "$GBT__CONF $GBT__CONF.bash"
+        $KUBECTL_BIN exec "${@:2:$(( $# - 2 ))}" -it "$GBT__POD_ID" -- rm -f "$GBT__CONF" "$GBT__CONF.bash"
 
         rm -f "$GBT__CONF" "$GBT__CONF.bash"
         unset GBT__CONF

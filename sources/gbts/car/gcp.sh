@@ -25,15 +25,15 @@ function GbtCarGcp() {
 
     local configDir=${CLOUDSDK_CONFIG:-$HOME/.config/gcloud}
     local defaultConfigText
-    defaultConfigText=$(cat "$configDir/active_config")
+    defaultConfigText=$(cat "$configDir/active_config" 2>/dev/null)
     local configFile="$configDir/configurations/config_$defaultConfigText"
 
     if [ -z "$defaultAccountText" ]; then
-        defaultAccountText=$(sed -nr "/^\[core\]/ { :l /^account[ ]*=/ { s/.*=[ ]*//; p; q;}; n; b l;}" "$configFile")
+        defaultAccountText=$(sed -nr "/^\[core\]/ { :l /^account[ ]*=/ { s/.*=[ ]*//; p; q;}; n; b l;}" "$configFile" 2>/dev/null)
     fi
 
     if [ -z "$defaultProjectText" ]; then
-        defaultProjectText=$(sed -nr "/^\[core\]/ { :l /^project[ ]*=/ { s/.*=[ ]*//; p; q;}; n; b l;}" "$configFile")
+        defaultProjectText=$(sed -nr "/^\[core\]/ { :l /^project[ ]*=/ { s/.*=[ ]*//; p; q;}; n; b l;}" "$configFile" 2>/dev/null)
     fi
 
     if [ -n "$GBT_CAR_GCP_PROJECT_ALIASES" ]; then
@@ -66,7 +66,7 @@ function GbtCarGcp() {
         IFS=$orig_IFS
     fi
 
-    GbtDecorateUnicode "${GBT_CAR_GCP_ICON_TEXT-'\xee\x9e\xb2'}"
+    GbtDecorateUnicode "${GBT_CAR_GCP_ICON_TEXT-\xee\x9e\xb2}"
     local defaultIconText=$GBT__RETVAL
 
     # shellcheck disable=SC2034,SC2154
@@ -96,9 +96,9 @@ function GbtCarGcp() {
         [model-Project-Fm]=${GBT_CAR_GCP_PROJECT_FM:-${GBT_CAR_GCP_FM:-$defaultRootFm}}
         [model-Project-Text]=${GBT_CAR_GCP_PROJECT_TEXT-$defaultProjectText}
 
-        [model-Sep-Bg]=${GBT_CAR_GCP_SEP_BG:-$defaultSep}
-        [model-Sep-Fg]=${GBT_CAR_GCP_SEP_FG:-$defaultSep}
-        [model-Sep-Fm]=${GBT_CAR_GCP_SEP_FM:-$defaultSep}
+        [model-Sep-Bg]=${GBT_CAR_GCP_SEP_BG:-${GBT_SEPARATOR_BG:-$defaultSep}}
+        [model-Sep-Fg]=${GBT_CAR_GCP_SEP_FG:-${GBT_SEPARATOR_FG:-$defaultSep}}
+        [model-Sep-Fm]=${GBT_CAR_GCP_SEP_FM:-${GBT_SEPARATOR_FM:-$defaultSep}}
         [model-Sep-Text]=${GBT_CAR_GCP_SEP_TEXT:-${GBT_CAR_GCP_SEP:-${GBT_SEPARATOR:-$defaultSep}}}
 
         [display]=${GBT_CAR_GCP_DISPLAY:-1}

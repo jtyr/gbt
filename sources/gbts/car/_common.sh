@@ -52,7 +52,7 @@ function GbtGetColor() {
     fi
 
     if [[ $GBT_SHELL == '_bash' ]]; then
-        esc='\e'
+        esc='\\e'
     fi
 
     if [[ $name == 'RESETALL' ]]; then
@@ -109,7 +109,7 @@ function GbtGetFormat() {
     fi
 
     if [[ $GBT_SHELL == '_bash' ]]; then
-        esc='\e'
+        esc='\\e'
     fi
 
     if [[ $name != "${name//normal/}" ]]; then
@@ -243,8 +243,10 @@ function GbtFormatCar() {
     local text="$GBT__RETVAL${GBT_CAR[model-root-Text]}"
     local placeholder=',,,,'
 
+    # Replace one element at a time, with a limit for elements referring to
+    # themselves
     # shellcheck disable=SC2034
-    for n in {0..10}; do
+    for n in {0..100}; do
         local new_text
         new_text=$(echo "$text" | sed -E 's/\{\{\ *[a-zA-Z0-9]+\ *\}\}/'$placeholder'/')
 
@@ -257,11 +259,12 @@ function GbtFormatCar() {
         local element="${text:$(( ${#before} + 2 )):$((${#text} - ${#after} - ${#before} - 4))}"
         element=${element// }
 
-        GbtDecorateElement "$element" "${new_text//$placeholder/${GBT_CAR["model-${element}-Text"]}}"
+        # Quote the replacements so '&' and '\' aren't special (Bash 5.2+)
+        GbtDecorateElement "$element" "${new_text//$placeholder/"${GBT_CAR["model-${element}-Text"]}"}"
         local replacement=$GBT__RETVAL
 
         if [ ${GBT_CAR["model-${element}-Text"]+1} ]; then
-            text="${new_text//$placeholder/$replacement}"
+            text="${new_text//$placeholder/"$replacement"}"
         else
             text="${new_text//$placeholder/"\x7b\x7b ${element} \x7d\x7d"}"
         fi
@@ -293,7 +296,7 @@ function GbtMain() {
     local defaultSeparator='\xee\x82\xb0'
 
     if [[ $right == 1 ]]; then
-        defaultSeparator='\xee\x82\xb2'
+        defaultSeparator=${GBT_RSEPARATOR-'\xee\x82\xb2'}
     fi
 
     if [[ $right != 1 ]] && [ "$GBT_BEGINNING_TEXT" != '' ]; then
@@ -301,16 +304,22 @@ function GbtMain() {
         local beginning_bg=$GBT__RETVAL
         GbtGetColor "${GBT_BEGINNING_FG:-default}" 1
         local beginning_fg=$GBT__RETVAL
-        GbtGetFormat "${GBT_BEGINNING_FM:-default}" 0
+        GbtGetFormat "${GBT_BEGINNING_FM:-none}" 0
         local beginning_fm=$GBT__RETVAL
 
-        GbtDecorateElement '' "$beginning_bg" "$beginning_fg" "$beginning_fm" "$GBT_BEGINNING_TEXT"
+        GbtDecorateElement '' "$GBT_BEGINNING_TEXT" "$beginning_bg" "$beginning_fg" "$beginning_fm"
         echo -en "$GBT__RETVAL"
     fi
 
     declare -A GBT_CAR
 
-    for car in $(echo "${GBT_CARS:-status,os,hostname,dir,git,sign}" | sed -E 's/,\ */ /g' | tr '[:upper:]' '[:lower:]'); do
+    local cars=${GBT_CARS:-status,os,hostname,dir,git,sign}
+
+    if [[ $right == 1 ]]; then
+        cars=${GBT_RCARS:-time}
+    fi
+
+    for car in $(echo "$cars" | sed -E 's/,\ */ /g' | tr '[:upper:]' '[:lower:]'); do
         GBT_CAR=()
 
         local unknown=0

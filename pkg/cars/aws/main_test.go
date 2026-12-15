@@ -2,7 +2,6 @@ package aws
 
 import (
 	"os"
-	"os/user"
 	"path/filepath"
 	"testing"
 
@@ -55,11 +54,7 @@ func TestInit(t *testing.T) {
 			}
 		}
 
-		usr = &user.User{
-			HomeDir: tmpHomeDir,
-		}
-
-		s := map[string]string{}
+		s := map[string]string{"HOME": tmpHomeDir}
 
 		if test.profileName != "" {
 			s["AWS_PROFILE"] = test.profileName

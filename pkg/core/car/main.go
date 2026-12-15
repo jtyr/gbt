@@ -3,6 +3,7 @@ package car
 
 import (
 	"fmt"
+	"os/user"
 	"path"
 	"regexp"
 	"strings"
@@ -54,6 +55,22 @@ func (c *Car) SettingInt(key string, fallback int) int {
 // SettingFloat is the same like Setting but for float values.
 func (c *Car) SettingFloat(key string, fallback float64) float64 {
 	return c.Settings.GetFloat(key, fallback)
+}
+
+// HomeDir returns the home directory of the user. Like the shells and the
+// cloud CLIs, it prefers the HOME env var (USERPROFILE on Windows).
+func (c *Car) HomeDir() string {
+	for _, key := range []string{"HOME", "USERPROFILE"} {
+		if home := c.Setting(key, ""); home != "" {
+			return home
+		}
+	}
+
+	if u, err := user.Current(); err == nil {
+		return u.HomeDir
+	}
+
+	return ""
 }
 
 // shell returns the shell type for which the escape sequences are generated.
