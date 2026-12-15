@@ -186,6 +186,18 @@ function GbtDecorateShell() {
 }
 
 
+# Ends the root formatting.
+function GbtRootFormatEnd() {
+    GbtGetFormat "${GBT_CAR[model-root-Fm]}" 0
+
+    if [ -n "$GBT__RETVAL" ]; then
+        GbtGetFormat "${GBT_CAR[model-root-Fm]}" 1
+    fi
+}
+
+# The formatting of the root element isn't ended as it applies to the text
+# which follows it. Other elements end the root formatting before and start
+# it again after the element.
 function GbtDecorateElement() {
     local element=$1
     local text=$2
@@ -195,6 +207,7 @@ function GbtDecorateElement() {
 
     local fmEnd=''
     local root=''
+    local rootEnd=''
 
     if [[ $element != '' ]]; then
         GbtGetColor "${GBT_CAR["model-${element}-Bg"]}" 0
@@ -209,18 +222,20 @@ function GbtDecorateElement() {
         else
             GbtDecorateElement 'root'
             root=$GBT__RETVAL
+            GbtRootFormatEnd
+            rootEnd=$GBT__RETVAL
             text="${GBT_CAR["model-${element}-Text"]}"
-        fi
 
-        GbtGetFormat 'empty' 0
+            GbtGetFormat 'empty' 0
 
-        if [[ $fm != "$GBT__RETVAL" ]]; then
-            GbtGetFormat "${GBT_CAR["model-${element}-Fm"]}" 1
-            fmEnd=$GBT__RETVAL
+            if [[ $fm != "$GBT__RETVAL" ]]; then
+                GbtGetFormat "${GBT_CAR["model-${element}-Fm"]}" 1
+                fmEnd=$GBT__RETVAL
+            fi
         fi
     fi
 
-    GBT__RETVAL="$bg$fg$fm$text$fmEnd$root"
+    GBT__RETVAL="$rootEnd$bg$fg$fm$text$fmEnd$root"
 }
 
 function GbtFormatCar() {
@@ -252,7 +267,8 @@ function GbtFormatCar() {
         fi
     done
 
-    echo -ne "$text"
+    GbtRootFormatEnd
+    echo -ne "$text$GBT__RETVAL"
 }
 
 

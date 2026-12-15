@@ -120,8 +120,7 @@ func TestFormat(t *testing.T) {
 			model: map[string]ModelElement{
 				"root": {Bg: "222", Fg: "red", Fm: "bold", Text: "test"},
 			},
-			// TODO: This isn't what's actually generated on the command line.
-			expectedOutput: "\x1b[48;5;222m\x1b[38;5;124m\x1b[1m\x1b[22mtest",
+			expectedOutput: "\x1b[48;5;222m\x1b[38;5;124m\x1b[1mtest\x1b[22m",
 			display:        true,
 			shell:          "plain",
 		},
@@ -129,8 +128,7 @@ func TestFormat(t *testing.T) {
 			model: map[string]ModelElement{
 				"root": {Bg: "222", Fg: "red", Fm: "bold", Text: "{{ Unknown }}"},
 			},
-			// TODO: This isn't what's actually generated on the command line.
-			expectedOutput: "\x1b[48;5;222m\x1b[38;5;124m\x1b[1m\x1b[22m{{ Unknown }}",
+			expectedOutput: "\x1b[48;5;222m\x1b[38;5;124m\x1b[1m{{ Unknown }}\x1b[22m",
 			display:        true,
 			shell:          "plain",
 		},
@@ -139,8 +137,26 @@ func TestFormat(t *testing.T) {
 				"root": {Bg: "222", Fg: "red", Fm: "bold", Text: "{{ User }}"},
 				"User": {Bg: "222", Fg: "red", Fm: "default", Text: "text"},
 			},
-			// TODO: This isn't what's actually generated on the command line.
+			// Root bold ends before the element and starts again after it
 			expectedOutput: "\x1b[48;5;222m\x1b[38;5;124m\x1b[1m\x1b[22m\x1b[48;5;222m\x1b[38;5;124mtext\x1b[48;5;222m\x1b[38;5;124m\x1b[1m\x1b[22m",
+			display:        true,
+			shell:          "plain",
+		},
+		{
+			model: map[string]ModelElement{
+				"root": {Bg: "222", Fg: "red", Fm: "underline", Text: "a {{ User }} b"},
+				"User": {Bg: "222", Fg: "red", Fm: "bold", Text: "text"},
+			},
+			expectedOutput: "\x1b[48;5;222m\x1b[38;5;124m\x1b[4ma \x1b[24m\x1b[48;5;222m\x1b[38;5;124m\x1b[1mtext\x1b[22m\x1b[48;5;222m\x1b[38;5;124m\x1b[4m b\x1b[24m",
+			display:        true,
+			shell:          "plain",
+		},
+		{
+			model: map[string]ModelElement{
+				"root": {Bg: "222", Fg: "red", Fm: "none", Text: "a {{ User }} b"},
+				"User": {Bg: "222", Fg: "red", Fm: "bold", Text: "text"},
+			},
+			expectedOutput: "\x1b[48;5;222m\x1b[38;5;124ma \x1b[48;5;222m\x1b[38;5;124m\x1b[1mtext\x1b[22m\x1b[48;5;222m\x1b[38;5;124m b",
 			display:        true,
 			shell:          "plain",
 		},
@@ -183,7 +199,8 @@ func TestDecorateElement(t *testing.T) {
 			model: map[string]ModelElement{
 				"root": {Bg: "222", Fg: "red", Fm: "bold", Text: "test"},
 			},
-			expectedOutput: "\x1b[48;5;222m\x1b[38;5;124m\x1b[1m\x1b[22m",
+			// The root formatting applies to the text which follows
+			expectedOutput: "\x1b[48;5;222m\x1b[38;5;124m\x1b[1m",
 			display:        true,
 			shell:          "plain",
 		},

@@ -26,12 +26,12 @@ function GbtCarSign() {
 
         [model-User-Bg]=${GBT_CAR_SIGN_USER_BG:-${GBT_CAR_SIGN_BG:-$defaultRootBg}}
         [model-User-Fg]=${GBT_CAR_SIGN_USER_FG:-light_green}
-        [model-User-Fm]=${GBT_CAR_SIGN_USER_FM:-${GBT_CAR_SIGN_FM:-bold}}
+        [model-User-Fm]=${GBT_CAR_SIGN_USER_FM:-${GBT_CAR_SIGN_FM:-$defaultRootFm}}
         [model-User-Text]=${GBT_CAR_SIGN_USER_TEXT-'$'}
 
         [model-Admin-Bg]=${GBT_CAR_SIGN_ADMIN_BG:-${GBT_CAR_SIGN_BG:-$defaultRootBg}}
         [model-Admin-Fg]=${GBT_CAR_SIGN_ADMIN_FG:-red}
-        [model-Admin-Fm]=${GBT_CAR_SIGN_ADMIN_FM:-${GBT_CAR_SIGN_FM:-bold}}
+        [model-Admin-Fm]=${GBT_CAR_SIGN_ADMIN_FM:-${GBT_CAR_SIGN_FM:-$defaultRootFm}}
         [model-Admin-Text]=${GBT_CAR_SIGN_ADMIN_TEXT-'#'}
 
         [model-Sep-Bg]=${GBT_CAR_SIGN_SEP_BG:-$defaultSep}

@@ -145,7 +145,18 @@ func (c *Car) Format() string {
 		}
 	}
 
-	return text
+	return text + c.rootFormatEnd()
+}
+
+// rootFormatEnd returns the sequence which ends the root formatting.
+func (c *Car) rootFormatEnd() string {
+	fm := c.Model["root"].Fm
+
+	if c.GetFormat(fm, false) == "" {
+		return ""
+	}
+
+	return c.GetFormat(fm, true)
 }
 
 // Replaces the specific templating element.
@@ -156,13 +167,18 @@ func (c *Car) replaceElement(format string) string {
 		return format
 	}
 
+	// End the root formatting so it doesn't apply to the element and start
+	// it again after the element.
 	return fmt.Sprintf(
-		"%s%s",
+		"%s%s%s",
+		c.rootFormatEnd(),
 		c.DecorateElement(match, "", "", "", ""),
 		c.DecorateElement("root", "", "", "", ""))
 }
 
 // DecorateElement decorates the element text with its colors and formatting.
+// The formatting of the root element isn't ended as it applies to the text
+// which follows it.
 func (c *Car) DecorateElement(element, bg, fg, fm, text string) string {
 	fmEnd := ""
 
@@ -180,7 +196,9 @@ func (c *Car) DecorateElement(element, bg, fg, fm, text string) string {
 		fm = c.GetFormat(e.Fm, false)
 
 		if fm != c.GetFormat("empty", false) {
-			fmEnd = c.GetFormat(e.Fm, true)
+			if element != "root" {
+				fmEnd = c.GetFormat(e.Fm, true)
+			}
 		} else {
 			fm = ""
 		}
