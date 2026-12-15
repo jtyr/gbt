@@ -41,7 +41,7 @@ function GbtCarKubectl() {
         [model-root-Bg]=${GBT_CAR_KUBECTL_BG:-$defaultRootBg}
         [model-root-Fg]=${GBT_CAR_KUBECTL_FG:-$defaultRootFg}
         [model-root-Fm]=${GBT_CAR_KUBECTL_FM:-$defaultRootFm}
-        [model-root-Text]=${GBT_CAR_KUBECTL_FORMAT-' {{ Icon }} {{ Context }} '}
+        [model-root-Text]=${GBT_CAR_KUBECTL_FORMAT-' {{ Icon }} {{ Context }} ({{ Namespace }}) '}
 
         [model-Icon-Bg]=${GBT_CAR_KUBECTL_ICON_BG:-${GBT_CAR_KUBECTL_BG:-$defaultRootBg}}
         [model-Icon-Fg]=${GBT_CAR_KUBECTL_ICON_FG:-${GBT_CAR_KUBECTL_FG:-$defaultRootFg}}

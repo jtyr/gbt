@@ -2090,10 +2090,10 @@ Car that displays `kubectl` information.
 
   Formatting of the car.
 
-- `GBT_CAR_KUBECTL_FORMAT=' {{ Icon }} {{ Context }} '`
+- `GBT_CAR_KUBECTL_FORMAT=' {{ Icon }} {{ Context }} ({{ Namespace }}) '`
 
-  Format of the car. `{{ Cluster }}`, `{{ AuthInfo }}` and `{{ Namespace }}`
-  can be used here as well.
+  Format of the car. `{{ Cluster }}` and `{{ AuthInfo }}` can be used here as
+  well.
 
 - `GBT_CAR_KUBECTL_ICON_BG`
 
