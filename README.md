@@ -464,6 +464,10 @@ Formatting is done via `_FM` variables. The possible values are:
 
   Makes the text hidden.
 
+- `strikeout`
+
+  Makes the text crossed out.
+
 - `none`
 
   No formatting applied.

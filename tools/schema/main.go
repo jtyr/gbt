@@ -358,7 +358,7 @@ func Generate(names []string, docs map[string]doc) ([]byte, error) {
 
 // defs returns the shared definitions of the schema.
 func defs() map[string]any {
-	formats := "(none|normal|bold|dim|underline|blink|invert|hide)"
+	formats := "(none|normal|bold|dim|underline|blink|invert|hide|strikeout)"
 
 	return map[string]any{
 		"bool": map[string]any{
@@ -388,7 +388,7 @@ func defs() map[string]any {
 			},
 		},
 		"format": map[string]any{
-			"description": "Formatting (none, normal, bold, dim, underline, blink, invert, hide) or their combination (e.g. bold,underline).",
+			"description": "Formatting (none, normal, bold, dim, underline, blink, invert, hide, strikeout) or their combination (e.g. bold,underline).",
 			"type":        "string",
 			"pattern":     fmt.Sprintf("^%s([ ,]+%s)*$", formats, formats),
 		},

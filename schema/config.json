@@ -66,8 +66,8 @@
       "description": "Color name, color number (0-255) or RGB triplet (e.g. 255;0;0)."
     },
     "format": {
-      "description": "Formatting (none, normal, bold, dim, underline, blink, invert, hide) or their combination (e.g. bold,underline).",
-      "pattern": "^(none|normal|bold|dim|underline|blink|invert|hide)([ ,]+(none|normal|bold|dim|underline|blink|invert|hide))*$",
+      "description": "Formatting (none, normal, bold, dim, underline, blink, invert, hide, strikeout) or their combination (e.g. bold,underline).",
+      "pattern": "^(none|normal|bold|dim|underline|blink|invert|hide|strikeout)([ ,]+(none|normal|bold|dim|underline|blink|invert|hide|strikeout))*$",
       "type": "string"
     }
   },
