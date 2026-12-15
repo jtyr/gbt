@@ -1,0 +1,92 @@
+---
+# https://taskfile.dev
+version: "3"
+
+vars:
+  BIN_DIR: bin
+  VERSION:
+    sh: git describe --tags --always --dirty 2>/dev/null | sed 's/^v//' || echo dev
+  BUILD:
+    sh: git rev-parse --short=6 HEAD 2>/dev/null || echo unknown
+  LDFLAGS: -s -w -X main.version={{.VERSION}} -X main.build={{.BUILD}}
+
+tasks:
+  default:
+    desc: Run the linters and all the tests
+    cmds:
+      - task: lint
+      - task: test
+
+  build:
+    desc: Build the gbt binary for the current platform
+    sources:
+      - cmd/**/*.go
+      - pkg/**/*.go
+      - go.mod
+      - go.sum
+    generates:
+      - "{{.BIN_DIR}}/gbt{{exeExt}}"
+    env:
+      CGO_ENABLED: "0"
+    cmds:
+      - go build -ldflags="{{.LDFLAGS}}" -o {{.BIN_DIR}}/gbt{{exeExt}} ./cmd/gbt
+
+  build:all:
+    desc: Build the gbt binary for all the supported platforms
+    vars:
+      PLATFORMS: >-
+        darwin/amd64 darwin/arm64
+        linux/386 linux/amd64 linux/arm linux/arm64
+        windows/386 windows/amd64 windows/arm64
+    cmds:
+      - for: {var: PLATFORMS}
+        task: build:platform
+        vars:
+          GOOS: "{{index (splitList \"/\" .ITEM) 0}}"
+          GOARCH: "{{index (splitList \"/\" .ITEM) 1}}"
+
+  build:platform:
+    internal: true
+    vars:
+      EXT: '{{if eq .GOOS "windows"}}.exe{{end}}'
+    env:
+      CGO_ENABLED: "0"
+      GOOS: "{{.GOOS}}"
+      GOARCH: "{{.GOARCH}}"
+    cmds:
+      - go build -ldflags="{{.LDFLAGS}}" -o {{.BIN_DIR}}/gbt_{{.GOOS}}_{{.GOARCH}}{{.EXT}} ./cmd/gbt
+
+  test:
+    desc: Run all the tests
+    cmds:
+      - task: test:go
+      - task: test:bats
+
+  test:go:
+    desc: Run the Go tests
+    cmds:
+      - go test -race -cover ./...
+
+  test:bats:
+    desc: Run the Bats tests of the Bash implementation
+    cmds:
+      - bats {{.CLI_ARGS | default "tests"}}
+
+  cover:
+    desc: Generate the Go test coverage report
+    cmds:
+      - go test -coverprofile=coverage.out ./...
+      - go tool cover -func=coverage.out
+
+  lint:
+    desc: Run all the linters via pre-commit
+    cmds:
+      - pre-commit run --all-files
+    env:
+      # Tests run by the test task
+      SKIP: go-test,bats
+
+  clean:
+    desc: Remove the build artifacts
+    cmds:
+      - rm -rf {{.BIN_DIR}} coverage.out
