@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 export GBT_SEPARATOR=']─['
 
 export GBT_CAR_BG='default'

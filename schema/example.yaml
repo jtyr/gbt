@@ -1,0 +1,53 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/jtyr/gbt/main/schema/config.json
+#
+# Example of the GBT config file. Copy it to ~/.config/gbt/config.yaml (or set
+# GBT_CONFIG to its path). The keys are the names of the env vars split on
+# underscores (e.g. car.dir.depth is GBT_CAR_DIR_DEPTH). The env vars take
+# precedence over the config file.
+
+cars: [status, os, hostname, dir, git, kubectl, customLoad, sign]
+rcars: [exectime, time]
+
+separator:
+  value: "|"
+  fm: bold
+
+car:
+  # Default colors of all the cars
+  fg: white
+
+  dir:
+    depth: 3
+    noncurlen: 1
+    homesign: "~"
+
+  git:
+    format: " {{ Icon }} {{ Head }} {{ Status }}{{ Ahead }}{{ Behind }} "
+    status:
+      dirty:
+        fg: light_red
+      untracked:
+        format: "{{ StatusUntrackedSymbol }}{{ StatusUntrackedCount }}"
+
+  kubectl:
+    format: " {{ Icon }} {{ Context }} "
+    bg: 26
+
+  status:
+    format: " {{ Symbol }} {{ Code }} "
+
+  exectime:
+    precision: 2
+    bg: 10;20;30
+
+  # Custom car named "Load" (GBT_CAR_CUSTOMLOAD_*)
+  customLoad:
+    format: " {{ Text }} "
+    bg: dark_gray
+    fm: bold,underline
+    text:
+      cmd: "uptime | sed -e 's/.*load average: //' -e 's/,.*//'"
+    display:
+      cmd: "[ -f /proc/loadavg ] && echo yes"
+    wrap: false

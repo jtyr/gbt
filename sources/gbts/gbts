@@ -1,15 +1,27 @@
 #!/bin/bash
 
-source $GBT__HOME/sources/gbts/car/_common.sh
+# Load the settings from the config file if the GBT binary is available. The
+# env vars take precedence over the config file.
+if command -v gbt >/dev/null 2>&1; then
+    eval "$(gbt -export bash 2>/dev/null)"
+fi
 
-for car in $(echo ${GBT_CARS:-status,os,hostname,dir,git,sign} | sed -E 's/,\ */ /g' | tr '[:upper:]' '[:lower:]'); do
+# shellcheck disable=SC1091
+source "$GBT__HOME/sources/gbts/car/_common.sh"
+
+# Load the cars of the left and the right prompt, ignoring unknown cars
+for car in $(echo "${GBT_CARS:-status,os,hostname,dir,git,sign},${GBT_RCARS:-time}" | sed -E 's/,\ */ /g' | tr '[:upper:]' '[:lower:]'); do
     [ "${car:0:6}" == 'custom' ] && car=${car:0:6}
-    source $GBT__HOME/sources/gbts/car/$car.sh
+
+    if [ -f "$GBT__HOME/sources/gbts/car/$car.sh" ]; then
+        # shellcheck disable=SC1090
+        source "$GBT__HOME/sources/gbts/car/$car.sh"
+    fi
 done
 
-if [[ -z "$GBT_SHELL" ]]; then
+if [ -z "$GBT_SHELL" ]; then
     GBT_SHELL=${SHELL:-bash}
     GBT_SHELL=${GBT_SHELL##/*/}
 fi
 
-GbtMain $@
+GbtMain "$@"

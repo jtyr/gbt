@@ -6,7 +6,7 @@ It's inspired by the [Oh My ZSH](https://github.com/robbyrussell/oh-my-zsh)
 [Bullet Train](https://github.com/caiogondim/bullet-train.zsh) theme but runs
 significantly faster.
 
-![Demo](https://raw.githubusercontent.com/jtyr/gbt/master/images/demo.gif "Demo")
+![Demo](https://raw.githubusercontent.com/jtyr/gbt/main/images/demo.gif "Demo")
 
 GBT comes with an interesting feature called
 [prompt forwarding](#prompt-forwarding) which allows to forward user-defined
@@ -14,16 +14,14 @@ prompt to a remote machine and have the same-looking prompt across all machines
 via SSH but also in Docker, Kubectl, Vagrant, MySQL or in Screen without the
 need to install anything remotely.
 
-![Prompt forwarding demo](https://raw.githubusercontent.com/jtyr/gbt/master/images/prompt_forwarding.gif "Prompt forwarding demo")
+![Prompt forwarding demo](https://raw.githubusercontent.com/jtyr/gbt/main/images/prompt_forwarding.gif "Prompt forwarding demo")
 
 All the above works well on Linux (Terminator, Konsole, Gnome Terminal), Mac
 (Terminal, iTerm), Android (Termux) and Windows (PowerShell, Windows Terminal).
 
-[![Release](https://img.shields.io/github/release/jtyr/gbt.svg)](https://github.com/jtyr/gbt/releases)
-[![Build status](https://travis-ci.org/jtyr/gbt.svg?branch=master)](https://travis-ci.org/jtyr/gbt)
-[![Coverage Status](https://coveralls.io/repos/github/jtyr/gbt/badge.svg?branch=master)](https://coveralls.io/github/jtyr/gbt?branch=master)
-[![Packagecloud](https://img.shields.io/badge/%E2%98%81-Packagecloud-707aed.svg)](https://packagecloud.io/gbt/release)
-
+[![Release](https://img.shields.io/github/v/release/jtyr/gbt)](https://github.com/jtyr/gbt/releases/latest)
+[![Build status](https://github.com/jtyr/gbt/actions/workflows/pr.yaml/badge.svg?branch=main)](https://github.com/jtyr/gbt/actions/workflows/pr.yaml?query=branch%3Amain)
+[![Coverage status](https://coveralls.io/repos/github/jtyr/gbt/badge.svg?branch=main)](https://coveralls.io/github/jtyr/gbt?branch=main)
 
 Table of contents
 -----------------
@@ -31,15 +29,17 @@ Table of contents
 - [Setup](#setup)
   - [Installation](#installation)
     - [Arch Linux](#arch-linux)
-    - [CentOS/RHEL](#centosrhel)
+    - [Fedora/CentOS/RHEL](#fedoracentosrhel)
     - [Ubuntu/Debian](#ubuntudebian)
     - [Mac](#mac)
     - [Windows](#windows)
     - [Android](#android)
     - [From the source code](#from-the-source-code)
+    - [Verification](#verification)
   - [Activation](#activation)
   - [Fonts and colors](#fonts-and-colors)
 - [Configuration](#configuration)
+  - [Config file](#config-file)
   - [Colors](#colors)
   - [Formatting](#formatting)
   - [Train variables](#train-variables)
@@ -68,7 +68,6 @@ Table of contents
 - [Author](#author)
 - [License](#license)
 
-
 Setup
 -----
 
@@ -80,55 +79,49 @@ terminal (optional).
 
 #### Arch Linux
 
+Using an [AUR helper](https://wiki.archlinux.org/title/AUR_helpers) (e.g.
+[`yay`](https://github.com/Jguer/yay)):
+
 ```shell
-yaourt -S gbt
+yay -S gbt
 ```
 
 Or install `gbt-git` if you would like to run the latest greatest from the
-`master` branch.
+`main` branch.
 
-#### CentOS/RHEL
+#### Fedora/CentOS/RHEL
 
-Packages hosted by [Packagecloud](https://packagecloud.io/gbt/release):
+Download the RPM package for your architecture from the [latest
+release](https://github.com/jtyr/gbt/releases/latest) and install it:
 
 ```shell
-echo '[gbt]
-name=GBT YUM repo
-baseurl=https://packagecloud.io/gbt/release/el/7/$basearch
-gpgkey=https://packagecloud.io/gbt/release/gpgkey
-       https://packagecloud.io/gbt/release/gpgkey/gbt-release-4C6E79EFF45439B6.pub.gpg
-gpgcheck=1
-repo_gpgcheck=1' | sudo tee /etc/yum.repos.d/gbt.repo >/dev/null
-sudo yum install gbt
+# Import the key used to sign the packages
+sudo rpm --import https://github.com/jtyr/gbt/releases/latest/download/gbt-signing-key.asc
+# Use the version of the latest release
+sudo dnf install https://github.com/jtyr/gbt/releases/download/v2.1.0/gbt-2.1.0-1.x86_64.rpm
 ```
-
-Use the exact repository definition from above for all RedHat-based
-distribution regardless its version.
 
 #### Ubuntu/Debian
 
-Packages hosted by [Packagecloud](https://packagecloud.io/gbt/release):
+Download the DEB package for your architecture from the [latest
+release](https://github.com/jtyr/gbt/releases/latest) and install it:
 
 ```shell
-curl -L https://packagecloud.io/gbt/release/gpgkey | sudo apt-key add -
-echo 'deb https://packagecloud.io/gbt/release/ubuntu/ xenial main' | sudo tee /etc/apt/sources.list.d/gbt.list >/dev/null
-sudo apt-get update
-sudo apt-get install gbt
+# Use the version of the latest release
+curl -LO https://github.com/jtyr/gbt/releases/download/v2.1.0/gbt_2.1.0_amd64.deb
+sudo apt install ./gbt_2.1.0_amd64.deb
 ```
-
-Use the exact repository definition from above for all Debian-based
-distribution regardless its version.
 
 #### Mac
 
 Using [`brew`](https://brew.sh):
 
 ```shell
-brew tap jtyr/repo
-brew install gbt
+brew install --cask jtyr/repo/gbt
 ```
+
 Or install `gbt-git` if you would like to run the latest greatest from the
-`master` branch:
+`main` branch:
 
 ```shell
 brew tap jtyr/repo
@@ -149,8 +142,9 @@ Using [`scoop`](https://scoop.sh):
 scoop install gbt
 ```
 
-Or manually by copying the `gbt.exe` file into a directory listed in the `PATH`
-environment variable (e.g. `C:\Windows\system32`).
+Or manually by copying the `gbt.exe` file from the archive of the [latest
+release](https://github.com/jtyr/gbt/releases/latest) into a directory listed
+in the `PATH` environment variable.
 
 #### Android
 
@@ -164,23 +158,26 @@ apt install gbt
 
 #### From the source code
 
-Make sure [Go](https://golang.org) is installed and then run the following on
-Linux and Mac:
+Make sure [Go](https://go.dev) is installed and then run:
 
 ```shell
-mkdir ~/go
-export GOPATH=~/go
-export PATH="$PATH:$GOPATH/bin"
-go get github.com/jtyr/gbt/cmd/gbt
+go install github.com/jtyr/gbt/cmd/gbt@latest
 ```
 
-Or the following on Windows using PowerShell:
+The binary is installed into the `bin` directory of `go env GOPATH`. Clone the
+repository to get the [themes](themes) and the [sources](sources) (e.g. for the
+[prompt forwarding](#prompt-forwarding)).
 
-```powershell
-mkdir ~/go
-$Env:GOPATH = '~/go'
-$Env:PATH = "~/go/bin;$Env:PATH"
-go install github.com/jtyr/gbt/cmd/gbt@latest
+#### Verification
+
+The checksums of all the release files are signed by the [GPG
+key](https://github.com/jtyr/gbt/releases/latest/download/gbt-signing-key.asc)
+which is also used to sign the DEB and RPM packages:
+
+```shell
+curl -L https://github.com/jtyr/gbt/releases/latest/download/gbt-signing-key.asc | gpg --import
+gpg --verify gbt-2.1.0-checksums-sha256.txt.sig gbt-2.1.0-checksums-sha256.txt
+sha256sum --check --ignore-missing gbt-2.1.0-checksums-sha256.txt
 ```
 
 ---
@@ -213,8 +210,8 @@ the PowerShell profile file (`echo $profile`):
 ```powershell
 function prompt {
     $rc = [int]$(-Not $?)
-    $Env:GBT_SHELL = 'plain'
-    $Env:PWD = get-location
+    $Env:GBT_SHELL = 'pwsh'
+    $Env:PWD = Get-Location
     $Env:GBT_CAR_CUSTOM_EXECUTOR='powershell.exe'
     $Env:GBT_CAR_CUSTOM_EXECUTOR_PARAM='-Command'
     $gbt_output = & @({gbt $rc},{gbt.exe $rc})[$PSVersionTable.PSVersion.Major -lt 6 -or $IsWindows] | Out-String
@@ -226,51 +223,61 @@ function prompt {
 [console]::InputEncoding = [console]::OutputEncoding = New-Object System.Text.UTF8Encoding
 ```
 
+GBT can be also used in PowerShell without the binary. The PowerShell
+implementation generates the same prompt like the binary and works in
+PowerShell 5.1 and above. It also loads the [config file](#config-file) if the
+binary is available. It's slower than the binary, so use it only if you cannot
+install the binary:
+
+```powershell
+. /usr/share/gbt/sources/gbts/gbts.ps1
+
+function prompt {
+    # Must be called first to get the exit code of the last command
+    $rc = GbtExitCode $? $LASTEXITCODE
+    Write-Host -NoNewline (GbtMain $rc)
+    return [char]0
+}
+```
+
 ---
 
 ### Fonts and colors
 
 Although GBT can be configured to use only ASCII characters (see
-[`basic`](blob/master/themes/basic.sh) theme), the default configuration uses
+[`basic`](themes/basic.sh) theme), the default configuration uses
 some UTF-8 characters which require special font. In order to display all
 characters of the default prompt correctly, the shell should support UTF-8 and
-[Nerd](https://github.com/ryanoasis/nerd-fonts) fonts (or at least the
-[DejaVuSansMono
-Nerd](https://github.com/ryanoasis/nerd-fonts/tree/master/patched-fonts/DejaVuSansMono/Regular/complete)
-font) should be installed. On Linux, you can install it like this:
+[Nerd](https://github.com/ryanoasis/nerd-fonts) fonts v2.2 or above (or at
+least the [DejaVuSansMono Nerd](https://www.nerdfonts.com/font-downloads) font)
+should be installed. On Linux, you can install it like this:
 
 ```shell
-mkdir ~/.fonts
-curl -L -o ~/.fonts/DejaVuSansMonoNerdFontCompleteMono.ttf https://github.com/ryanoasis/nerd-fonts/raw/master/patched-fonts/DejaVuSansMono/Regular/complete/DejaVu%20Sans%20Mono%20Nerd%20Font%20Complete%20Mono.ttf
+mkdir -p ~/.local/share/fonts
+curl -L https://github.com/ryanoasis/nerd-fonts/releases/latest/download/DejaVuSansMono.tar.xz | tar -xJ -C ~/.local/share/fonts
 fc-cache
 ```
 
 On Mac, it can be installed via `brew`:
 
 ```shell
-brew tap homebrew/cask-fonts
 brew install --cask font-dejavu-sans-mono-nerd-font
 ```
 
-On Windows, it can be installed via `choco`:
-
-```powershell
-choco install font-nerd-DejaVuSansMono
-```
-
-Or via `scoop`:
+On Windows, it can be installed via `scoop`:
 
 ```powershell
 scoop bucket add nerd-fonts
 scoop install DejaVuSansMono-NF
 ```
 
-Or just [download](https://github.com/ryanoasis/nerd-fonts/raw/master/patched-fonts/DejaVuSansMono/Regular/complete/DejaVu%20Sans%20Mono%20Nerd%20Font%20Complete%20Mono%20Windows%20Compatible.ttf)
-the font, open it and then install it.
+Or just [download](https://github.com/ryanoasis/nerd-fonts/releases/latest/download/DejaVuSansMono.zip)
+the fonts, open the `DejaVuSansMNerdFontMono-Regular.ttf` file and then install
+it.
 
 Once the font is installed, it has to be set in the terminal application to
-render all prompt characters correctly. Search for the font name `DejaVuSansMono
-Nerd Font Mono` on Linux and Mac and `DejaVuSansMono NF` on Windows.
+render all prompt characters correctly. Search for the font name `DejaVuSansM
+Nerd Font Mono`.
 
 In order to have the Nerd font in Termux on Android, you have to install
 [Termux:Styling](https://play.google.com/store/apps/details?id=com.termux.styling)
@@ -284,7 +291,6 @@ to set the following:
 export TERM='xterm-256color'
 ```
 
-
 Configuration
 -------------
 
@@ -293,6 +299,57 @@ behavior of whole train as well as each car can be influenced by a set of
 environment variables. To set the environment variable, use `export` in the
 Linux and Mac shell and `$Env:` on Windows.
 
+### Config file
+
+All the variables described below can also be set in a YAML config file. GBT
+reads the file from the path in the `GBT_CONFIG` variable or from
+`~/.config/gbt/config.yaml` (`$XDG_CONFIG_HOME/gbt/config.yaml` if
+`XDG_CONFIG_HOME` is set or `%APPDATA%\gbt\config.yaml` on Windows). Set
+`GBT_CONFIG=''` to disable the config file. The variables set in the
+environment take precedence over the config file.
+
+The keys of the config file are the names of the variables without the `GBT_`
+prefix, in lowercase and split on the underscores into nested mappings. Lists
+are joined with a comma and booleans become `1` or `0`. If a variable has
+nested variables (e.g. `GBT_SEPARATOR` and `GBT_SEPARATOR_BG`), its value can be
+set by the `value` key:
+
+```yaml
+# yaml-language-server: $schema=https://raw.githubusercontent.com/jtyr/gbt/main/schema/config.json
+cars: [status, dir, git, sign]   # GBT_CARS='status, dir, git, sign'
+separator:
+  value: "\ue0b0"                # GBT_SEPARATOR
+  bg: red                        # GBT_SEPARATOR_BG='red'
+car:
+  dir:
+    depth: 2                     # GBT_CAR_DIR_DEPTH='2'
+  git:
+    status:
+      dirty:
+        fg: light_red            # GBT_CAR_GIT_STATUS_DIRTY_FG='light_red'
+  customFoo:
+    text:
+      cmd: date +%s              # GBT_CAR_CUSTOMFOO_TEXT_CMD='date +%s'
+    wrap: true                   # GBT_CAR_CUSTOMFOO_WRAP='1'
+```
+
+The config file can be validated by the [JSON Schema](schema/config.json)
+which also enables the auto-completion in the editors supporting the YAML
+Language Server (see the comment at the top of the example above). A complete
+example is in [`schema/example.yaml`](schema/example.yaml).
+
+The Bash implementation of GBT (GBTS) and the [prompt
+forwarding](#prompt-forwarding) load the config file via the `gbt` binary if
+it's available. The settings can be printed as a shell code by
+`gbt -export bash` (or `zsh`, `sh`, `pwsh`):
+
+```shell
+eval "$(gbt -export bash)"
+```
+
+```powershell
+gbt -export pwsh | Out-String | Invoke-Expression
+```
 
 ### Colors
 
@@ -382,7 +439,6 @@ can be disabled with the following variable:
 export GBT_FORCE_HIGHER_COLORS='0'
 ```
 
-
 ### Formatting
 
 Formatting is done via `_FM` variables. The possible values are:
@@ -415,6 +471,10 @@ Formatting is done via `_FM` variables. The possible values are:
 
   Makes the text hidden.
 
+- `strikeout`
+
+  Makes the text crossed out.
+
 - `none`
 
   No formatting applied.
@@ -429,7 +489,6 @@ Formatting is done via `_FM` variables. The possible values are:
   # Set the directory name to be bold and underlined
   export GBT_CAR_DIR_FM='bold,underline'
   ```
-
 
 ### Train variables
 
@@ -468,6 +527,25 @@ Formatting is done via `_FM` variables. The possible values are:
 - `GBT_RSEPARATOR=''`
 
   The same like `GBT_SEPARATOR` but for the right hand side prompt.
+
+- `GBT_SEPARATOR_BG`
+
+  Background color of the separator inherited by every car.
+
+- `GBT_SEPARATOR_FG`
+
+  Foreground color of the separator inherited by every car.
+
+- `GBT_SEPARATOR_FM`
+
+  Formatting of the separator inherited by every car.
+
+- `GBT_FORCE_HIGHER_COLORS='1'`
+
+  Whether to use the colors from the 256 colors palette instead of the basic 16
+  colors for the named colors and the color numbers 0-15. That makes the colors
+  resistant to the color scheme of the terminal (see [Color scheme
+  resistance](#color-scheme-resistance)).
 
 - `GBT_CAR_BG`
 
@@ -511,14 +589,10 @@ Formatting is done via `_FM` variables. The possible values are:
   export GBT_SHELL='bash'
   bash
   ```
+
   If set to `plain`, no shell-specific decoration is included in the output
   text. That's suitable for displaying the GBT-generated string in the console
   output.
-
-- `GBT_DEBUG='0'`
-
-  Shows more verbose output if some of the car modules cannot be imported.
-
 
 ### Cars variables
 
@@ -555,7 +629,7 @@ configuration.
 
   Formatting of the `{{ Icon }}` element.
 
-- `GBT_CAR_AWS_ICON_TEXT=''`
+- `GBT_CAR_AWS_ICON_TEXT=''`
 
   Text content of the `{{ Icon }}` element.
 
@@ -615,7 +689,6 @@ configuration.
 
   Formatting of the separator for this car.
 
-
 #### `Azure` car
 
 Car that displays information about the local [Azure](https://azure.microsoft.com/)
@@ -649,7 +722,7 @@ configuration.
 
   Formatting of the `{{ Icon }}` element.
 
-- `GBT_CAR_AZURE_ICON_TEXT='ﴃ'`
+- `GBT_CAR_AZURE_ICON_TEXT=''`
 
   Text content of the `{{ Icon }}` element.
 
@@ -778,7 +851,6 @@ configuration.
 
   Formatting of the separator for this car.
 
-
 #### `Custom` car
 
 The main purpose of this car is to provide the possibility to create car with
@@ -831,7 +903,7 @@ custom text.
 
   Executor used to execute all text command (`_TEXT_CMD`).
 
-- `GBT_CAR_CUSTOM_TEXT_EXECUTOR='-c'`
+- `GBT_CAR_CUSTOM_TEXT_EXECUTOR_PARAM='-c'`
 
   Parameter for the executor used to execute text command (`_TEXT_CMD`).
 
@@ -847,11 +919,12 @@ custom text.
 
 - `GBT_CAR_CUSTOM_DISPLAY_EXECUTOR='sh'`
 
-  Executor used to execute all display command (`_TEXT_CMD`).
+  Executor used to execute the display command (`_DISPLAY_CMD`).
 
-- `GBT_CAR_CUSTOM_DISPLAY_EXECUTOR='-c'`
+- `GBT_CAR_CUSTOM_DISPLAY_EXECUTOR_PARAM='-c'`
 
-  Parameter for the executor used to execute display command (`_TEXT_CMD`).
+  Parameter for the executor used to execute the display command
+  (`_DISPLAY_CMD`).
 
   ```shell
   # Show percentage of used disk space of the root partition
@@ -868,7 +941,7 @@ custom text.
 
   Executor used to execute all custom commands (`_TEXT_CMD` and `_DISPLAY_CMD`).
 
-- `GBT_CAR_CUSTOM_EXECUTOR='-c'`
+- `GBT_CAR_CUSTOM_EXECUTOR_PARAM='-c'`
 
   Parameter for the executor used to execute all custom commands (`_TEXT_CMD`
   and `_DISPLAY_CMD`).
@@ -903,7 +976,6 @@ export GBT_CAR_CUSTOM1_TEXT_TEXT='1'
 # Set different background color for the Custom1 car
 export GBT_CAR_CUSTOM1_BG='magenta'
 ```
-
 
 #### `Dir` car
 
@@ -983,7 +1055,6 @@ Car that displays current directory name.
 - `GBT_CAR_DIR_SEP_FM`
 
   Formatting of the separator for this car.
-
 
 #### `ExecTime` car
 
@@ -1104,9 +1175,23 @@ source /usr/share/gbt/sources/exectime/bash.sh
 source /usr/share/gbt/sources/exectime/zsh.sh
 ```
 
+In PowerShell, the `GbtExitCode` function from the PowerShell implementation
+(see [Activation](#activation)) sets the start time of the last command from
+the command history. When using the binary, it can be set like this:
+
+```powershell
+function prompt {
+    $rc = [int]$(-Not $?)
+    $last = Get-History -Count 1
+    if ($last) {
+        $Env:GBT_CAR_EXECTIME_SECS = ([DateTimeOffset]$last.StartExecutionTime).ToUnixTimeMilliseconds() / 1000
+    }
+    # ... the rest of the prompt function
+}
+```
+
 On macOS the `date` command does not support `%N` format for milliseconds and
 you need to override the environment variable `GBT__SOURCE_DATE_ARG='+%s`.
-
 
 #### `Gcp` car
 
@@ -1231,7 +1316,6 @@ configuration.
 - `GBT_CAR_GCP_SEP_FM`
 
   Formatting of the separator for this car.
-
 
 #### `Git` car
 
@@ -1961,7 +2045,6 @@ displayed only if the current directory is a Git repository.
 
   Formatting of the separator for this car.
 
-
 #### `Hostname` car
 
 Car that displays username of the currently logged user and the hostname of the
@@ -2073,7 +2156,6 @@ local machine.
 
   Formatting of the separator for this car.
 
-
 #### `Kubectl` car
 
 Car that displays `kubectl` information.
@@ -2090,10 +2172,10 @@ Car that displays `kubectl` information.
 
   Formatting of the car.
 
-- `GBT_CAR_KUBECTL_FORMAT=' {{ Icon }} {{ Context }} '`
+- `GBT_CAR_KUBECTL_FORMAT=' {{ Icon }} {{ Context }} ({{ Namespace }}) '`
 
-  Format of the car. `{{ Cluster }}`, `{{ AuthInfo }}` and `{{ Namespace }}`
-  can be used here as well.
+  Format of the car. `{{ Cluster }}` and `{{ AuthInfo }}` can be used here as
+  well.
 
 - `GBT_CAR_KUBECTL_ICON_BG`
 
@@ -2199,7 +2281,6 @@ Car that displays `kubectl` information.
 
   Formatting of the separator for this car.
 
-
 #### `Os` car
 
 Car that displays icon of the operating system.
@@ -2297,7 +2378,6 @@ Car that displays icon of the operating system.
 
   Formatting of the separator for this car.
 
-
 #### `PyVirtEnv` car
 
 Car that displays Python Virtual Environment name. This car is displayed only
@@ -2331,7 +2411,7 @@ Variables used by the car:
 
   Background color of the `{{ Icon }}` element.
 
-- `GBT_CAR_PYVIRTENV_ICON_FG`
+- `GBT_CAR_PYVIRTENV_ICON_FG='33'`
 
   Foreground color of the `{{ Icon }}` element.
 
@@ -2339,7 +2419,7 @@ Variables used by the car:
 
   Formatting of the `{{ Icon }}` element.
 
-- `GBT_CAR_PYVIRTENV_ICON_TEXT`
+- `GBT_CAR_PYVIRTENV_ICON_TEXT=''`
 
   Text content of the `{{ Icon }}` element.
 
@@ -2347,9 +2427,9 @@ Variables used by the car:
 
   Background color of the `{{ Name }}` element.
 
-- `GBT_CAR_PYVIRTENV_NAME_FG='33'`
+- `GBT_CAR_PYVIRTENV_NAME_FG`
 
-  Foreground color of the `{{ NAME }}` element.
+  Foreground color of the `{{ Name }}` element.
 
 - `GBT_CAR_PYVIRTENV_NAME_FM`
 
@@ -2383,7 +2463,6 @@ Variables used by the car:
 - `GBT_CAR_PYVIRTENV_SEP_FM`
 
   Formatting of the separator for this car.
-
 
 #### `Sign` car
 
@@ -2479,7 +2558,6 @@ train.
 
   Formatting of the separator for this car.
 
-
 #### `Status` car
 
 Car that visualizes return code of every command. By default, this car is
@@ -2539,6 +2617,22 @@ Variables used by the car:
   ```shell
   export GBT_CAR_STATUS_DETAILS_FORMAT=' {{ Code }} {{ Signal }}'
   ```
+
+- `GBT_CAR_STATUS_DETAILS_BG`
+
+  Background color of the `{{ Details }}` element.
+
+- `GBT_CAR_STATUS_DETAILS_FG`
+
+  Foreground color of the `{{ Details }}` element.
+
+- `GBT_CAR_STATUS_DETAILS_FM`
+
+  Formatting of the `{{ Details }}` element.
+
+- `GBT_CAR_STATUS_DETAILS_FORMAT=' {{ Signal }}'`
+
+  Format of the `{{ Details }}` element used when the last command failed.
 
 - `GBT_CAR_STATUS_SYMBOL_BG`
 
@@ -2646,7 +2740,6 @@ Variables used by the car:
 
   Formatting of the separator for this car.
 
-
 #### `Time` car
 
 Car that displays current date and time.
@@ -2747,7 +2840,6 @@ Car that displays current date and time.
 
   Formatting of the separator for this car.
 
-
 Benchmark
 ---------
 
@@ -2827,7 +2919,6 @@ testing script was as simple as possible. You can also notice that GBT was using
 more CPU than Bash or ZSH. That's probably because of the built-in concurrency
 support in Go.
 
-
 Prompt forwarding
 -----------------
 
@@ -2848,6 +2939,14 @@ default `docker`, `gssh`, `kubectl`, `mysql`, `screen`, `ssh`, `su`, `sudo` and
 `vagrant`). Then just SSH to some remote server or enter some Docker container
 (even via `kubectl`) or Vagrant box and you should get GBT prompt there.
 
+In PowerShell, load the PowerShell version of the forwarding instead. The
+remote side runs the same Bash scripts, so Bash must be available there:
+
+```powershell
+$Env:GBT__HOME = '/usr/share/gbt'
+. "$Env:GBT__HOME/sources/gbts/cmd/local.ps1"
+```
+
 If you want to have some of the default aliase available only on the remote
 site, just un-alias them locally:
 
@@ -2863,11 +2962,16 @@ following alias and it will be automatically forwarded:
 alias gbt___ll='ls -l'
 ```
 
+In PowerShell, the aliases are forwarded the same way:
+
+```powershell
+Set-Alias gbt___sudo gbt_sudo
+```
+
 The idea behind prompt forwarding is coming from Vladimir Babichev
 (@[mrdrup](https://github.com/mrdrup)) who was using it for several years
 before GBT even existed. After seeing the potential of GBT, he sparked the
 implementation of prompt forwarding into GBT which later turned into GBTS.
-
 
 ### Principle
 
@@ -2896,12 +3000,10 @@ The same or very similar principle applies to other supported commands like
 SSH](https://cloud.google.com/sdk/gcloud/reference/compute/ssh)), `kubectl`,
 `mysql`, `screen`, `su`, `sudo` and `vagrant`.
 
-
 ### Additional settings
 
 GBTS has few settings which can be used to influence its behaviour. See the
-details [here](https://github.com/jtyr/gbt/tree/master/sources/gbts/README.md).
-
+details in the [GBTS README](sources/gbts/README.md).
 
 ### MacOS users
 
@@ -2956,7 +3058,6 @@ working on MacOS:
 export GBT__SOURCE_BASE64_DEC='-D'
 ```
 
-
 ### Limitations
 
 - Requires Bash v4.x to run.
@@ -2964,7 +3065,7 @@ export GBT__SOURCE_BASE64_DEC='-D'
   unicode characters](https://bugs.mysql.com/89359) for MySQL is broken in MySQL
   5.6 and above. But it works just fine in all versions of Percona and MariaDB.
 - Plugins `su` and `sudo` are not supported on MacOS.
-
+- Plugins `screen`, `su` and `sudo` are not supported in PowerShell on Windows.
 
 TODO
 ----
@@ -2972,33 +3073,31 @@ TODO
 Contribution to the following is more than welcome:
 
 - Optimize generated escape sequence
-    - Don't decorate empty string
-    - Don't decorate child element with the same attributes used by the parent
+  - Don't decorate empty string
+  - Don't decorate child element with the same attributes used by the parent
 - Implement templating language to allow more dynamic configuration
-    - Jinja2-like syntax
-    - Should be able to refer variables from the local car
-        - `GBT_CAR_GIT_BG="{% 'red' if Status == '{{ StatusDirty }}' else 'light_gray' %}"`
-    - Should be able to refer ENV variables (e.g. `env('HOME')`)
-    - Could be able to refer variables from another car
-    - Advanced functionality via pipes (e.g. `<expr> | substr(1,3)`)
+  - Jinja2-like syntax
+  - Should be able to refer variables from the local car
+    - `GBT_CAR_GIT_BG="{% 'red' if Status == '{{ StatusDirty }}' else 'light_gray' %}"`
+  - Should be able to refer ENV variables (e.g. `env('HOME')`)
+  - Could be able to refer variables from another car
+  - Advanced functionality via pipes (e.g. `<expr> | substr(1,3)`)
 - Add support for GBT [plugins](https://golang.org/pkg/plugin/)
-    - Load plugins with `GBT_PLUGINS='mycar1:/path/to/mycar1.so;mycar2:/path/to/mycar2.so'`
-    - Load the plugin, read the `Car` symbol and assign the reference to the
-      `mycar1` in the `carsFactory`
+  - Load plugins with `GBT_PLUGINS='mycar1:/path/to/mycar1.so;mycar2:/path/to/mycar2.so'`
+  - Load the plugin, read the `Car` symbol and assign the reference to the
+    `mycar1` in the `carsFactory`
 - Implement Vim statusline using GBT as the generator
 - Implement Tmux statusline using GBT as the generator
 - Add weather car
-    - Using Yahoo Weather API
-    - Needs to cache the results in a file and refresh only if its timestamp is
-      older than certain time. Or perhaps store the last update in env var?
+  - Using Yahoo Weather API
+  - Needs to cache the results in a file and refresh only if its timestamp is
+    older than certain time. Or perhaps store the last update in env var?
 - Add more themes
-
 
 Author
 ------
 
 Jiri Tyr
-
 
 License
 -------

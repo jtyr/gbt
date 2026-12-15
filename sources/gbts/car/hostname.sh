@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 function GbtCarHostname() {
     local defaultRootBg=${GBT_CAR_BG:-dark_gray}
     local defaultRootFg=${GBT_CAR_FG:-252}
@@ -5,9 +6,11 @@ function GbtCarHostname() {
 
     local defaultSep="\x00"
 
-    local hostname=$(hostname)
+    local hostname
+    hostname=$(hostname)
+    hostname=${hostname%%.*}
 
-    if [[ -z "$hostname" ]]; then
+    if [ -z "$hostname" ]; then
         hostname='localhost'
     fi
 
@@ -17,6 +20,7 @@ function GbtCarHostname() {
         uaFormat='{{ Admin }}'
     fi
 
+    # shellcheck disable=SC2034,SC2154
     GBT_CAR=(
         [model-root-Bg]=${GBT_CAR_HOSTNAME_BG:-$defaultRootBg}
         [model-root-Fg]=${GBT_CAR_HOSTNAME_FG:-$defaultRootFg}
@@ -43,9 +47,9 @@ function GbtCarHostname() {
         [model-Host-Fm]=${GBT_CAR_HOSTNAME_HOST_FM:-${GBT_CAR_HOSTNAME_FM:-$defaultRootFm}}
         [model-Host-Text]=${GBT_CAR_HOSTNAME_HOST_TEXT-${hostname%%.*}}
 
-        [model-Sep-Bg]=${GBT_CAR_HOSTNAME_SEP_BG:-$defaultSep}
-        [model-Sep-Fg]=${GBT_CAR_HOSTNAME_SEP_FG:-$defaultSep}
-        [model-Sep-Fm]=${GBT_CAR_HOSTNAME_SEP_FM:-$defaultSep}
+        [model-Sep-Bg]=${GBT_CAR_HOSTNAME_SEP_BG:-${GBT_SEPARATOR_BG:-$defaultSep}}
+        [model-Sep-Fg]=${GBT_CAR_HOSTNAME_SEP_FG:-${GBT_SEPARATOR_FG:-$defaultSep}}
+        [model-Sep-Fm]=${GBT_CAR_HOSTNAME_SEP_FM:-${GBT_SEPARATOR_FM:-$defaultSep}}
         [model-Sep-Text]=${GBT_CAR_HOSTNAME_SEP_TEXT:-${GBT_CAR_HOSTNAME_SEP:-${GBT_SEPARATOR:-$defaultSep}}}
 
         [display]=${GBT_CAR_HOSTNAME_DISPLAY:-1}

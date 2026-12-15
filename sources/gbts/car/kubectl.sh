@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 function GbtCarKubectl() {
     local defaultRootBg=${GBT_CAR_BG:-26}
     local defaultRootFg=${GBT_CAR_FG:-white}
@@ -6,15 +7,18 @@ function GbtCarKubectl() {
     local defaultSep="\x00"
 
     local isKubectlCurrentContextSet=0
-    local output=$(kubectl config current-context 2>/dev/null)
+    local output
+    output=$(kubectl config current-context 2>/dev/null)
 
+    # shellcheck disable=SC2181
     if [[ $? == 0 ]] && [ -n "$output" ]; then
         isKubectlCurrentContextSet=1
 
         declare -A contextInfo
         contextInfo[namespace]='default'
-        local i=0
-        for N in $(kubectl config get-contexts | grep '^*' | sed -E 's/^\*\ +//'); do
+        local i
+        i=0
+        for N in $(kubectl config get-contexts | grep '^\*' | sed -E 's/^\*\ +//'); do
             if [[ $i == 0 ]]; then
                 contextInfo[context]=$N
             elif [[ $i == 1 ]]; then
@@ -29,14 +33,15 @@ function GbtCarKubectl() {
         done
     fi
 
-    GbtDecorateUnicode ${GBT_CAR_KUBECTL_ICON_TEXT-'\xe2\x8e\x88'}
+    GbtDecorateUnicode "${GBT_CAR_KUBECTL_ICON_TEXT-\xe2\x8e\x88}"
     local defaultIconText=$GBT__RETVAL
 
+    # shellcheck disable=SC2034,SC2154
     GBT_CAR=(
         [model-root-Bg]=${GBT_CAR_KUBECTL_BG:-$defaultRootBg}
         [model-root-Fg]=${GBT_CAR_KUBECTL_FG:-$defaultRootFg}
         [model-root-Fm]=${GBT_CAR_KUBECTL_FM:-$defaultRootFm}
-        [model-root-Text]=${GBT_CAR_KUBECTL_FORMAT-' {{ Icon }} {{ Context }} '}
+        [model-root-Text]=${GBT_CAR_KUBECTL_FORMAT-' {{ Icon }} {{ Context }} ({{ Namespace }}) '}
 
         [model-Icon-Bg]=${GBT_CAR_KUBECTL_ICON_BG:-${GBT_CAR_KUBECTL_BG:-$defaultRootBg}}
         [model-Icon-Fg]=${GBT_CAR_KUBECTL_ICON_FG:-${GBT_CAR_KUBECTL_FG:-$defaultRootFg}}
@@ -63,9 +68,9 @@ function GbtCarKubectl() {
         [model-Namespace-Fm]=${GBT_CAR_KUBECTL_NAMESPACE_FM:-${GBT_CAR_KUBECTL_FM:-$defaultRootFm}}
         [model-Namespace-Text]=${GBT_CAR_KUBECTL_NAMESPACE_TEXT-${contextInfo[namespace]}}
 
-        [model-Sep-Bg]=${GBT_CAR_KUBECTL_SEP_BG:-$defaultSep}
-        [model-Sep-Fg]=${GBT_CAR_KUBECTL_SEP_FG:-$defaultSep}
-        [model-Sep-Fm]=${GBT_CAR_KUBECTL_SEP_FM:-$defaultSep}
+        [model-Sep-Bg]=${GBT_CAR_KUBECTL_SEP_BG:-${GBT_SEPARATOR_BG:-$defaultSep}}
+        [model-Sep-Fg]=${GBT_CAR_KUBECTL_SEP_FG:-${GBT_SEPARATOR_FG:-$defaultSep}}
+        [model-Sep-Fm]=${GBT_CAR_KUBECTL_SEP_FM:-${GBT_SEPARATOR_FM:-$defaultSep}}
         [model-Sep-Text]=${GBT_CAR_KUBECTL_SEP_TEXT:-${GBT_CAR_KUBECTL_SEP:-${GBT_SEPARATOR:-$defaultSep}}}
 
         [display]=${GBT_CAR_KUBECTL_DISPLAY:-$isKubectlCurrentContextSet}

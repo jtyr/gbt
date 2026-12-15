@@ -1,3 +1,6 @@
+Recording the demos
+===================
+
 Set terminal window to the size of 104x14 characters (834x240px). Disable KDE
 effects and make sure [Peek](https://github.com/phw/peek) is installed and
 configured to start recording after 1 second by pressing `CTRL+ALT+E` and using
@@ -10,7 +13,6 @@ WIN_ID=$(printf '%d' $(xwininfo | grep -Po '(?<=xwininfo: Window id: )(0x[a-f0-9
 ```
 
 Automatically start recording and typing and then stop recording:
-
 
 ```shell
 xdotool \

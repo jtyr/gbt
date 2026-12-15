@@ -1,5 +1,7 @@
+# shellcheck shell=bash
 function GbtCarCustom() {
-    local name=$(echo $1 | tr '[:lower:]' '[:upper:]')
+    local name
+    name=$(echo "$1" | tr '[:lower:]' '[:upper:]')
 
     local prefix="GBT_CAR_CUSTOM$name"
 
@@ -36,17 +38,19 @@ function GbtCarCustom() {
     local defaultDisplay=1
 
     if [ -n "$defaultTextCmd" ]; then
-        defaultTextText=$(${!C_TEXT_EXECUTOR:-${GBT_CAR_CUSTOM_EXECUTOR:-sh}} ${!C_TEXT_EXECUTOR_PARAM:-${GBT_CAR_CUSTOM_EXECUTOR_PARAM:--c}} "$defaultTextCmd")
+        defaultTextText=$(${!C_TEXT_EXECUTOR:-${GBT_CAR_CUSTOM_EXECUTOR:-sh}} "${!C_TEXT_EXECUTOR_PARAM:-${GBT_CAR_CUSTOM_EXECUTOR_PARAM:--c}}" "$defaultTextCmd")
     fi
 
     if [ -n "$defaultDisplayCmd" ]; then
-        local defaultDisplayOutput=$(${!C_DISPLAY_EXECUTOR:-${GBT_CAR_CUSTOM_EXECUTOR:-sh}} ${!C_DISPLAY_EXECUTOR_PARAM:-${GBT_CAR_CUSTOM_EXECUTOR_PARAM:--c}} "$defaultDisplayCmd")
+        local defaultDisplayOutput
+        defaultDisplayOutput=$(${!C_DISPLAY_EXECUTOR:-${GBT_CAR_CUSTOM_EXECUTOR:-sh}} "${!C_DISPLAY_EXECUTOR_PARAM:-${GBT_CAR_CUSTOM_EXECUTOR_PARAM:--c}}" "$defaultDisplayCmd")
 
         if [[ ! $defaultDisplayOutput =~ ^([Yy][Ee][Ss]|[Tt][Rr][Uu][Ee]|1)$ ]]; then
             defaultDisplay=0
         fi
     fi
 
+    # shellcheck disable=SC2034,SC2154
     GBT_CAR=(
         [model-root-Bg]=${!C_BG:-$defaultRootBg}
         [model-root-Fg]=${!C_FG:-$defaultRootFg}
@@ -58,9 +62,9 @@ function GbtCarCustom() {
         [model-Text-Fm]=${!C_TEXT_FM:-${!C_FM:-$defaultRootFm}}
         [model-Text-Text]=${!C_TEXT_TEXT-$defaultTextText}
 
-        [model-Sep-Bg]=${!C_SEP_BG:-$defaultSep}
-        [model-Sep-Fg]=${!C_SEP_FG:-$defaultSep}
-        [model-Sep-Fm]=${!C_SEP_FM:-$defaultSep}
+        [model-Sep-Bg]=${!C_SEP_BG:-${GBT_SEPARATOR_BG:-$defaultSep}}
+        [model-Sep-Fg]=${!C_SEP_FG:-${GBT_SEPARATOR_FG:-$defaultSep}}
+        [model-Sep-Fm]=${!C_SEP_FM:-${GBT_SEPARATOR_FM:-$defaultSep}}
         [model-Sep-Text]=${!C_SEP_TEXT:-${!C_SEP:-${GBT_SEPARATOR:-$defaultSep}}}
 
         [display]=${!C_DISPLAY:-$defaultDisplay}

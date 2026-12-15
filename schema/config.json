@@ -1,0 +1,3548 @@
+{
+  "$defs": {
+    "bool": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "enum": [
+            0,
+            1,
+            "0",
+            "1"
+          ]
+        }
+      ],
+      "description": "Boolean value (true/false or 1/0)."
+    },
+    "cars": {
+      "anyOf": [
+        {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "description": "List of cars (e.g. [status, os, hostname, dir, git, sign])."
+    },
+    "color": {
+      "anyOf": [
+        {
+          "enum": [
+            "default",
+            "black",
+            "red",
+            "green",
+            "yellow",
+            "blue",
+            "magenta",
+            "cyan",
+            "light_gray",
+            "dark_gray",
+            "light_red",
+            "light_green",
+            "light_yellow",
+            "light_blue",
+            "light_magenta",
+            "light_cyan",
+            "white"
+          ]
+        },
+        {
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "pattern": "^([0-9]{1,3}|[0-9]{1,3};[0-9]{1,3};[0-9]{1,3})$",
+          "type": "string"
+        }
+      ],
+      "description": "Color name, color number (0-255) or RGB triplet (e.g. 255;0;0)."
+    },
+    "format": {
+      "description": "Formatting (none, normal, bold, dim, underline, blink, invert, hide, strikeout) or their combination (e.g. bold,underline).",
+      "pattern": "^(none|normal|bold|dim|underline|blink|invert|hide|strikeout)([ ,]+(none|normal|bold|dim|underline|blink|invert|hide|strikeout))*$",
+      "type": "string"
+    }
+  },
+  "$id": "https://raw.githubusercontent.com/jtyr/gbt/main/schema/config.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Config file of GBT (Go Bullet Train). The keys are the names of the env vars split on underscores, e.g. car.dir.depth for GBT_CAR_DIR_DEPTH.",
+  "properties": {
+    "beginning": {
+      "additionalProperties": false,
+      "properties": {
+        "bg": {
+          "$ref": "#/$defs/color",
+          "description": "Background color of the text shown at the beginning of the train. Default: `default` (GBT_BEGINNING_BG)"
+        },
+        "fg": {
+          "$ref": "#/$defs/color",
+          "description": "Foreground color of the text shown at the beginning of the train. Default: `default` (GBT_BEGINNING_FG)"
+        },
+        "fm": {
+          "$ref": "#/$defs/format",
+          "description": "Formatting of the text shown at the beginning of the train. Default: `none` (GBT_BEGINNING_FM)"
+        },
+        "text": {
+          "description": "Text shown at the beginning of the train. (GBT_BEGINNING_TEXT)",
+          "type": [
+            "string",
+            "number"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "car": {
+      "additionalProperties": false,
+      "patternProperties": {
+        "^custom[A-Za-z0-9]*$": {
+          "additionalProperties": false,
+          "description": "Custom car. Its name starts with 'custom' (e.g. customFoo) and its settings are named GBT_CAR_CUSTOM<NAME>_* (e.g. GBT_CAR_CUSTOMFOO_TEXT_CMD).",
+          "properties": {
+            "bg": {
+              "$ref": "#/$defs/color",
+              "description": "Background color of the car. Default: `yellow` (GBT_CAR_CUSTOM_BG)"
+            },
+            "display": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/bool",
+                  "description": "Whether to display this car if it's in the list of cars (`GBT_CARS`). Default: `1` (GBT_CAR_CUSTOM_DISPLAY)"
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "cmd": {
+                      "description": "Command which gets executed in order to evaluate whether the car should be displayed or not. Content of the `GBT_CAR_CUSTOM_DISPLAY` variable takes precedence over this variable. (GBT_CAR_CUSTOM_DISPLAY_CMD)",
+                      "type": [
+                        "string",
+                        "number"
+                      ]
+                    },
+                    "executor": {
+                      "anyOf": [
+                        {
+                          "description": "Executor used to execute the display command (`_DISPLAY_CMD`). Default: `sh` (GBT_CAR_CUSTOM_DISPLAY_EXECUTOR)",
+                          "type": [
+                            "string",
+                            "number"
+                          ]
+                        },
+                        {
+                          "additionalProperties": false,
+                          "properties": {
+                            "param": {
+                              "description": "Parameter for the executor used to execute the display command (`_DISPLAY_CMD`). Default: `-c` (GBT_CAR_CUSTOM_DISPLAY_EXECUTOR_PARAM)",
+                              "type": [
+                                "string",
+                                "number"
+                              ]
+                            },
+                            "value": {
+                              "description": "Executor used to execute the display command (`_DISPLAY_CMD`). Default: `sh` (GBT_CAR_CUSTOM_DISPLAY_EXECUTOR)",
+                              "type": [
+                                "string",
+                                "number"
+                              ]
+                            }
+                          },
+                          "type": "object"
+                        }
+                      ],
+                      "description": "Executor used to execute the display command (`_DISPLAY_CMD`). Default: `sh` (GBT_CAR_CUSTOM_DISPLAY_EXECUTOR)"
+                    },
+                    "value": {
+                      "$ref": "#/$defs/bool",
+                      "description": "Whether to display this car if it's in the list of cars (`GBT_CARS`). Default: `1` (GBT_CAR_CUSTOM_DISPLAY)"
+                    }
+                  },
+                  "type": "object"
+                }
+              ],
+              "description": "Whether to display this car if it's in the list of cars (`GBT_CARS`). Default: `1` (GBT_CAR_CUSTOM_DISPLAY)"
+            },
+            "executor": {
+              "anyOf": [
+                {
+                  "description": "Executor used to execute all custom commands (`_TEXT_CMD` and `_DISPLAY_CMD`). Default: `sh` (GBT_CAR_CUSTOM_EXECUTOR)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "param": {
+                      "description": "Parameter for the executor used to execute all custom commands (`_TEXT_CMD` and `_DISPLAY_CMD`). Default: `-c` (GBT_CAR_CUSTOM_EXECUTOR_PARAM)",
+                      "type": [
+                        "string",
+                        "number"
+                      ]
+                    },
+                    "value": {
+                      "description": "Executor used to execute all custom commands (`_TEXT_CMD` and `_DISPLAY_CMD`). Default: `sh` (GBT_CAR_CUSTOM_EXECUTOR)",
+                      "type": [
+                        "string",
+                        "number"
+                      ]
+                    }
+                  },
+                  "type": "object"
+                }
+              ],
+              "description": "Executor used to execute all custom commands (`_TEXT_CMD` and `_DISPLAY_CMD`). Default: `sh` (GBT_CAR_CUSTOM_EXECUTOR)"
+            },
+            "fg": {
+              "$ref": "#/$defs/color",
+              "description": "Foreground color of the car. Default: `default` (GBT_CAR_CUSTOM_FG)"
+            },
+            "fm": {
+              "$ref": "#/$defs/format",
+              "description": "Formatting of the car. Default: `none` (GBT_CAR_CUSTOM_FM)"
+            },
+            "format": {
+              "description": "Format of the car. Default: ` {{ Text }} ` (GBT_CAR_CUSTOM_FORMAT)",
+              "type": [
+                "string",
+                "number"
+              ]
+            },
+            "sep": {
+              "anyOf": [
+                {
+                  "description": "Text content of the separator for this car. (GBT_CAR_CUSTOM_SEP)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "bg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Background color of the separator for this car. (GBT_CAR_CUSTOM_SEP_BG)"
+                    },
+                    "fg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Foreground color of the separator for this car. (GBT_CAR_CUSTOM_SEP_FG)"
+                    },
+                    "fm": {
+                      "$ref": "#/$defs/format",
+                      "description": "Formatting of the separator for this car. (GBT_CAR_CUSTOM_SEP_FM)"
+                    },
+                    "text": {
+                      "description": "Text content of the separator for this car. (GBT_CAR_CUSTOM_SEP_TEXT)",
+                      "type": [
+                        "string",
+                        "number"
+                      ]
+                    },
+                    "value": {
+                      "description": "Text content of the separator for this car. (GBT_CAR_CUSTOM_SEP)",
+                      "type": [
+                        "string",
+                        "number"
+                      ]
+                    }
+                  },
+                  "type": "object"
+                }
+              ],
+              "description": "Text content of the separator for this car. (GBT_CAR_CUSTOM_SEP)"
+            },
+            "text": {
+              "additionalProperties": false,
+              "properties": {
+                "bg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Background color of the `{{ Text }}` element. (GBT_CAR_CUSTOM_TEXT_BG)"
+                },
+                "cmd": {
+                  "description": "The `{{ Text }}` element will be replaced by standard output of the command specified in this variable. Content of the `GBT_CAR_CUSTOM_TEXT_TEXT` variable takes precedence over this variable. (GBT_CAR_CUSTOM_TEXT_CMD)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "executor": {
+                  "anyOf": [
+                    {
+                      "description": "Executor used to execute all text command (`_TEXT_CMD`). Default: `sh` (GBT_CAR_CUSTOM_TEXT_EXECUTOR)",
+                      "type": [
+                        "string",
+                        "number"
+                      ]
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "param": {
+                          "description": "Parameter for the executor used to execute text command (`_TEXT_CMD`). Default: `-c` (GBT_CAR_CUSTOM_TEXT_EXECUTOR_PARAM)",
+                          "type": [
+                            "string",
+                            "number"
+                          ]
+                        },
+                        "value": {
+                          "description": "Executor used to execute all text command (`_TEXT_CMD`). Default: `sh` (GBT_CAR_CUSTOM_TEXT_EXECUTOR)",
+                          "type": [
+                            "string",
+                            "number"
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ],
+                  "description": "Executor used to execute all text command (`_TEXT_CMD`). Default: `sh` (GBT_CAR_CUSTOM_TEXT_EXECUTOR)"
+                },
+                "fg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Foreground color of the `{{ Text }}` element. (GBT_CAR_CUSTOM_TEXT_FG)"
+                },
+                "fm": {
+                  "$ref": "#/$defs/format",
+                  "description": "Formatting of the `{{ Text }}` element. (GBT_CAR_CUSTOM_TEXT_FM)"
+                },
+                "text": {
+                  "description": "Text content of the `{{ Text }}` element. Default: `?` (GBT_CAR_CUSTOM_TEXT_TEXT)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "wrap": {
+              "$ref": "#/$defs/bool",
+              "description": "Whether to wrap the prompt line in front of this car. Default: `0` (GBT_CAR_CUSTOM_WRAP)"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "properties": {
+        "aws": {
+          "additionalProperties": false,
+          "properties": {
+            "bg": {
+              "$ref": "#/$defs/color",
+              "description": "Background color of the car. Default: `166` (GBT_CAR_AWS_BG)"
+            },
+            "display": {
+              "$ref": "#/$defs/bool",
+              "description": "Whether to display this car if it's in the list of cars (`GBT_CARS`). (GBT_CAR_AWS_DISPLAY)"
+            },
+            "fg": {
+              "$ref": "#/$defs/color",
+              "description": "Foreground color of the car. Default: `white` (GBT_CAR_AWS_FG)"
+            },
+            "fm": {
+              "$ref": "#/$defs/format",
+              "description": "Formatting of the car. Default: `none` (GBT_CAR_AWS_FM)"
+            },
+            "format": {
+              "description": "Format of the car. Default: ` {{ Icon }} {{ Project }} ` (GBT_CAR_AWS_FORMAT)",
+              "type": [
+                "string",
+                "number"
+              ]
+            },
+            "icon": {
+              "additionalProperties": false,
+              "properties": {
+                "bg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Background color of the `{{ Icon }}` element. (GBT_CAR_AWS_ICON_BG)"
+                },
+                "fg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Foreground color of the `{{ Icon }}` element. (GBT_CAR_AWS_ICON_FG)"
+                },
+                "fm": {
+                  "$ref": "#/$defs/format",
+                  "description": "Formatting of the `{{ Icon }}` element. (GBT_CAR_AWS_ICON_FM)"
+                },
+                "text": {
+                  "description": "Text content of the `{{ Icon }}` element. Default: `` (GBT_CAR_AWS_ICON_TEXT)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "profile": {
+              "additionalProperties": false,
+              "properties": {
+                "bg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Background color of the `{{ Profile }}` element. (GBT_CAR_AWS_PROFILE_BG)"
+                },
+                "fg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Foreground color of the `{{ Profile }}` element. (GBT_CAR_AWS_PROFILE_FG)"
+                },
+                "fm": {
+                  "$ref": "#/$defs/format",
+                  "description": "Formatting of the `{{ Profile }}` element. (GBT_CAR_AWS_PROFILE_FM)"
+                },
+                "text": {
+                  "description": "Text content of the `{{ Profile }}` element specifying the configured profile. (GBT_CAR_AWS_PROFILE_TEXT)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "region": {
+              "additionalProperties": false,
+              "properties": {
+                "bg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Background color of the `{{ Region }}` element. (GBT_CAR_AWS_REGION_BG)"
+                },
+                "fg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Foreground color of the `{{ Region }}` element. (GBT_CAR_AWS_REGION_FG)"
+                },
+                "fm": {
+                  "$ref": "#/$defs/format",
+                  "description": "Formatting of the `{{ Region }}` element. (GBT_CAR_AWS_REGION_FM)"
+                },
+                "text": {
+                  "description": "Text content of the `{{ Region }}` element specifying the configured region. (GBT_CAR_AWS_REGION_TEXT)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "sep": {
+              "anyOf": [
+                {
+                  "description": "Text content of the separator for this car. (GBT_CAR_AWS_SEP)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "bg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Background color of the separator for this car. (GBT_CAR_AWS_SEP_BG)"
+                    },
+                    "fg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Foreground color of the separator for this car. (GBT_CAR_AWS_SEP_FG)"
+                    },
+                    "fm": {
+                      "$ref": "#/$defs/format",
+                      "description": "Formatting of the separator for this car. (GBT_CAR_AWS_SEP_FM)"
+                    },
+                    "text": {
+                      "description": "Text content of the separator for this car. (GBT_CAR_AWS_SEP_TEXT)",
+                      "type": [
+                        "string",
+                        "number"
+                      ]
+                    },
+                    "value": {
+                      "description": "Text content of the separator for this car. (GBT_CAR_AWS_SEP)",
+                      "type": [
+                        "string",
+                        "number"
+                      ]
+                    }
+                  },
+                  "type": "object"
+                }
+              ],
+              "description": "Text content of the separator for this car. (GBT_CAR_AWS_SEP)"
+            },
+            "wrap": {
+              "$ref": "#/$defs/bool",
+              "description": "Whether to wrap the prompt line in front of this car. Default: `0` (GBT_CAR_AWS_WRAP)"
+            }
+          },
+          "type": "object"
+        },
+        "azure": {
+          "additionalProperties": false,
+          "properties": {
+            "bg": {
+              "$ref": "#/$defs/color",
+              "description": "Background color of the car. Default: `32` (GBT_CAR_AZURE_BG)"
+            },
+            "cloud": {
+              "additionalProperties": false,
+              "properties": {
+                "bg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Background color of the `{{ Cloud }}` element. (GBT_CAR_AZURE_CLOUD_BG)"
+                },
+                "fg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Foreground color of the `{{ Cloud }}` element. (GBT_CAR_AZURE_CLOUD_FG)"
+                },
+                "fm": {
+                  "$ref": "#/$defs/format",
+                  "description": "Formatting of the `{{ Cloud }}` element. (GBT_CAR_AZURE_CLOUD_FM)"
+                },
+                "text": {
+                  "description": "Text content of the `{{ Cloud }}` element specifying the configured cloud. (GBT_CAR_AZURE_CLOUD_TEXT)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "defaults": {
+              "additionalProperties": false,
+              "properties": {
+                "group": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "bg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Background color of the `{{ DefaultsGroup }}` element. (GBT_CAR_AZURE_DEFAULTS_GROUP_BG)"
+                    },
+                    "fg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Foreground color of the `{{ DefaultsGroup }}` element. (GBT_CAR_AZURE_DEFAULTS_GROUP_FG)"
+                    },
+                    "fm": {
+                      "$ref": "#/$defs/format",
+                      "description": "Formatting of the `{{ DefaultsGroup }}` element. (GBT_CAR_AZURE_DEFAULTS_GROUP_FM)"
+                    },
+                    "text": {
+                      "description": "Text content of the `{{ DefaultsGroup }}` element specifying the configured default resource group. (GBT_CAR_AZURE_DEFAULTS_GROUP_TEXT)",
+                      "type": [
+                        "string",
+                        "number"
+                      ]
+                    }
+                  },
+                  "type": "object"
+                }
+              },
+              "type": "object"
+            },
+            "display": {
+              "$ref": "#/$defs/bool",
+              "description": "Whether to display this car if it's in the list of cars (`GBT_CARS`). (GBT_CAR_AZURE_DISPLAY)"
+            },
+            "fg": {
+              "$ref": "#/$defs/color",
+              "description": "Foreground color of the car. Default: `white` (GBT_CAR_AZURE_FG)"
+            },
+            "fm": {
+              "$ref": "#/$defs/format",
+              "description": "Formatting of the car. Default: `none` (GBT_CAR_AZURE_FM)"
+            },
+            "format": {
+              "description": "Format of the car. Default: ` {{ Icon }} {{ Subscription }} ` (GBT_CAR_AZURE_FORMAT)",
+              "type": [
+                "string",
+                "number"
+              ]
+            },
+            "icon": {
+              "additionalProperties": false,
+              "properties": {
+                "bg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Background color of the `{{ Icon }}` element. (GBT_CAR_AZURE_ICON_BG)"
+                },
+                "fg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Foreground color of the `{{ Icon }}` element. (GBT_CAR_AZURE_ICON_FG)"
+                },
+                "fm": {
+                  "$ref": "#/$defs/format",
+                  "description": "Formatting of the `{{ Icon }}` element. (GBT_CAR_AZURE_ICON_FM)"
+                },
+                "text": {
+                  "description": "Text content of the `{{ Icon }}` element. Default: `` (GBT_CAR_AZURE_ICON_TEXT)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "sep": {
+              "anyOf": [
+                {
+                  "description": "Text content of the separator for this car. (GBT_CAR_AZURE_SEP)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "bg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Background color of the separator for this car. (GBT_CAR_AZURE_SEP_BG)"
+                    },
+                    "fg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Foreground color of the separator for this car. (GBT_CAR_AZURE_SEP_FG)"
+                    },
+                    "fm": {
+                      "$ref": "#/$defs/format",
+                      "description": "Formatting of the separator for this car. (GBT_CAR_AZURE_SEP_FM)"
+                    },
+                    "text": {
+                      "description": "Text content of the separator for this car. (GBT_CAR_AZURE_SEP_TEXT)",
+                      "type": [
+                        "string",
+                        "number"
+                      ]
+                    },
+                    "value": {
+                      "description": "Text content of the separator for this car. (GBT_CAR_AZURE_SEP)",
+                      "type": [
+                        "string",
+                        "number"
+                      ]
+                    }
+                  },
+                  "type": "object"
+                }
+              ],
+              "description": "Text content of the separator for this car. (GBT_CAR_AZURE_SEP)"
+            },
+            "state": {
+              "additionalProperties": false,
+              "properties": {
+                "bg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Background color of the `{{ State }}` element. (GBT_CAR_AZURE_STATE_BG)"
+                },
+                "fg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Foreground color of the `{{ State }}` element. (GBT_CAR_AZURE_STATE_FG)"
+                },
+                "fm": {
+                  "$ref": "#/$defs/format",
+                  "description": "Formatting of the `{{ State }}` element. (GBT_CAR_AZURE_STATE_FM)"
+                },
+                "text": {
+                  "description": "Text content of the `{{ State }}` element specifying the configured subscription state. (GBT_CAR_AZURE_STATE_TEXT)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "subscription": {
+              "additionalProperties": false,
+              "properties": {
+                "bg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Background color of the `{{ Subscription }}` element. (GBT_CAR_AZURE_SUBSCRIPTION_BG)"
+                },
+                "fg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Foreground color of the `{{ Subscription }}` element. (GBT_CAR_AZURE_SUBSCRIPTION_FG)"
+                },
+                "fm": {
+                  "$ref": "#/$defs/format",
+                  "description": "Formatting of the `{{ Subscription }}` element. (GBT_CAR_AZURE_SUBSCRIPTION_FM)"
+                },
+                "text": {
+                  "description": "Text content of the `{{ Subscription }}` element specifying the configured subscription. (GBT_CAR_AZURE_SUBSCRIPTION_TEXT)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "username": {
+              "additionalProperties": false,
+              "properties": {
+                "bg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Background color of the `{{ UserName }}` element. (GBT_CAR_AZURE_USERNAME_BG)"
+                },
+                "fg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Foreground color of the `{{ UserName }}` element. (GBT_CAR_AZURE_USERNAME_FG)"
+                },
+                "fm": {
+                  "$ref": "#/$defs/format",
+                  "description": "Formatting of the `{{ UserName }}` element. (GBT_CAR_AZURE_USERNAME_FM)"
+                },
+                "text": {
+                  "description": "Text content of the `{{ UserName }}` element specifying the configured user name. (GBT_CAR_AZURE_USERNAME_TEXT)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "usertype": {
+              "additionalProperties": false,
+              "properties": {
+                "bg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Background color of the `{{ UserType }}` element. (GBT_CAR_AZURE_USERTYPE_BG)"
+                },
+                "fg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Foreground color of the `{{ UserType }}` element. (GBT_CAR_AZURE_USERTYPE_FG)"
+                },
+                "fm": {
+                  "$ref": "#/$defs/format",
+                  "description": "Formatting of the `{{ UserType }}` element. (GBT_CAR_AZURE_USERTYPE_FM)"
+                },
+                "text": {
+                  "description": "Text content of the `{{ UserType }}` element specifying the configured user type. (GBT_CAR_AZURE_USERTYPE_TEXT)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "wrap": {
+              "$ref": "#/$defs/bool",
+              "description": "Whether to wrap the prompt line in front of this car. Default: `0` (GBT_CAR_AZURE_WRAP)"
+            }
+          },
+          "type": "object"
+        },
+        "bg": {
+          "$ref": "#/$defs/color",
+          "description": "Background color inherited by the top background color variable of every car. That allows to set the background color of all cars via single variable. (GBT_CAR_BG)"
+        },
+        "dir": {
+          "additionalProperties": false,
+          "properties": {
+            "bg": {
+              "$ref": "#/$defs/color",
+              "description": "Background color of the car. Default: `blue` (GBT_CAR_DIR_BG)"
+            },
+            "depth": {
+              "description": "Number of directories to show. Default: `1` (GBT_CAR_DIR_DEPTH)",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "dir": {
+              "additionalProperties": false,
+              "properties": {
+                "bg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Background color of the `{{ Dir }}` element. (GBT_CAR_DIR_DIR_BG)"
+                },
+                "fg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Foreground color of the `{{ Dir }}` element. (GBT_CAR_DIR_DIR_FG)"
+                },
+                "fm": {
+                  "$ref": "#/$defs/format",
+                  "description": "Formatting of the `{{ Dir }}` element. (GBT_CAR_DIR_DIR_FM)"
+                },
+                "text": {
+                  "description": "Text content of the `{{ Dir }}` element. The directory name. (GBT_CAR_DIR_DIR_TEXT)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "dirsep": {
+              "description": "OS-default character used to separate directories. (GBT_CAR_DIR_DIRSEP)",
+              "type": [
+                "string",
+                "number"
+              ]
+            },
+            "display": {
+              "$ref": "#/$defs/bool",
+              "description": "Whether to display this car if it's in the list of cars (`GBT_CARS`). Default: `1` (GBT_CAR_DIR_DISPLAY)"
+            },
+            "fg": {
+              "$ref": "#/$defs/color",
+              "description": "Foreground color of the car. Default: `light_gray` (GBT_CAR_DIR_FG)"
+            },
+            "fm": {
+              "$ref": "#/$defs/format",
+              "description": "Formatting of the car. Default: `none` (GBT_CAR_DIR_FM)"
+            },
+            "format": {
+              "description": "Format of the car. Default: ` {{ Dir }} ` (GBT_CAR_DIR_FORMAT)",
+              "type": [
+                "string",
+                "number"
+              ]
+            },
+            "homesign": {
+              "description": "Character which represents the user's home directory. If set to empty string, full home directory path is used instead. Default: `~` (GBT_CAR_DIR_HOMESIGN)",
+              "type": [
+                "string",
+                "number"
+              ]
+            },
+            "noncurlen": {
+              "description": "Indicates how many characters of the non-current directory name should be displayed. This can be set to `1` to display only the first character of the directory name when using `GBT_CAR_DIR_DEPTH` with value grater than one. Default: `255` (GBT_CAR_DIR_NONCURLEN)",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "sep": {
+              "anyOf": [
+                {
+                  "description": "Text content of the separator for this car. (GBT_CAR_DIR_SEP)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "bg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Background color of the separator for this car. (GBT_CAR_DIR_SEP_BG)"
+                    },
+                    "fg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Foreground color of the separator for this car. (GBT_CAR_DIR_SEP_FG)"
+                    },
+                    "fm": {
+                      "$ref": "#/$defs/format",
+                      "description": "Formatting of the separator for this car. (GBT_CAR_DIR_SEP_FM)"
+                    },
+                    "text": {
+                      "description": "Text content of the separator for this car. (GBT_CAR_DIR_SEP_TEXT)",
+                      "type": [
+                        "string",
+                        "number"
+                      ]
+                    },
+                    "value": {
+                      "description": "Text content of the separator for this car. (GBT_CAR_DIR_SEP)",
+                      "type": [
+                        "string",
+                        "number"
+                      ]
+                    }
+                  },
+                  "type": "object"
+                }
+              ],
+              "description": "Text content of the separator for this car. (GBT_CAR_DIR_SEP)"
+            },
+            "wrap": {
+              "$ref": "#/$defs/bool",
+              "description": "Whether to wrap the prompt line in front of this car. Default: `0` (GBT_CAR_DIR_WRAP)"
+            }
+          },
+          "type": "object"
+        },
+        "exectime": {
+          "additionalProperties": false,
+          "properties": {
+            "bell": {
+              "description": "Sound console bell if the executed command exceeds specified number of seconds. Value set to `0` disables the bell (default). Default: `0` (GBT_CAR_EXECTIME_BELL)",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "bg": {
+              "$ref": "#/$defs/color",
+              "description": "Background color of the car. Default: `light_gray` (GBT_CAR_EXECTIME_BG)"
+            },
+            "display": {
+              "$ref": "#/$defs/bool",
+              "description": "Whether to display this car if it's in the list of cars (`GBT_CARS`). Default: `1` (GBT_CAR_EXECTIME_DISPLAY)"
+            },
+            "duration": {
+              "additionalProperties": false,
+              "properties": {
+                "bg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Background color of the `{{ Duration }}` element. (GBT_CAR_EXECTIME_DURATION_BG)"
+                },
+                "fg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Foreground color of the `{{ Duration }}` element. (GBT_CAR_EXECTIME_DURATION_FG)"
+                },
+                "fm": {
+                  "$ref": "#/$defs/format",
+                  "description": "Formatting of the `{{ Duration }}` element. (GBT_CAR_EXECTIME_DURATION_FM)"
+                },
+                "text": {
+                  "description": "Text content of the `{{ Duration }}` element. The duration of the execution time (e.g `1h8m19s135ms` for precision set to `3`). (GBT_CAR_EXECTIME_DURATION_TEXT)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "fg": {
+              "$ref": "#/$defs/color",
+              "description": "Foreground color of the car. Default: `black` (GBT_CAR_EXECTIME_FG)"
+            },
+            "fm": {
+              "$ref": "#/$defs/format",
+              "description": "Formatting of the car. Default: `none` (GBT_CAR_EXECTIME_FM)"
+            },
+            "format": {
+              "description": "Format of the car. Default: ` {{ Time }} ` (GBT_CAR_EXECTIME_FORMAT)",
+              "type": [
+                "string",
+                "number"
+              ]
+            },
+            "precision": {
+              "description": "Sub-second precision to show. Default: `0` (GBT_CAR_EXECTIME_PRECISION)",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "seconds": {
+              "additionalProperties": false,
+              "properties": {
+                "bg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Background color of the `{{ Seconds }}` element. (GBT_CAR_EXECTIME_SECONDS_BG)"
+                },
+                "fg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Foreground color of the `{{ Seconds }}` element. (GBT_CAR_EXECTIME_SECONDS_FG)"
+                },
+                "fm": {
+                  "$ref": "#/$defs/format",
+                  "description": "Formatting of the `{{ Seconds }}` element. (GBT_CAR_EXECTIME_SECONDS_FM)"
+                },
+                "text": {
+                  "description": "Text content of the `{{ Seconds }}` element. The execution time in seconds (e.g. `4099.1358` for precision set to `4`). (GBT_CAR_EXECTIME_SECONDS_TEXT)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "sep": {
+              "anyOf": [
+                {
+                  "description": "Text content of the separator for this car. (GBT_CAR_EXECTIME_SEP)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "bg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Background color of the separator for this car. (GBT_CAR_EXECTIME_SEP_BG)"
+                    },
+                    "fg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Foreground color of the separator for this car. (GBT_CAR_EXECTIME_SEP_FG)"
+                    },
+                    "fm": {
+                      "$ref": "#/$defs/format",
+                      "description": "Formatting of the separator for this car. (GBT_CAR_EXECTIME_SEP_FM)"
+                    },
+                    "text": {
+                      "description": "Text content of the separator for this car. (GBT_CAR_EXECTIME_SEP_TEXT)",
+                      "type": [
+                        "string",
+                        "number"
+                      ]
+                    },
+                    "value": {
+                      "description": "Text content of the separator for this car. (GBT_CAR_EXECTIME_SEP)",
+                      "type": [
+                        "string",
+                        "number"
+                      ]
+                    }
+                  },
+                  "type": "object"
+                }
+              ],
+              "description": "Text content of the separator for this car. (GBT_CAR_EXECTIME_SEP)"
+            },
+            "time": {
+              "additionalProperties": false,
+              "properties": {
+                "bg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Background color of the `{{ Time }}` element. (GBT_CAR_EXECTIME_TIME_BG)"
+                },
+                "fg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Foreground color of the `{{ Time }}` element. (GBT_CAR_EXECTIME_TIME_FG)"
+                },
+                "fm": {
+                  "$ref": "#/$defs/format",
+                  "description": "Formatting of the `{{ Time }}` element. (GBT_CAR_EXECTIME_TIME_FM)"
+                },
+                "text": {
+                  "description": "Text content of the `{{ Time }}` element. The execution time (e.g. `01:08:19.1358` for precision set to `4`). (GBT_CAR_EXECTIME_TIME_TEXT)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "wrap": {
+              "$ref": "#/$defs/bool",
+              "description": "Whether to wrap the prompt line in front of this car. Default: `0` (GBT_CAR_EXECTIME_WRAP)"
+            }
+          },
+          "type": "object"
+        },
+        "fg": {
+          "$ref": "#/$defs/color",
+          "description": "Foreground color inherited by the top foreground color variable of every car. That allows to set the foreground color of all cars via single variable. (GBT_CAR_FG)"
+        },
+        "fm": {
+          "$ref": "#/$defs/format",
+          "description": "Formatting inherited by the top formatting variable of every car. That allows to set the formatting of all cars via single variable. (GBT_CAR_FM)"
+        },
+        "gcp": {
+          "additionalProperties": false,
+          "properties": {
+            "account": {
+              "additionalProperties": false,
+              "properties": {
+                "bg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Background color of the `{{ Account }}` element. (GBT_CAR_GCP_ACCOUNT_BG)"
+                },
+                "fg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Foreground color of the `{{ Account }}` element. (GBT_CAR_GCP_ACCOUNT_FG)"
+                },
+                "fm": {
+                  "$ref": "#/$defs/format",
+                  "description": "Formatting of the `{{ Account }}` element. (GBT_CAR_GCP_ACCOUNT_FM)"
+                },
+                "text": {
+                  "description": "Text content of the `{{ Account }}` element specifying the configured account. (GBT_CAR_GCP_ACCOUNT_TEXT)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "bg": {
+              "$ref": "#/$defs/color",
+              "description": "Background color of the car. Default: `33` (GBT_CAR_GCP_BG)"
+            },
+            "config": {
+              "additionalProperties": false,
+              "properties": {
+                "bg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Background color of the `{{ Config }}` element. (GBT_CAR_GCP_CONFIG_BG)"
+                },
+                "fg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Foreground color of the `{{ Config }}` element. (GBT_CAR_GCP_CONFIG_FG)"
+                },
+                "fm": {
+                  "$ref": "#/$defs/format",
+                  "description": "Formatting of the `{{ Config }}` element. (GBT_CAR_GCP_CONFIG_FM)"
+                },
+                "text": {
+                  "description": "Text content of the `{{ Config }}` element specifying the active configuration. (GBT_CAR_GCP_CONFIG_TEXT)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "display": {
+              "$ref": "#/$defs/bool",
+              "description": "Whether to display this car if it's in the list of cars (`GBT_CARS`). (GBT_CAR_GCP_DISPLAY)"
+            },
+            "fg": {
+              "$ref": "#/$defs/color",
+              "description": "Foreground color of the car. Default: `white` (GBT_CAR_GCP_FG)"
+            },
+            "fm": {
+              "$ref": "#/$defs/format",
+              "description": "Formatting of the car. Default: `none` (GBT_CAR_GCP_FM)"
+            },
+            "format": {
+              "description": "Format of the car. Default: ` {{ Icon }} {{ Project }} ` (GBT_CAR_GCP_FORMAT)",
+              "type": [
+                "string",
+                "number"
+              ]
+            },
+            "icon": {
+              "additionalProperties": false,
+              "properties": {
+                "bg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Background color of the `{{ Icon }}` element. (GBT_CAR_GCP_ICON_BG)"
+                },
+                "fg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Foreground color of the `{{ Icon }}` element. (GBT_CAR_GCP_ICON_FG)"
+                },
+                "fm": {
+                  "$ref": "#/$defs/format",
+                  "description": "Formatting of the `{{ Icon }}` element. (GBT_CAR_GCP_ICON_FM)"
+                },
+                "text": {
+                  "description": "Text content of the `{{ Icon }}` element. Default: `` (GBT_CAR_GCP_ICON_TEXT)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "project": {
+              "additionalProperties": false,
+              "properties": {
+                "aliases": {
+                  "description": "List of aliases that allow to display different project name based on the original name. The following example shows how to change the project `my-dev-project-123456` to `dev` and the project `my-prod-project-654321` to `prod`. (GBT_CAR_GCP_PROJECT_ALIASES)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "bg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Background color of the `{{ Project }}` element. (GBT_CAR_GCP_PROJECT_BG)"
+                },
+                "fg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Foreground color of the `{{ Project }}` element. (GBT_CAR_GCP_PROJECT_FG)"
+                },
+                "fm": {
+                  "$ref": "#/$defs/format",
+                  "description": "Formatting of the `{{ Project }}` element. (GBT_CAR_GCP_PROJECT_FM)"
+                },
+                "text": {
+                  "description": "Text content of the `{{ Project }}` element specifying the configured project. (GBT_CAR_GCP_PROJECT_TEXT)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "sep": {
+              "anyOf": [
+                {
+                  "description": "Text content of the separator for this car. (GBT_CAR_GCP_SEP)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "bg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Background color of the separator for this car. (GBT_CAR_GCP_SEP_BG)"
+                    },
+                    "fg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Foreground color of the separator for this car. (GBT_CAR_GCP_SEP_FG)"
+                    },
+                    "fm": {
+                      "$ref": "#/$defs/format",
+                      "description": "Formatting of the separator for this car. (GBT_CAR_GCP_SEP_FM)"
+                    },
+                    "text": {
+                      "description": "Text content of the separator for this car. (GBT_CAR_GCP_SEP_TEXT)",
+                      "type": [
+                        "string",
+                        "number"
+                      ]
+                    },
+                    "value": {
+                      "description": "Text content of the separator for this car. (GBT_CAR_GCP_SEP)",
+                      "type": [
+                        "string",
+                        "number"
+                      ]
+                    }
+                  },
+                  "type": "object"
+                }
+              ],
+              "description": "Text content of the separator for this car. (GBT_CAR_GCP_SEP)"
+            },
+            "wrap": {
+              "$ref": "#/$defs/bool",
+              "description": "Whether to wrap the prompt line in front of this car. Default: `0` (GBT_CAR_GCP_WRAP)"
+            }
+          },
+          "type": "object"
+        },
+        "git": {
+          "additionalProperties": false,
+          "properties": {
+            "ahead": {
+              "additionalProperties": false,
+              "properties": {
+                "bg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Background color of the `{{ Ahead }}` element. (GBT_CAR_GIT_AHEAD_BG)"
+                },
+                "count": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "bg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Background color of the `{{ AheadCount }}` element. (GBT_CAR_GIT_AHEAD_COUNT_BG)"
+                    },
+                    "fg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Foreground color of the `{{ AheadCount }}` element. (GBT_CAR_GIT_AHEAD_COUNT_FG)"
+                    },
+                    "fm": {
+                      "$ref": "#/$defs/format",
+                      "description": "Formatting of the `{{ AheadSymbol }}` element. (GBT_CAR_GIT_AHEAD_COUNT_FM)"
+                    },
+                    "text": {
+                      "description": "Text content of the `{{ AheadCount }}` element. By default it contains a number of commits ahead of the remote branch. (GBT_CAR_GIT_AHEAD_COUNT_TEXT)",
+                      "type": [
+                        "string",
+                        "number"
+                      ]
+                    }
+                  },
+                  "type": "object"
+                },
+                "fg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Foreground color of the `{{ Ahead }}` element. (GBT_CAR_GIT_AHEAD_FG)"
+                },
+                "fm": {
+                  "$ref": "#/$defs/format",
+                  "description": "Formatting of the `{{ Ahead }}` element. (GBT_CAR_GIT_AHEAD_FM)"
+                },
+                "format": {
+                  "description": "Format of the the `{{ Ahead }}` element. It can be `{{ AheadSymbol }}` or `{{ AheadCount }}`. Default: `{{ AheadSymbol }}` (GBT_CAR_GIT_AHEAD_FORMAT)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "symbol": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "bg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Background color of the `{{ AheadSymbol }}` element. (GBT_CAR_GIT_AHEAD_SYMBOL_BG)"
+                    },
+                    "fg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Foreground color of the `{{ AheadSymbol }}` element. (GBT_CAR_GIT_AHEAD_SYMBOL_FG)"
+                    },
+                    "fm": {
+                      "$ref": "#/$defs/format",
+                      "description": "Formatting of the `{{ AheadSymbol }}` element. (GBT_CAR_GIT_AHEAD_SYMBOL_FM)"
+                    },
+                    "text": {
+                      "description": "Text content of the `{{ AheadSymbol }}` element. Default: ` ⬆` (GBT_CAR_GIT_AHEAD_SYMBOL_TEXT)",
+                      "type": [
+                        "string",
+                        "number"
+                      ]
+                    }
+                  },
+                  "type": "object"
+                }
+              },
+              "type": "object"
+            },
+            "behind": {
+              "additionalProperties": false,
+              "properties": {
+                "bg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Background color of the `{{ Behind }}` element. (GBT_CAR_GIT_BEHIND_BG)"
+                },
+                "count": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "bg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Background color of the `{{ BehindCount }}` element. (GBT_CAR_GIT_BEHIND_COUNT_BG)"
+                    },
+                    "fg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Foreground color of the `{{ BehindCount }}` element. (GBT_CAR_GIT_BEHIND_COUNT_FG)"
+                    },
+                    "fm": {
+                      "$ref": "#/$defs/format",
+                      "description": "Formatting of the `{{ BehindSymbol }}` element. (GBT_CAR_GIT_BEHIND_COUNT_FM)"
+                    },
+                    "text": {
+                      "description": "Text content of the `{{ BehindCount }}` element. By default it contains a number of commits ahead of the remote branch. (GBT_CAR_GIT_BEHIND_COUNT_TEXT)",
+                      "type": [
+                        "string",
+                        "number"
+                      ]
+                    }
+                  },
+                  "type": "object"
+                },
+                "fg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Foreground color of the `{{ Behind }}` element. (GBT_CAR_GIT_BEHIND_FG)"
+                },
+                "fm": {
+                  "$ref": "#/$defs/format",
+                  "description": "Formatting of the `{{ Behind }}` element. (GBT_CAR_GIT_BEHIND_FM)"
+                },
+                "format": {
+                  "description": "Format of the the `{{ Behind }}` element. It can be `{{ BehindSymbol }}` or `{{ BehindCount }}`. Default: `{{ BehindSymbol }}` (GBT_CAR_GIT_BEHIND_FORMAT)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "symbol": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "bg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Background color of the `{{ BehindSymbol }}` element. (GBT_CAR_GIT_BEHIND_SYMBOL_BG)"
+                    },
+                    "fg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Foreground color of the `{{ BehindSymbol }}` element. (GBT_CAR_GIT_BEHIND_SYMBOL_FG)"
+                    },
+                    "fm": {
+                      "$ref": "#/$defs/format",
+                      "description": "Formatting of the `{{ BehindSymbol }}` element. (GBT_CAR_GIT_BEHIND_SYMBOL_FM)"
+                    },
+                    "text": {
+                      "description": "Text content of the `{{ BehindSymbol }}` element. Default: ` ⬇` (GBT_CAR_GIT_BEHIND_SYMBOL_TEXT)",
+                      "type": [
+                        "string",
+                        "number"
+                      ]
+                    }
+                  },
+                  "type": "object"
+                }
+              },
+              "type": "object"
+            },
+            "bg": {
+              "$ref": "#/$defs/color",
+              "description": "Background color of the car. Default: `light_gray` (GBT_CAR_GIT_BG)"
+            },
+            "display": {
+              "$ref": "#/$defs/bool",
+              "description": "Whether to display this car if it's in the list of cars (`GBT_CARS`). (GBT_CAR_GIT_DISPLAY)"
+            },
+            "fg": {
+              "$ref": "#/$defs/color",
+              "description": "Foreground color of the car. Default: `black` (GBT_CAR_GIT_FG)"
+            },
+            "fm": {
+              "$ref": "#/$defs/format",
+              "description": "Formatting of the car. Default: `none` (GBT_CAR_GIT_FM)"
+            },
+            "format": {
+              "description": "Format of the car. Default: ` {{ Icon }} {{ Head }} {{ Status }}{{ Ahead }}{{ Behind }} ` (GBT_CAR_GIT_FORMAT)",
+              "type": [
+                "string",
+                "number"
+              ]
+            },
+            "head": {
+              "additionalProperties": false,
+              "properties": {
+                "bg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Background color of the `{{ Head }}` element. (GBT_CAR_GIT_HEAD_BG)"
+                },
+                "fg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Foreground color of the `{{ Head }}` element. (GBT_CAR_GIT_HEAD_FG)"
+                },
+                "fm": {
+                  "$ref": "#/$defs/format",
+                  "description": "Formatting of the `{{ Head }}` element. (GBT_CAR_GIT_HEAD_FM)"
+                },
+                "text": {
+                  "description": "Text content of the `{{ Head }}` element - branch, tag name or the commit ID. (GBT_CAR_GIT_HEAD_TEXT)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "icon": {
+              "additionalProperties": false,
+              "properties": {
+                "bg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Background color of the `{{ Icon }}` element. (GBT_CAR_GIT_ICON_BG)"
+                },
+                "fg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Foreground color of the `{{ Icon }}` element. (GBT_CAR_GIT_ICON_FG)"
+                },
+                "fm": {
+                  "$ref": "#/$defs/format",
+                  "description": "Formatting of the `{{ Icon }}` element. (GBT_CAR_GIT_ICON_FM)"
+                },
+                "text": {
+                  "description": "Text content of the `{{ Icon }}` element. Default: `` (GBT_CAR_GIT_ICON_TEXT)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "sep": {
+              "anyOf": [
+                {
+                  "description": "Text content of the separator for this car. (GBT_CAR_GIT_SEP)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "bg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Background color of the separator for this car. (GBT_CAR_GIT_SEP_BG)"
+                    },
+                    "fg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Foreground color of the separator for this car. (GBT_CAR_GIT_SEP_FG)"
+                    },
+                    "fm": {
+                      "$ref": "#/$defs/format",
+                      "description": "Formatting of the separator for this car. (GBT_CAR_GIT_SEP_FM)"
+                    },
+                    "text": {
+                      "description": "Text content of the separator for this car. (GBT_CAR_GIT_SEP_TEXT)",
+                      "type": [
+                        "string",
+                        "number"
+                      ]
+                    },
+                    "value": {
+                      "description": "Text content of the separator for this car. (GBT_CAR_GIT_SEP)",
+                      "type": [
+                        "string",
+                        "number"
+                      ]
+                    }
+                  },
+                  "type": "object"
+                }
+              ],
+              "description": "Text content of the separator for this car. (GBT_CAR_GIT_SEP)"
+            },
+            "stash": {
+              "additionalProperties": false,
+              "properties": {
+                "bg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Background color of the `{{ Stash }}` element. (GBT_CAR_GIT_STASH_BG)"
+                },
+                "count": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "bg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Background color of the `{{ StashCount }}` element. (GBT_CAR_GIT_STASH_COUNT_BG)"
+                    },
+                    "fg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Foreground color of the `{{ StashCount }}` element. (GBT_CAR_GIT_STASH_COUNT_FG)"
+                    },
+                    "fm": {
+                      "$ref": "#/$defs/format",
+                      "description": "Formatting of the `{{ StashSymbol }}` element. (GBT_CAR_GIT_STASH_COUNT_FM)"
+                    },
+                    "text": {
+                      "description": "Text content of the `{{ StashCount }}` element. By default it contains a number of stashes. (GBT_CAR_GIT_STASH_COUNT_TEXT)",
+                      "type": [
+                        "string",
+                        "number"
+                      ]
+                    }
+                  },
+                  "type": "object"
+                },
+                "fg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Foreground color of the `{{ Stash }}` element. (GBT_CAR_GIT_STASH_FG)"
+                },
+                "fm": {
+                  "$ref": "#/$defs/format",
+                  "description": "Formatting of the `{{ Stash }}` element. (GBT_CAR_GIT_STASH_FM)"
+                },
+                "format": {
+                  "description": "Format of the the `{{ Stash }}` element. It can be `{{ StashSymbol }}` or `{{ StashCount }}`. Default: `{{ StashSymbol }}` (GBT_CAR_GIT_STASH_FORMAT)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "symbol": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "bg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Background color of the `{{ StashSymbol }}` element. (GBT_CAR_GIT_STASH_SYMBOL_BG)"
+                    },
+                    "fg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Foreground color of the `{{ StashSymbol }}` element. (GBT_CAR_GIT_STASH_SYMBOL_FG)"
+                    },
+                    "fm": {
+                      "$ref": "#/$defs/format",
+                      "description": "Formatting of the `{{ StashSymbol }}` element. (GBT_CAR_GIT_STASH_SYMBOL_FM)"
+                    },
+                    "text": {
+                      "description": "Text content of the `{{ StashSymbol }}` element. Default: ` ⚑` (GBT_CAR_GIT_STASH_SYMBOL_TEXT)",
+                      "type": [
+                        "string",
+                        "number"
+                      ]
+                    }
+                  },
+                  "type": "object"
+                }
+              },
+              "type": "object"
+            },
+            "status": {
+              "additionalProperties": false,
+              "properties": {
+                "added": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "bg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Background color of the `{{ StatusAdded }}` element. (GBT_CAR_GIT_STATUS_ADDED_BG)"
+                    },
+                    "count": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "bg": {
+                          "$ref": "#/$defs/color",
+                          "description": "Background color of the `{{ StatusAddedCount }}` element. (GBT_CAR_GIT_STATUS_ADDED_COUNT_BG)"
+                        },
+                        "fg": {
+                          "$ref": "#/$defs/color",
+                          "description": "Foreground color of the `{{ StatusAddedCount }}` element. (GBT_CAR_GIT_STATUS_ADDED_COUNT_FG)"
+                        },
+                        "fm": {
+                          "$ref": "#/$defs/format",
+                          "description": "Formatting of the `{{ StatusAddedSymbol }}` element. (GBT_CAR_GIT_STATUS_ADDED_COUNT_FM)"
+                        },
+                        "text": {
+                          "description": "Text content of the `{{ StatusAddedCount }}` element. By default it contains a number of added files. (GBT_CAR_GIT_STATUS_ADDED_COUNT_TEXT)",
+                          "type": [
+                            "string",
+                            "number"
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "fg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Foreground color of the `{{ StatusAdded }}` element. (GBT_CAR_GIT_STATUS_ADDED_FG)"
+                    },
+                    "fm": {
+                      "$ref": "#/$defs/format",
+                      "description": "Formatting of the `{{ StatusAdded }}` element. (GBT_CAR_GIT_STATUS_ADDED_FM)"
+                    },
+                    "format": {
+                      "description": "Format of the the `{{ StatusAdded }}` element. It can be `{{ StatusAddedSymbol }}` or `{{ StatusAddedCount }}`. Default: `{{ StatusAddedSymbol }}` (GBT_CAR_GIT_STATUS_ADDED_FORMAT)",
+                      "type": [
+                        "string",
+                        "number"
+                      ]
+                    },
+                    "symbol": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "bg": {
+                          "$ref": "#/$defs/color",
+                          "description": "Background color of the `{{ StatusAddedSymbol }}` element. (GBT_CAR_GIT_STATUS_ADDED_SYMBOL_BG)"
+                        },
+                        "fg": {
+                          "$ref": "#/$defs/color",
+                          "description": "Foreground color of the `{{ StatusAddedSymbol }}` element. (GBT_CAR_GIT_STATUS_ADDED_SYMBOL_FG)"
+                        },
+                        "fm": {
+                          "$ref": "#/$defs/format",
+                          "description": "Formatting of the `{{ StatusAddedSymbol }}` element. (GBT_CAR_GIT_STATUS_ADDED_SYMBOL_FM)"
+                        },
+                        "text": {
+                          "description": "Text content of the `{{ StatusAddedSymbol }}` element. Default: ` ⟴` (GBT_CAR_GIT_STATUS_ADDED_SYMBOL_TEXT)",
+                          "type": [
+                            "string",
+                            "number"
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    }
+                  },
+                  "type": "object"
+                },
+                "bg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Background color of the `{{ Status }}` element. (GBT_CAR_GIT_STATUS_BG)"
+                },
+                "clean": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "bg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Background color of the `{{ StatusClean }}` element. (GBT_CAR_GIT_STATUS_CLEAN_BG)"
+                    },
+                    "fg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Foreground color of the `{{ StatusClean }}` element. Default: `green` (GBT_CAR_GIT_STATUS_CLEAN_FG)"
+                    },
+                    "fm": {
+                      "$ref": "#/$defs/format",
+                      "description": "Formatting of the `{{ StatusClean }}` element. (GBT_CAR_GIT_STATUS_CLEAN_FM)"
+                    },
+                    "text": {
+                      "description": "Text content of the `{{ StatusClean }}` element. Default: `✔` (GBT_CAR_GIT_STATUS_CLEAN_TEXT)",
+                      "type": [
+                        "string",
+                        "number"
+                      ]
+                    }
+                  },
+                  "type": "object"
+                },
+                "copied": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "bg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Background color of the `{{ StatusCopied }}` element. (GBT_CAR_GIT_STATUS_COPIED_BG)"
+                    },
+                    "count": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "bg": {
+                          "$ref": "#/$defs/color",
+                          "description": "Background color of the `{{ StatusCopiedCount }}` element. (GBT_CAR_GIT_STATUS_COPIED_COUNT_BG)"
+                        },
+                        "fg": {
+                          "$ref": "#/$defs/color",
+                          "description": "Foreground color of the `{{ StatusCopiedCount }}` element. (GBT_CAR_GIT_STATUS_COPIED_COUNT_FG)"
+                        },
+                        "fm": {
+                          "$ref": "#/$defs/format",
+                          "description": "Formatting of the `{{ StatusCopiedSymbol }}` element. (GBT_CAR_GIT_STATUS_COPIED_COUNT_FM)"
+                        },
+                        "text": {
+                          "description": "Text content of the `{{ StatusCopiedCount }}` element. By default it contains a number of files copied. (GBT_CAR_GIT_STATUS_COPIED_COUNT_TEXT)",
+                          "type": [
+                            "string",
+                            "number"
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "fg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Foreground color of the `{{ StatusCopied }}` element. (GBT_CAR_GIT_STATUS_COPIED_FG)"
+                    },
+                    "fm": {
+                      "$ref": "#/$defs/format",
+                      "description": "Formatting of the `{{ StatusCopied }}` element. (GBT_CAR_GIT_STATUS_COPIED_FM)"
+                    },
+                    "format": {
+                      "description": "Format of the the `{{ StatusCopied }}` element. It can be `{{ StatusCopiedSymbol }}` or `{{ StatusCopiedCount }}`. Default: `{{ StatusCopiedSymbol }}` (GBT_CAR_GIT_STATUS_COPIED_FORMAT)",
+                      "type": [
+                        "string",
+                        "number"
+                      ]
+                    },
+                    "symbol": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "bg": {
+                          "$ref": "#/$defs/color",
+                          "description": "Background color of the `{{ StatusCopiedSymbol }}` element. (GBT_CAR_GIT_STATUS_COPIED_SYMBOL_BG)"
+                        },
+                        "fg": {
+                          "$ref": "#/$defs/color",
+                          "description": "Foreground color of the `{{ StatusCopiedSymbol }}` element. (GBT_CAR_GIT_STATUS_COPIED_SYMBOL_FG)"
+                        },
+                        "fm": {
+                          "$ref": "#/$defs/format",
+                          "description": "Formatting of the `{{ StatusCopiedSymbol }}` element. (GBT_CAR_GIT_STATUS_COPIED_SYMBOL_FM)"
+                        },
+                        "text": {
+                          "description": "Text content of the `{{ StatusCopiedSymbol }}` element. Default: ` ⥈` (GBT_CAR_GIT_STATUS_COPIED_SYMBOL_TEXT)",
+                          "type": [
+                            "string",
+                            "number"
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    }
+                  },
+                  "type": "object"
+                },
+                "deleted": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "bg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Background color of the `{{ StatusDeleted }}` element. (GBT_CAR_GIT_STATUS_DELETED_BG)"
+                    },
+                    "count": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "bg": {
+                          "$ref": "#/$defs/color",
+                          "description": "Background color of the `{{ StatusDeletedCount }}` element. (GBT_CAR_GIT_STATUS_DELETED_COUNT_BG)"
+                        },
+                        "fg": {
+                          "$ref": "#/$defs/color",
+                          "description": "Foreground color of the `{{ StatusDeletedCount }}` element. (GBT_CAR_GIT_STATUS_DELETED_COUNT_FG)"
+                        },
+                        "fm": {
+                          "$ref": "#/$defs/format",
+                          "description": "Formatting of the `{{ StatusDeletedSymbol }}` element. (GBT_CAR_GIT_STATUS_DELETED_COUNT_FM)"
+                        },
+                        "text": {
+                          "description": "Text content of the `{{ StatusDeletedCount }}` element. By default it contains a number of deleted files. (GBT_CAR_GIT_STATUS_DELETED_COUNT_TEXT)",
+                          "type": [
+                            "string",
+                            "number"
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "fg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Foreground color of the `{{ StatusDeleted }}` element. (GBT_CAR_GIT_STATUS_DELETED_FG)"
+                    },
+                    "fm": {
+                      "$ref": "#/$defs/format",
+                      "description": "Formatting of the `{{ StatusDeleted }}` element. (GBT_CAR_GIT_STATUS_DELETED_FM)"
+                    },
+                    "format": {
+                      "description": "Format of the the `{{ StatusDeleted }}` element. It can be `{{ StatusDeletedSymbol }}` or `{{ StatusDeletedCount }}`. Default: `{{ StatusDeletedSymbol }}` (GBT_CAR_GIT_STATUS_DELETED_FORMAT)",
+                      "type": [
+                        "string",
+                        "number"
+                      ]
+                    },
+                    "symbol": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "bg": {
+                          "$ref": "#/$defs/color",
+                          "description": "Background color of the `{{ StatusDeletedSymbol }}` element. (GBT_CAR_GIT_STATUS_DELETED_SYMBOL_BG)"
+                        },
+                        "fg": {
+                          "$ref": "#/$defs/color",
+                          "description": "Foreground color of the `{{ StatusDeletedSymbol }}` element. (GBT_CAR_GIT_STATUS_DELETED_SYMBOL_FG)"
+                        },
+                        "fm": {
+                          "$ref": "#/$defs/format",
+                          "description": "Formatting of the `{{ StatusDeletedSymbol }}` element. (GBT_CAR_GIT_STATUS_DELETED_SYMBOL_FM)"
+                        },
+                        "text": {
+                          "description": "Text content of the `{{ StatusDeletedSymbol }}` element. Default: ` ➖` (GBT_CAR_GIT_STATUS_DELETED_SYMBOL_TEXT)",
+                          "type": [
+                            "string",
+                            "number"
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    }
+                  },
+                  "type": "object"
+                },
+                "dirty": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "bg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Background color of the `{{ StatusDirty }}` element. (GBT_CAR_GIT_STATUS_DIRTY_BG)"
+                    },
+                    "fg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Foreground color of the `{{ StatusDirty }}` element. Default: `red` (GBT_CAR_GIT_STATUS_DIRTY_FG)"
+                    },
+                    "fm": {
+                      "$ref": "#/$defs/format",
+                      "description": "Formatting of the `{{ StatusDirty }}` element. (GBT_CAR_GIT_STATUS_DIRTY_FM)"
+                    },
+                    "text": {
+                      "description": "Text content of the `{{ StatusDirty }}` element. Default: `✘` (GBT_CAR_GIT_STATUS_DIRTY_TEXT)",
+                      "type": [
+                        "string",
+                        "number"
+                      ]
+                    }
+                  },
+                  "type": "object"
+                },
+                "fg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Foreground color of the `{{ Status }}` element. (GBT_CAR_GIT_STATUS_FG)"
+                },
+                "fm": {
+                  "$ref": "#/$defs/format",
+                  "description": "Formatting of the `{{ Status }}` element. (GBT_CAR_GIT_STATUS_FM)"
+                },
+                "format": {
+                  "description": "Format of the `{{ Status }}` element. The content is either `{{ StatusDirty }}` or `{{ StatusClean }}` depending on the state of the local Git repository. (GBT_CAR_GIT_STATUS_FORMAT)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "ignored": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "bg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Background color of the `{{ StatusIgnored }}` element. (GBT_CAR_GIT_STATUS_IGNORED_BG)"
+                    },
+                    "count": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "bg": {
+                          "$ref": "#/$defs/color",
+                          "description": "Background color of the `{{ StatusIgnoredCount }}` element. (GBT_CAR_GIT_STATUS_IGNORED_COUNT_BG)"
+                        },
+                        "fg": {
+                          "$ref": "#/$defs/color",
+                          "description": "Foreground color of the `{{ StatusIgnoredCount }}` element. (GBT_CAR_GIT_STATUS_IGNORED_COUNT_FG)"
+                        },
+                        "fm": {
+                          "$ref": "#/$defs/format",
+                          "description": "Formatting of the `{{ StatusIgnoredSymbol }}` element. (GBT_CAR_GIT_STATUS_IGNORED_COUNT_FM)"
+                        },
+                        "text": {
+                          "description": "Text content of the `{{ StatusIgnoredCount }}` element. By default it contains a number of ignored files. (GBT_CAR_GIT_STATUS_IGNORED_COUNT_TEXT)",
+                          "type": [
+                            "string",
+                            "number"
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "fg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Foreground color of the `{{ StatusIgnored }}` element. (GBT_CAR_GIT_STATUS_IGNORED_FG)"
+                    },
+                    "fm": {
+                      "$ref": "#/$defs/format",
+                      "description": "Formatting of the `{{ StatusIgnored }}` element. (GBT_CAR_GIT_STATUS_IGNORED_FM)"
+                    },
+                    "format": {
+                      "description": "Format of the the `{{ StatusIgnored }}` element. It can be `{{ StatusIgnoredSymbol }}` or `{{ StatusIgnoredCount }}`. Default: `{{ StatusIgnoredSymbol }}` (GBT_CAR_GIT_STATUS_IGNORED_FORMAT)",
+                      "type": [
+                        "string",
+                        "number"
+                      ]
+                    },
+                    "symbol": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "bg": {
+                          "$ref": "#/$defs/color",
+                          "description": "Background color of the `{{ StatusIgnoredSymbol }}` element. (GBT_CAR_GIT_STATUS_IGNORED_SYMBOL_BG)"
+                        },
+                        "fg": {
+                          "$ref": "#/$defs/color",
+                          "description": "Foreground color of the `{{ StatusIgnoredSymbol }}` element. (GBT_CAR_GIT_STATUS_IGNORED_SYMBOL_FG)"
+                        },
+                        "fm": {
+                          "$ref": "#/$defs/format",
+                          "description": "Formatting of the `{{ StatusIgnoredSymbol }}` element. (GBT_CAR_GIT_STATUS_IGNORED_SYMBOL_FM)"
+                        },
+                        "text": {
+                          "description": "Text content of the `{{ StatusIgnoredSymbol }}` element. Default: ` ⬆` (GBT_CAR_GIT_STATUS_IGNORED_SYMBOL_TEXT)",
+                          "type": [
+                            "string",
+                            "number"
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    }
+                  },
+                  "type": "object"
+                },
+                "modified": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "bg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Background color of the `{{ StatusModified }}` element. (GBT_CAR_GIT_STATUS_MODIFIED_BG)"
+                    },
+                    "count": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "bg": {
+                          "$ref": "#/$defs/color",
+                          "description": "Background color of the `{{ StatusModifiedCount }}` element. (GBT_CAR_GIT_STATUS_MODIFIED_COUNT_BG)"
+                        },
+                        "fg": {
+                          "$ref": "#/$defs/color",
+                          "description": "Foreground color of the `{{ StatusModifiedCount }}` element. (GBT_CAR_GIT_STATUS_MODIFIED_COUNT_FG)"
+                        },
+                        "fm": {
+                          "$ref": "#/$defs/format",
+                          "description": "Formatting of the `{{ StatusModifiedSymbol }}` element. (GBT_CAR_GIT_STATUS_MODIFIED_COUNT_FM)"
+                        },
+                        "text": {
+                          "description": "Text content of the `{{ StatusModifiedCount }}` element. By default it contains a number of modified files. (GBT_CAR_GIT_STATUS_MODIFIED_COUNT_TEXT)",
+                          "type": [
+                            "string",
+                            "number"
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "fg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Foreground color of the `{{ StatusModified }}` element. (GBT_CAR_GIT_STATUS_MODIFIED_FG)"
+                    },
+                    "fm": {
+                      "$ref": "#/$defs/format",
+                      "description": "Formatting of the `{{ StatusModified }}` element. (GBT_CAR_GIT_STATUS_MODIFIED_FM)"
+                    },
+                    "format": {
+                      "description": "Format of the the `{{ StatusModified }}` element. It can be `{{ StatusModifiedSymbol }}` or `{{ StatusModifiedCount }}`. Default: `{{ StatusModifiedSymbol }}` (GBT_CAR_GIT_STATUS_MODIFIED_FORMAT)",
+                      "type": [
+                        "string",
+                        "number"
+                      ]
+                    },
+                    "symbol": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "bg": {
+                          "$ref": "#/$defs/color",
+                          "description": "Background color of the `{{ StatusModifiedSymbol }}` element. (GBT_CAR_GIT_STATUS_MODIFIED_SYMBOL_BG)"
+                        },
+                        "fg": {
+                          "$ref": "#/$defs/color",
+                          "description": "Foreground color of the `{{ StatusModifiedSymbol }}` element. (GBT_CAR_GIT_STATUS_MODIFIED_SYMBOL_FG)"
+                        },
+                        "fm": {
+                          "$ref": "#/$defs/format",
+                          "description": "Formatting of the `{{ StatusModifiedSymbol }}` element. (GBT_CAR_GIT_STATUS_MODIFIED_SYMBOL_FM)"
+                        },
+                        "text": {
+                          "description": "Text content of the `{{ StatusModifiedSymbol }}` element. Default: ` ⬆` (GBT_CAR_GIT_STATUS_MODIFIED_SYMBOL_TEXT)",
+                          "type": [
+                            "string",
+                            "number"
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    }
+                  },
+                  "type": "object"
+                },
+                "renamed": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "bg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Background color of the `{{ StatusRenamed }}` element. (GBT_CAR_GIT_STATUS_RENAMED_BG)"
+                    },
+                    "count": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "bg": {
+                          "$ref": "#/$defs/color",
+                          "description": "Background color of the `{{ StatusRenamedCount }}` element. (GBT_CAR_GIT_STATUS_RENAMED_COUNT_BG)"
+                        },
+                        "fg": {
+                          "$ref": "#/$defs/color",
+                          "description": "Foreground color of the `{{ StatusRenamedCount }}` element. (GBT_CAR_GIT_STATUS_RENAMED_COUNT_FG)"
+                        },
+                        "fm": {
+                          "$ref": "#/$defs/format",
+                          "description": "Formatting of the `{{ StatusRenamedSymbol }}` element. (GBT_CAR_GIT_STATUS_RENAMED_COUNT_FM)"
+                        },
+                        "text": {
+                          "description": "Text content of the `{{ StatusRenamedCount }}` element. By default it contains a number of renamed files. (GBT_CAR_GIT_STATUS_RENAMED_COUNT_TEXT)",
+                          "type": [
+                            "string",
+                            "number"
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "fg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Foreground color of the `{{ StatusRenamed }}` element. (GBT_CAR_GIT_STATUS_RENAMED_FG)"
+                    },
+                    "fm": {
+                      "$ref": "#/$defs/format",
+                      "description": "Formatting of the `{{ StatusRenamed }}` element. (GBT_CAR_GIT_STATUS_RENAMED_FM)"
+                    },
+                    "format": {
+                      "description": "Format of the the `{{ StatusRenamed }}` element. It can be `{{ StatusRenamedSymbol }}` or `{{ StatusRenamedCount }}`. Default: `{{ StatusRenamedSymbol }}` (GBT_CAR_GIT_STATUS_RENAMED_FORMAT)",
+                      "type": [
+                        "string",
+                        "number"
+                      ]
+                    },
+                    "symbol": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "bg": {
+                          "$ref": "#/$defs/color",
+                          "description": "Background color of the `{{ StatusRenamedSymbol }}` element. (GBT_CAR_GIT_STATUS_RENAMED_SYMBOL_BG)"
+                        },
+                        "fg": {
+                          "$ref": "#/$defs/color",
+                          "description": "Foreground color of the `{{ StatusRenamedSymbol }}` element. (GBT_CAR_GIT_STATUS_RENAMED_SYMBOL_FG)"
+                        },
+                        "fm": {
+                          "$ref": "#/$defs/format",
+                          "description": "Formatting of the `{{ StatusRenamedSymbol }}` element. (GBT_CAR_GIT_STATUS_RENAMED_SYMBOL_FM)"
+                        },
+                        "text": {
+                          "description": "Text content of the `{{ StatusRenamedSymbol }}` element. Default: ` ⬆` (GBT_CAR_GIT_STATUS_RENAMED_SYMBOL_TEXT)",
+                          "type": [
+                            "string",
+                            "number"
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    }
+                  },
+                  "type": "object"
+                },
+                "staged": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "bg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Background color of the `{{ StatusStaged }}` element. (GBT_CAR_GIT_STATUS_STAGED_BG)"
+                    },
+                    "count": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "bg": {
+                          "$ref": "#/$defs/color",
+                          "description": "Background color of the `{{ StatusStagedCount }}` element. (GBT_CAR_GIT_STATUS_STAGED_COUNT_BG)"
+                        },
+                        "fg": {
+                          "$ref": "#/$defs/color",
+                          "description": "Foreground color of the `{{ StatusStagedCount }}` element. (GBT_CAR_GIT_STATUS_STAGED_COUNT_FG)"
+                        },
+                        "fm": {
+                          "$ref": "#/$defs/format",
+                          "description": "Formatting of the `{{ StatusStagedSymbol }}` element. (GBT_CAR_GIT_STATUS_STAGED_COUNT_FM)"
+                        },
+                        "text": {
+                          "description": "Text content of the `{{ StatusStagedCount }}` element. By default it contains a number of staged files. (GBT_CAR_GIT_STATUS_STAGED_COUNT_TEXT)",
+                          "type": [
+                            "string",
+                            "number"
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "fg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Foreground color of the `{{ StatusStaged }}` element. (GBT_CAR_GIT_STATUS_STAGED_FG)"
+                    },
+                    "fm": {
+                      "$ref": "#/$defs/format",
+                      "description": "Formatting of the `{{ StatusStaged }}` element. (GBT_CAR_GIT_STATUS_STAGED_FM)"
+                    },
+                    "format": {
+                      "description": "Format of the the `{{ StatusStaged }}` element. It can be `{{ StatusStagedSymbol }}` or `{{ StatusStagedCount }}`. Default: `{{ StatusStagedSymbol }}` (GBT_CAR_GIT_STATUS_STAGED_FORMAT)",
+                      "type": [
+                        "string",
+                        "number"
+                      ]
+                    },
+                    "symbol": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "bg": {
+                          "$ref": "#/$defs/color",
+                          "description": "Background color of the `{{ StatusStagedSymbol }}` element. (GBT_CAR_GIT_STATUS_STAGED_SYMBOL_BG)"
+                        },
+                        "fg": {
+                          "$ref": "#/$defs/color",
+                          "description": "Foreground color of the `{{ StatusStagedSymbol }}` element. (GBT_CAR_GIT_STATUS_STAGED_SYMBOL_FG)"
+                        },
+                        "fm": {
+                          "$ref": "#/$defs/format",
+                          "description": "Formatting of the `{{ StatusStagedSymbol }}` element. (GBT_CAR_GIT_STATUS_STAGED_SYMBOL_FM)"
+                        },
+                        "text": {
+                          "description": "Text content of the `{{ StatusStagedSymbol }}` element. Default: ` ⬆` (GBT_CAR_GIT_STATUS_STAGED_SYMBOL_TEXT)",
+                          "type": [
+                            "string",
+                            "number"
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    }
+                  },
+                  "type": "object"
+                },
+                "unmerged": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "bg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Background color of the `{{ StatusUnmerged }}` element. (GBT_CAR_GIT_STATUS_UNMERGED_BG)"
+                    },
+                    "count": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "bg": {
+                          "$ref": "#/$defs/color",
+                          "description": "Background color of the `{{ StatusUnmergedCount }}` element. (GBT_CAR_GIT_STATUS_UNMERGED_COUNT_BG)"
+                        },
+                        "fg": {
+                          "$ref": "#/$defs/color",
+                          "description": "Foreground color of the `{{ StatusUnmergedCount }}` element. (GBT_CAR_GIT_STATUS_UNMERGED_COUNT_FG)"
+                        },
+                        "fm": {
+                          "$ref": "#/$defs/format",
+                          "description": "Formatting of the `{{ StatusUnmergedSymbol }}` element. (GBT_CAR_GIT_STATUS_UNMERGED_COUNT_FM)"
+                        },
+                        "text": {
+                          "description": "Text content of the `{{ StatusUnmergedCount }}` element. By default it contains a number of unmerged files. (GBT_CAR_GIT_STATUS_UNMERGED_COUNT_TEXT)",
+                          "type": [
+                            "string",
+                            "number"
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "fg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Foreground color of the `{{ StatusUnmerged }}` element. (GBT_CAR_GIT_STATUS_UNMERGED_FG)"
+                    },
+                    "fm": {
+                      "$ref": "#/$defs/format",
+                      "description": "Formatting of the `{{ StatusUnmerged }}` element. (GBT_CAR_GIT_STATUS_UNMERGED_FM)"
+                    },
+                    "format": {
+                      "description": "Format of the the `{{ StatusUnmerged }}` element. It can be `{{ StatusUnmergedSymbol }}` or `{{ StatusUnmergedCount }}`. Default: `{{ StatusUnmergedSymbol }}` (GBT_CAR_GIT_STATUS_UNMERGED_FORMAT)",
+                      "type": [
+                        "string",
+                        "number"
+                      ]
+                    },
+                    "symbol": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "bg": {
+                          "$ref": "#/$defs/color",
+                          "description": "Background color of the `{{ StatusUnmergedSymbol }}` element. (GBT_CAR_GIT_STATUS_UNMERGED_SYMBOL_BG)"
+                        },
+                        "fg": {
+                          "$ref": "#/$defs/color",
+                          "description": "Foreground color of the `{{ StatusUnmergedSymbol }}` element. (GBT_CAR_GIT_STATUS_UNMERGED_SYMBOL_FG)"
+                        },
+                        "fm": {
+                          "$ref": "#/$defs/format",
+                          "description": "Formatting of the `{{ StatusUnmergedSymbol }}` element. (GBT_CAR_GIT_STATUS_UNMERGED_SYMBOL_FM)"
+                        },
+                        "text": {
+                          "description": "Text content of the `{{ StatusUnmergedSymbol }}` element. Default: ` ⬆` (GBT_CAR_GIT_STATUS_UNMERGED_SYMBOL_TEXT)",
+                          "type": [
+                            "string",
+                            "number"
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    }
+                  },
+                  "type": "object"
+                },
+                "untracked": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "bg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Background color of the `{{ StatusUntracked }}` element. (GBT_CAR_GIT_STATUS_UNTRACKED_BG)"
+                    },
+                    "count": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "bg": {
+                          "$ref": "#/$defs/color",
+                          "description": "Background color of the `{{ StatusUntrackedCount }}` element. (GBT_CAR_GIT_STATUS_UNTRACKED_COUNT_BG)"
+                        },
+                        "fg": {
+                          "$ref": "#/$defs/color",
+                          "description": "Foreground color of the `{{ StatusUntrackedCount }}` element. (GBT_CAR_GIT_STATUS_UNTRACKED_COUNT_FG)"
+                        },
+                        "fm": {
+                          "$ref": "#/$defs/format",
+                          "description": "Formatting of the `{{ StatusUntrackedSymbol }}` element. (GBT_CAR_GIT_STATUS_UNTRACKED_COUNT_FM)"
+                        },
+                        "text": {
+                          "description": "Text content of the `{{ StatusUntrackedCount }}` element. By default it contains a number of untracked files. (GBT_CAR_GIT_STATUS_UNTRACKED_COUNT_TEXT)",
+                          "type": [
+                            "string",
+                            "number"
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "fg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Foreground color of the `{{ StatusUntracked }}` element. (GBT_CAR_GIT_STATUS_UNTRACKED_FG)"
+                    },
+                    "fm": {
+                      "$ref": "#/$defs/format",
+                      "description": "Formatting of the `{{ StatusUntracked }}` element. (GBT_CAR_GIT_STATUS_UNTRACKED_FM)"
+                    },
+                    "format": {
+                      "description": "Format of the the `{{ StatusUntracked }}` element. It can be `{{ StatusUntrackedSymbol }}` or `{{ StatusUntrackedCount }}`. Default: `{{ StatusUntrackedSymbol }}` (GBT_CAR_GIT_STATUS_UNTRACKED_FORMAT)",
+                      "type": [
+                        "string",
+                        "number"
+                      ]
+                    },
+                    "symbol": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "bg": {
+                          "$ref": "#/$defs/color",
+                          "description": "Background color of the `{{ StatusUntrackedSymbol }}` element. (GBT_CAR_GIT_STATUS_UNTRACKED_SYMBOL_BG)"
+                        },
+                        "fg": {
+                          "$ref": "#/$defs/color",
+                          "description": "Foreground color of the `{{ StatusUntrackedSymbol }}` element. (GBT_CAR_GIT_STATUS_UNTRACKED_SYMBOL_FG)"
+                        },
+                        "fm": {
+                          "$ref": "#/$defs/format",
+                          "description": "Formatting of the `{{ StatusUntrackedSymbol }}` element. (GBT_CAR_GIT_STATUS_UNTRACKED_SYMBOL_FM)"
+                        },
+                        "text": {
+                          "description": "Text content of the `{{ StatusUntrackedSymbol }}` element. Default: ` ⬆` (GBT_CAR_GIT_STATUS_UNTRACKED_SYMBOL_TEXT)",
+                          "type": [
+                            "string",
+                            "number"
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    }
+                  },
+                  "type": "object"
+                }
+              },
+              "type": "object"
+            },
+            "wrap": {
+              "$ref": "#/$defs/bool",
+              "description": "Whether to wrap the prompt line in front of this car. Default: `0` (GBT_CAR_GIT_WRAP)"
+            }
+          },
+          "type": "object"
+        },
+        "hostname": {
+          "additionalProperties": false,
+          "properties": {
+            "admin": {
+              "additionalProperties": false,
+              "properties": {
+                "bg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Background color of the `{{ Admin }}` element. (GBT_CAR_HOSTNAME_ADMIN_BG)"
+                },
+                "fg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Foreground color of the `{{ Admin }}` element. (GBT_CAR_HOSTNAME_ADMIN_FG)"
+                },
+                "fm": {
+                  "$ref": "#/$defs/format",
+                  "description": "Formatting of the `{{ Admin }}` element. (GBT_CAR_HOSTNAME_ADMIN_FM)"
+                },
+                "text": {
+                  "description": "Text content of the `{{ Admin }}` element. The user name. (GBT_CAR_HOSTNAME_ADMIN_TEXT)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "bg": {
+              "$ref": "#/$defs/color",
+              "description": "Background color of the car. Default: `dark_gray` (GBT_CAR_HOSTNAME_BG)"
+            },
+            "display": {
+              "$ref": "#/$defs/bool",
+              "description": "Whether to display this car if it's in the list of cars (`GBT_CARS`). Default: `1` (GBT_CAR_HOSTNAME_DISPLAY)"
+            },
+            "fg": {
+              "$ref": "#/$defs/color",
+              "description": "Foreground color of the car. Default: `252` (GBT_CAR_HOSTNAME_FG)"
+            },
+            "fm": {
+              "$ref": "#/$defs/format",
+              "description": "Formatting of the car. Default: `none` (GBT_CAR_HOSTNAME_FM)"
+            },
+            "format": {
+              "description": "Format of the car. Default: ` {{ UserHost }} ` (GBT_CAR_HOSTNAME_FORMAT)",
+              "type": [
+                "string",
+                "number"
+              ]
+            },
+            "host": {
+              "additionalProperties": false,
+              "properties": {
+                "bg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Background color of the `{{ Host }}` element. (GBT_CAR_HOSTNAME_HOST_BG)"
+                },
+                "fg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Foreground color of the `{{ Host }}` element. (GBT_CAR_HOSTNAME_HOST_FG)"
+                },
+                "fm": {
+                  "$ref": "#/$defs/format",
+                  "description": "Formatting of the `{{ Host }}` element. (GBT_CAR_HOSTNAME_HOST_FM)"
+                },
+                "text": {
+                  "description": "Text content of the `{{ Host }}` element. The host name. (GBT_CAR_HOSTNAME_HOST_TEXT)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "sep": {
+              "anyOf": [
+                {
+                  "description": "Text content of the separator for this car. (GBT_CAR_HOSTNAME_SEP)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "bg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Background color of the separator for this car. (GBT_CAR_HOSTNAME_SEP_BG)"
+                    },
+                    "fg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Foreground color of the separator for this car. (GBT_CAR_HOSTNAME_SEP_FG)"
+                    },
+                    "fm": {
+                      "$ref": "#/$defs/format",
+                      "description": "Formatting of the separator for this car. (GBT_CAR_HOSTNAME_SEP_FM)"
+                    },
+                    "text": {
+                      "description": "Text content of the separator for this car. (GBT_CAR_HOSTNAME_SEP_TEXT)",
+                      "type": [
+                        "string",
+                        "number"
+                      ]
+                    },
+                    "value": {
+                      "description": "Text content of the separator for this car. (GBT_CAR_HOSTNAME_SEP)",
+                      "type": [
+                        "string",
+                        "number"
+                      ]
+                    }
+                  },
+                  "type": "object"
+                }
+              ],
+              "description": "Text content of the separator for this car. (GBT_CAR_HOSTNAME_SEP)"
+            },
+            "user": {
+              "additionalProperties": false,
+              "properties": {
+                "bg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Background color of the `{{ User }}` element. (GBT_CAR_HOSTNAME_USER_BG)"
+                },
+                "fg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Foreground color of the `{{ User }}` element. (GBT_CAR_HOSTNAME_USER_FG)"
+                },
+                "fm": {
+                  "$ref": "#/$defs/format",
+                  "description": "Formatting of the `{{ User }}` element. (GBT_CAR_HOSTNAME_USER_FM)"
+                },
+                "text": {
+                  "description": "Text content of the `{{ User }}` element. The user name. (GBT_CAR_HOSTNAME_USER_TEXT)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "userhost": {
+              "additionalProperties": false,
+              "properties": {
+                "bg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Background color of the `{{ UserHost }}` element. (GBT_CAR_HOSTNAME_USERHOST_BG)"
+                },
+                "fg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Foreground color of the `{{ UserHost }}` element. (GBT_CAR_HOSTNAME_USERHOST_FG)"
+                },
+                "fm": {
+                  "$ref": "#/$defs/format",
+                  "description": "Formatting of the `{{ UserHost }}` element. (GBT_CAR_HOSTNAME_USERHOST_FM)"
+                },
+                "format": {
+                  "description": "Format of the `{{ UserHost }}` element. The value is either `{{ Admin }}@{{ Host }}` if the user is `root` or `{{ User }}@{{ Host }}` if the user is a normal user. (GBT_CAR_HOSTNAME_USERHOST_FORMAT)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "wrap": {
+              "$ref": "#/$defs/bool",
+              "description": "Whether to wrap the prompt line in front of this car. Default: `0` (GBT_CAR_HOSTNAME_WRAP)"
+            }
+          },
+          "type": "object"
+        },
+        "kubectl": {
+          "additionalProperties": false,
+          "properties": {
+            "authinfo": {
+              "additionalProperties": false,
+              "properties": {
+                "bg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Background color of the `{{ AuthInfo }}` element. (GBT_CAR_KUBECTL_AUTHINFO_BG)"
+                },
+                "fg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Foreground color of the `{{ AuthInfo }}` element. (GBT_CAR_KUBECTL_AUTHINFO_FG)"
+                },
+                "fm": {
+                  "$ref": "#/$defs/format",
+                  "description": "Formatting of the `{{ AuthInfo }}` element. (GBT_CAR_KUBECTL_AUTHINFO_FM)"
+                },
+                "text": {
+                  "description": "Text content of the `{{ AuthInfo }}` element. (GBT_CAR_KUBECTL_AUTHINFO_TEXT)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "bg": {
+              "$ref": "#/$defs/color",
+              "description": "Background color of the car. Default: `26` (GBT_CAR_KUBECTL_BG)"
+            },
+            "cluster": {
+              "additionalProperties": false,
+              "properties": {
+                "bg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Background color of the `{{ Cluster }}` element. (GBT_CAR_KUBECTL_CLUSTER_BG)"
+                },
+                "fg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Foreground color of the `{{ Cluster }}` element. (GBT_CAR_KUBECTL_CLUSTER_FG)"
+                },
+                "fm": {
+                  "$ref": "#/$defs/format",
+                  "description": "Formatting of the `{{ Cluster }}` element. (GBT_CAR_KUBECTL_CLUSTER_FM)"
+                },
+                "text": {
+                  "description": "Text content of the `{{ Cluster }}` element. (GBT_CAR_KUBECTL_CLUSTER_TEXT)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "context": {
+              "additionalProperties": false,
+              "properties": {
+                "bg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Background color of the `{{ Context }}` element. (GBT_CAR_KUBECTL_CONTEXT_BG)"
+                },
+                "fg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Foreground color of the `{{ Context }}` element. (GBT_CAR_KUBECTL_CONTEXT_FG)"
+                },
+                "fm": {
+                  "$ref": "#/$defs/format",
+                  "description": "Formatting of the `{{ Context }}` element. (GBT_CAR_KUBECTL_CONTEXT_FM)"
+                },
+                "text": {
+                  "description": "Text content of the `{{ Context }}` element. (GBT_CAR_KUBECTL_CONTEXT_TEXT)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "display": {
+              "$ref": "#/$defs/bool",
+              "description": "Whether to display this car if it's in the list of cars (`GBT_CARS`). Default: `1` (GBT_CAR_KUBECTL_DISPLAY)"
+            },
+            "fg": {
+              "$ref": "#/$defs/color",
+              "description": "Foreground color of the car. Default: `white` (GBT_CAR_KUBECTL_FG)"
+            },
+            "fm": {
+              "$ref": "#/$defs/format",
+              "description": "Formatting of the car. Default: `none` (GBT_CAR_KUBECTL_FM)"
+            },
+            "format": {
+              "description": "Format of the car. `{{ Cluster }}` and `{{ AuthInfo }}` can be used here as well. Default: ` {{ Icon }} {{ Context }} ({{ Namespace }}) ` (GBT_CAR_KUBECTL_FORMAT)",
+              "type": [
+                "string",
+                "number"
+              ]
+            },
+            "icon": {
+              "additionalProperties": false,
+              "properties": {
+                "bg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Background color of the `{{ Icon }}` element. (GBT_CAR_KUBECTL_ICON_BG)"
+                },
+                "fg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Foreground color of the `{{ Icon }}` element. (GBT_CAR_KUBECTL_ICON_FG)"
+                },
+                "fm": {
+                  "$ref": "#/$defs/format",
+                  "description": "Formatting of the `{{ Icon }}` element. (GBT_CAR_KUBECTL_ICON_FM)"
+                },
+                "text": {
+                  "description": "Text content of the `{{ Icon }}` element. Default: `⎈` (GBT_CAR_KUBECTL_ICON_TEXT)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "namespace": {
+              "additionalProperties": false,
+              "properties": {
+                "bg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Background color of the `{{ Namespace }}` element. (GBT_CAR_KUBECTL_NAMESPACE_BG)"
+                },
+                "fg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Foreground color of the `{{ Namespace }}` element. (GBT_CAR_KUBECTL_NAMESPACE_FG)"
+                },
+                "fm": {
+                  "$ref": "#/$defs/format",
+                  "description": "Formatting of the `{{ Namespace }}` element. (GBT_CAR_KUBECTL_NAMESPACE_FM)"
+                },
+                "text": {
+                  "description": "Text content of the `{{ Namespace }}` element. (GBT_CAR_KUBECTL_NAMESPACE_TEXT)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "sep": {
+              "anyOf": [
+                {
+                  "description": "Text content of the separator for this car. (GBT_CAR_KUBECTL_SEP)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "bg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Background color of the separator for this car. (GBT_CAR_KUBECTL_SEP_BG)"
+                    },
+                    "fg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Foreground color of the separator for this car. (GBT_CAR_KUBECTL_SEP_FG)"
+                    },
+                    "fm": {
+                      "$ref": "#/$defs/format",
+                      "description": "Formatting of the separator for this car. (GBT_CAR_KUBECTL_SEP_FM)"
+                    },
+                    "text": {
+                      "description": "Text content of the separator for this car. (GBT_CAR_KUBECTL_SEP_TEXT)",
+                      "type": [
+                        "string",
+                        "number"
+                      ]
+                    },
+                    "value": {
+                      "description": "Text content of the separator for this car. (GBT_CAR_KUBECTL_SEP)",
+                      "type": [
+                        "string",
+                        "number"
+                      ]
+                    }
+                  },
+                  "type": "object"
+                }
+              ],
+              "description": "Text content of the separator for this car. (GBT_CAR_KUBECTL_SEP)"
+            },
+            "wrap": {
+              "$ref": "#/$defs/bool",
+              "description": "Whether to wrap the prompt line in front of this car. Default: `0` (GBT_CAR_KUBECTL_WRAP)"
+            }
+          },
+          "type": "object"
+        },
+        "os": {
+          "additionalProperties": false,
+          "properties": {
+            "bg": {
+              "$ref": "#/$defs/color",
+              "description": "Background color of the car. Default: `235` (GBT_CAR_OS_BG)"
+            },
+            "display": {
+              "$ref": "#/$defs/bool",
+              "description": "Whether to display this car if it's in the list of cars (`GBT_CARS`). Default: `1` (GBT_CAR_OS_DISPLAY)"
+            },
+            "fg": {
+              "$ref": "#/$defs/color",
+              "description": "Foreground color of the car. Default: `white` (GBT_CAR_OS_FG)"
+            },
+            "fm": {
+              "$ref": "#/$defs/format",
+              "description": "Formatting of the car. Default: `none` (GBT_CAR_OS_FM)"
+            },
+            "format": {
+              "description": "Format of the car. Default: ` {{ Symbol }} ` (GBT_CAR_OS_FORMAT)",
+              "type": [
+                "string",
+                "number"
+              ]
+            },
+            "name": {
+              "description": "The name of the symbol to display. Default value is selected by the system the shell runs at. Possible names and their symbols are: (GBT_CAR_OS_NAME)",
+              "type": [
+                "string",
+                "number"
+              ]
+            },
+            "sep": {
+              "anyOf": [
+                {
+                  "description": "Text content of the separator for this car. (GBT_CAR_OS_SEP)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "bg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Background color of the separator for this car. (GBT_CAR_OS_SEP_BG)"
+                    },
+                    "fg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Foreground color of the separator for this car. (GBT_CAR_OS_SEP_FG)"
+                    },
+                    "fm": {
+                      "$ref": "#/$defs/format",
+                      "description": "Formatting of the separator for this car. (GBT_CAR_OS_SEP_FM)"
+                    },
+                    "text": {
+                      "description": "Text content of the separator for this car. (GBT_CAR_OS_SEP_TEXT)",
+                      "type": [
+                        "string",
+                        "number"
+                      ]
+                    },
+                    "value": {
+                      "description": "Text content of the separator for this car. (GBT_CAR_OS_SEP)",
+                      "type": [
+                        "string",
+                        "number"
+                      ]
+                    }
+                  },
+                  "type": "object"
+                }
+              ],
+              "description": "Text content of the separator for this car. (GBT_CAR_OS_SEP)"
+            },
+            "symbol": {
+              "additionalProperties": false,
+              "properties": {
+                "bg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Background color of the `{{ Symbol }}` element. (GBT_CAR_OS_SYMBOL_BG)"
+                },
+                "fg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Foreground color of the `{{ Symbol }}` element. (GBT_CAR_OS_SYMBOL_FG)"
+                },
+                "fm": {
+                  "$ref": "#/$defs/format",
+                  "description": "Formatting of the `{{ Symbol }}` element. (GBT_CAR_OS_SYMBOL_FM)"
+                },
+                "text": {
+                  "description": "Text content of the `{{ Symbol }}` element. (GBT_CAR_OS_SYMBOL_TEXT)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "wrap": {
+              "$ref": "#/$defs/bool",
+              "description": "Whether to wrap the prompt line in front of this car. Default: `0` (GBT_CAR_OS_WRAP)"
+            }
+          },
+          "type": "object"
+        },
+        "pyvirtenv": {
+          "additionalProperties": false,
+          "properties": {
+            "bg": {
+              "$ref": "#/$defs/color",
+              "description": "Background color of the car. Default: `222` (GBT_CAR_PYVIRTENV_BG)"
+            },
+            "display": {
+              "$ref": "#/$defs/bool",
+              "description": "Whether to display this car if it's in the list of cars (`GBT_CARS`). (GBT_CAR_PYVIRTENV_DISPLAY)"
+            },
+            "fg": {
+              "$ref": "#/$defs/color",
+              "description": "Foreground color of the car. Default: `black` (GBT_CAR_PYVIRTENV_FG)"
+            },
+            "fm": {
+              "$ref": "#/$defs/format",
+              "description": "Formatting of the car. Default: `none` (GBT_CAR_PYVIRTENV_FM)"
+            },
+            "format": {
+              "description": "Format of the car. Default: ` {{ Icon }} {{ Name }} ` (GBT_CAR_PYVIRTENV_FORMAT)",
+              "type": [
+                "string",
+                "number"
+              ]
+            },
+            "icon": {
+              "additionalProperties": false,
+              "properties": {
+                "bg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Background color of the `{{ Icon }}` element. (GBT_CAR_PYVIRTENV_ICON_BG)"
+                },
+                "fg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Foreground color of the `{{ Icon }}` element. Default: `33` (GBT_CAR_PYVIRTENV_ICON_FG)"
+                },
+                "fm": {
+                  "$ref": "#/$defs/format",
+                  "description": "Formatting of the `{{ Icon }}` element. (GBT_CAR_PYVIRTENV_ICON_FM)"
+                },
+                "text": {
+                  "description": "Text content of the `{{ Icon }}` element. Default: `` (GBT_CAR_PYVIRTENV_ICON_TEXT)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "name": {
+              "additionalProperties": false,
+              "properties": {
+                "bg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Background color of the `{{ Name }}` element. (GBT_CAR_PYVIRTENV_NAME_BG)"
+                },
+                "fg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Foreground color of the `{{ Name }}` element. (GBT_CAR_PYVIRTENV_NAME_FG)"
+                },
+                "fm": {
+                  "$ref": "#/$defs/format",
+                  "description": "Formatting of the `{{ Name }}` element. (GBT_CAR_PYVIRTENV_NAME_FM)"
+                },
+                "text": {
+                  "description": "The name of the Python Virtual Environment deducted from the `VIRTUAL_ENV` environment variable. (GBT_CAR_PYVIRTENV_NAME_TEXT)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "sep": {
+              "anyOf": [
+                {
+                  "description": "Text content of the separator for this car. (GBT_CAR_PYVIRTENV_SEP)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "bg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Background color of the separator for this car. (GBT_CAR_PYVIRTENV_SEP_BG)"
+                    },
+                    "fg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Foreground color of the separator for this car. (GBT_CAR_PYVIRTENV_SEP_FG)"
+                    },
+                    "fm": {
+                      "$ref": "#/$defs/format",
+                      "description": "Formatting of the separator for this car. (GBT_CAR_PYVIRTENV_SEP_FM)"
+                    },
+                    "text": {
+                      "description": "Text content of the separator for this car. (GBT_CAR_PYVIRTENV_SEP_TEXT)",
+                      "type": [
+                        "string",
+                        "number"
+                      ]
+                    },
+                    "value": {
+                      "description": "Text content of the separator for this car. (GBT_CAR_PYVIRTENV_SEP)",
+                      "type": [
+                        "string",
+                        "number"
+                      ]
+                    }
+                  },
+                  "type": "object"
+                }
+              ],
+              "description": "Text content of the separator for this car. (GBT_CAR_PYVIRTENV_SEP)"
+            },
+            "wrap": {
+              "$ref": "#/$defs/bool",
+              "description": "Whether to wrap the prompt line in front of this car. Default: `0` (GBT_CAR_PYVIRTENV_WRAP)"
+            }
+          },
+          "type": "object"
+        },
+        "sign": {
+          "additionalProperties": false,
+          "properties": {
+            "admin": {
+              "additionalProperties": false,
+              "properties": {
+                "bg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Background color of the `{{ Admin }}` element. (GBT_CAR_SIGN_ADMIN_BG)"
+                },
+                "fg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Foreground color of the `{{ Admin }}` element. Default: `red` (GBT_CAR_SIGN_ADMIN_FG)"
+                },
+                "fm": {
+                  "$ref": "#/$defs/format",
+                  "description": "Formatting of the `{{ Admin }}` element. (GBT_CAR_SIGN_ADMIN_FM)"
+                },
+                "text": {
+                  "description": "Text content of the `{{ Admin }}` element. Default: `#` (GBT_CAR_SIGN_ADMIN_TEXT)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "bg": {
+              "$ref": "#/$defs/color",
+              "description": "Background color of the car. Default: `default` (GBT_CAR_SIGN_BG)"
+            },
+            "display": {
+              "$ref": "#/$defs/bool",
+              "description": "Whether to display this car if it's in the list of cars (`GBT_CARS`). Default: `1` (GBT_CAR_SIGN_DISPLAY)"
+            },
+            "fg": {
+              "$ref": "#/$defs/color",
+              "description": "Foreground color of the car. Default: `default` (GBT_CAR_SIGN_FG)"
+            },
+            "fm": {
+              "$ref": "#/$defs/format",
+              "description": "Formatting of the car. Default: `none` (GBT_CAR_SIGN_FM)"
+            },
+            "format": {
+              "description": "Format of the car. Default: ` {{ Symbol }} ` (GBT_CAR_SIGN_FORMAT)",
+              "type": [
+                "string",
+                "number"
+              ]
+            },
+            "sep": {
+              "anyOf": [
+                {
+                  "description": "Text content of the separator for this car. (GBT_CAR_SIGN_SEP)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "bg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Background color of the separator for this car. (GBT_CAR_SIGN_SEP_BG)"
+                    },
+                    "fg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Foreground color of the separator for this car. (GBT_CAR_SIGN_SEP_FG)"
+                    },
+                    "fm": {
+                      "$ref": "#/$defs/format",
+                      "description": "Formatting of the separator for this car. (GBT_CAR_SIGN_SEP_FM)"
+                    },
+                    "text": {
+                      "description": "Text content of the separator for this car. (GBT_CAR_SIGN_SEP_TEXT)",
+                      "type": [
+                        "string",
+                        "number"
+                      ]
+                    },
+                    "value": {
+                      "description": "Text content of the separator for this car. (GBT_CAR_SIGN_SEP)",
+                      "type": [
+                        "string",
+                        "number"
+                      ]
+                    }
+                  },
+                  "type": "object"
+                }
+              ],
+              "description": "Text content of the separator for this car. (GBT_CAR_SIGN_SEP)"
+            },
+            "symbol": {
+              "additionalProperties": false,
+              "properties": {
+                "bg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Background color of the `{{ Symbol }}` element. (GBT_CAR_SIGN_SYMBOL_BG)"
+                },
+                "fg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Foreground color of the `{{ Symbol }}` element. (GBT_CAR_SIGN_SYMBOL_FG)"
+                },
+                "fm": {
+                  "$ref": "#/$defs/format",
+                  "description": "Formatting of the `{{ Symbol }}` element. Default: `bold` (GBT_CAR_SIGN_SYMBOL_FM)"
+                },
+                "format": {
+                  "description": "Format of the `{{ Symbol }}` element. The format is either `{{ Admin }}` if the UID is 0 or `{{ User }}` if the UID is not 0. (GBT_CAR_SIGN_SYMBOL_FORMAT)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "user": {
+              "additionalProperties": false,
+              "properties": {
+                "bg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Background color of the `{{ User }}` element. (GBT_CAR_SIGN_USER_BG)"
+                },
+                "fg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Foreground color of the `{{ User }}` element. Default: `light_green` (GBT_CAR_SIGN_USER_FG)"
+                },
+                "fm": {
+                  "$ref": "#/$defs/format",
+                  "description": "Formatting of the `{{ User }}` element. (GBT_CAR_SIGN_USER_FM)"
+                },
+                "text": {
+                  "description": "Text content of the `{{ User }}` element. The user name. Default: `$` (GBT_CAR_SIGN_USER_TEXT)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "wrap": {
+              "$ref": "#/$defs/bool",
+              "description": "Whether to wrap the prompt line in front of this car. Default: `0` (GBT_CAR_SIGN_WRAP)"
+            }
+          },
+          "type": "object"
+        },
+        "status": {
+          "additionalProperties": false,
+          "properties": {
+            "bg": {
+              "$ref": "#/$defs/color",
+              "description": "Background color of the car. It's either `GBT_CAR_STATUS_OK_BG` if the last command returned `0` return code otherwise the `GBT_CAR_STATUS_ERROR_BG` is used. (GBT_CAR_STATUS_BG)"
+            },
+            "code": {
+              "additionalProperties": false,
+              "properties": {
+                "bg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Background color of the `{{ Code }}` element. Default: `red` (GBT_CAR_STATUS_CODE_BG)"
+                },
+                "fg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Foreground color of the `{{ Code }}` element. Default: `light_gray` (GBT_CAR_STATUS_CODE_FG)"
+                },
+                "fm": {
+                  "$ref": "#/$defs/format",
+                  "description": "Formatting of the `{{ Code }}` element. Default: `none` (GBT_CAR_STATUS_CODE_FM)"
+                },
+                "text": {
+                  "description": "Text content of the `{{ Code }}` element. The return code. (GBT_CAR_STATUS_CODE_TEXT)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "details": {
+              "additionalProperties": false,
+              "properties": {
+                "bg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Background color of the `{{ Details }}` element. (GBT_CAR_STATUS_DETAILS_BG)"
+                },
+                "fg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Foreground color of the `{{ Details }}` element. (GBT_CAR_STATUS_DETAILS_FG)"
+                },
+                "fm": {
+                  "$ref": "#/$defs/format",
+                  "description": "Formatting of the `{{ Details }}` element. (GBT_CAR_STATUS_DETAILS_FM)"
+                },
+                "format": {
+                  "description": "Format of the `{{ Details }}` element used when the last command failed. Default: ` {{ Signal }}` (GBT_CAR_STATUS_DETAILS_FORMAT)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "display": {
+              "$ref": "#/$defs/bool",
+              "description": "Whether to display this car if it's in the list of cars (`GBT_CARS`). (GBT_CAR_STATUS_DISPLAY)"
+            },
+            "error": {
+              "additionalProperties": false,
+              "properties": {
+                "bg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Background color of the `{{ Error }}` element. Default: `red` (GBT_CAR_STATUS_ERROR_BG)"
+                },
+                "fg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Foreground color of the `{{ Error }}` element. Default: `light_gray` (GBT_CAR_STATUS_ERROR_FG)"
+                },
+                "fm": {
+                  "$ref": "#/$defs/format",
+                  "description": "Formatting of the `{{ Error }}` element. Default: `none` (GBT_CAR_STATUS_ERROR_FM)"
+                },
+                "text": {
+                  "description": "Text content of the `{{ Error }}` element. Default: `✘` (GBT_CAR_STATUS_ERROR_TEXT)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "fg": {
+              "$ref": "#/$defs/color",
+              "description": "Foreground color of the car. It's either `GBT_CAR_STATUS_OK_FG` if the last command returned `0` return code otherwise the `GBT_CAR_STATUS_ERROR_FG` is used. Default: `default` (GBT_CAR_STATUS_FG)"
+            },
+            "fm": {
+              "$ref": "#/$defs/format",
+              "description": "Formatting of the car. It's either `GBT_CAR_STATUS_OK_FM` if the last command returned `0` return code otherwise the `GBT_CAR_STATUS_ERROR_FM` is used. Default: `none` (GBT_CAR_STATUS_FM)"
+            },
+            "format": {
+              "description": "Format of the car. This can be changed to contain also the value of the return code: Default: ` {{ Symbol }} ` (GBT_CAR_STATUS_FORMAT)",
+              "type": [
+                "string",
+                "number"
+              ]
+            },
+            "ok": {
+              "additionalProperties": false,
+              "properties": {
+                "bg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Background color of the `{{ Ok }}` element. Default: `green` (GBT_CAR_STATUS_OK_BG)"
+                },
+                "fg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Foreground color of the `{{ Ok }}` element. Default: `light_gray` (GBT_CAR_STATUS_OK_FG)"
+                },
+                "fm": {
+                  "$ref": "#/$defs/format",
+                  "description": "Formatting of the `{{ Ok }}` element. Default: `none` (GBT_CAR_STATUS_OK_FM)"
+                },
+                "text": {
+                  "description": "Text content of the `{{ Ok }}` element. Default: `✔` (GBT_CAR_STATUS_OK_TEXT)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "sep": {
+              "anyOf": [
+                {
+                  "description": "Text content of the separator for this car. (GBT_CAR_STATUS_SEP)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "bg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Background color of the separator for this car. (GBT_CAR_STATUS_SEP_BG)"
+                    },
+                    "fg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Foreground color of the separator for this car. (GBT_CAR_STATUS_SEP_FG)"
+                    },
+                    "fm": {
+                      "$ref": "#/$defs/format",
+                      "description": "Formatting of the separator for this car. (GBT_CAR_STATUS_SEP_FM)"
+                    },
+                    "text": {
+                      "description": "Text content of the separator for this car. (GBT_CAR_STATUS_SEP_TEXT)",
+                      "type": [
+                        "string",
+                        "number"
+                      ]
+                    },
+                    "value": {
+                      "description": "Text content of the separator for this car. (GBT_CAR_STATUS_SEP)",
+                      "type": [
+                        "string",
+                        "number"
+                      ]
+                    }
+                  },
+                  "type": "object"
+                }
+              ],
+              "description": "Text content of the separator for this car. (GBT_CAR_STATUS_SEP)"
+            },
+            "signal": {
+              "additionalProperties": false,
+              "properties": {
+                "bg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Background color of the `{{ Signal }}` element. (GBT_CAR_STATUS_SIGNAL_BG)"
+                },
+                "fg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Foreground color of the `{{ Signal }}` element. (GBT_CAR_STATUS_SIGNAL_FG)"
+                },
+                "fm": {
+                  "$ref": "#/$defs/format",
+                  "description": "Formatting color of the `{{ Signal }}` element. (GBT_CAR_STATUS_SIGNAL_FM)"
+                },
+                "text": {
+                  "description": "Text of the `{{ Signal }}` element. (GBT_CAR_STATUS_SIGNAL_TEXT)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "symbol": {
+              "additionalProperties": false,
+              "properties": {
+                "bg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Background color of the `{{ Symbol }}` element. (GBT_CAR_STATUS_SYMBOL_BG)"
+                },
+                "fg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Foreground color of the `{{ Symbol }}` element. (GBT_CAR_STATUS_SYMBOL_FG)"
+                },
+                "fm": {
+                  "$ref": "#/$defs/format",
+                  "description": "Formatting of the `{{ Symbol }}` element. Default: `bold` (GBT_CAR_STATUS_SYMBOL_FM)"
+                },
+                "format": {
+                  "description": "Format of the `{{ Symbol }}` element. The format is either `{{ Error }}` if the last command returned non zero return code otherwise `{{ User }}` is used. (GBT_CAR_STATUS_SYMBOL_FORMAT)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "wrap": {
+              "$ref": "#/$defs/bool",
+              "description": "Whether to wrap the prompt line in front of this car. Default: `0` (GBT_CAR_STATUS_WRAP)"
+            }
+          },
+          "type": "object"
+        },
+        "time": {
+          "additionalProperties": false,
+          "properties": {
+            "bg": {
+              "$ref": "#/$defs/color",
+              "description": "Background color of the car. Default: `light_blue` (GBT_CAR_TIME_BG)"
+            },
+            "date": {
+              "additionalProperties": false,
+              "properties": {
+                "bg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Background color of the `{{ Date }}` element. (GBT_CAR_TIME_DATE_BG)"
+                },
+                "fg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Foreground color of the `{{ Date }}` element. (GBT_CAR_TIME_DATE_FG)"
+                },
+                "fm": {
+                  "$ref": "#/$defs/format",
+                  "description": "Formatting of the `{{ Date }}` element. (GBT_CAR_TIME_DATE_FM)"
+                },
+                "format": {
+                  "description": "Format of the `{{ Date }}` element. The format is using placeholders as described in the [`time.Format()`](https://golang.org/src/time/format.go#L87) Go function. For example `January` is a placeholder for current full month name and `PM` is a placeholder `AM` if the current time is before noon or `PM` if the current time is after noon. So in order to display date in the format of `YYYY-MM-DD`, the value of this variable should be `2006-01-02`. Default: `Mon 02 Jan` (GBT_CAR_TIME_DATE_FORMAT)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "datetime": {
+              "additionalProperties": false,
+              "properties": {
+                "bg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Background color of the `{{ DateTime }}` element. (GBT_CAR_TIME_DATETIME_BG)"
+                },
+                "fg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Foreground color of the `{{ DateTime }}` element. (GBT_CAR_TIME_DATETIME_FG)"
+                },
+                "fm": {
+                  "$ref": "#/$defs/format",
+                  "description": "Formatting of the `{{ DateTime }}` element. (GBT_CAR_TIME_DATETIME_FM)"
+                },
+                "format": {
+                  "description": "Format of the `{{ DateTime }}` element. Default: `{{ Date }} {{ Time }}` (GBT_CAR_TIME_DATETIME_FORMAT)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "display": {
+              "$ref": "#/$defs/bool",
+              "description": "Whether to display this car if it's in the list of cars (`GBT_CARS`). Default: `1` (GBT_CAR_TIME_DISPLAY)"
+            },
+            "fg": {
+              "$ref": "#/$defs/color",
+              "description": "Foreground color of the car. Default: `light_gray` (GBT_CAR_TIME_FG)"
+            },
+            "fm": {
+              "$ref": "#/$defs/format",
+              "description": "Formatting of the car. Default: `none` (GBT_CAR_TIME_FM)"
+            },
+            "format": {
+              "description": "Format of the car. Default: ` {{ DateTime }} ` (GBT_CAR_TIME_FORMAT)",
+              "type": [
+                "string",
+                "number"
+              ]
+            },
+            "sep": {
+              "anyOf": [
+                {
+                  "description": "Text content of the separator for this car. (GBT_CAR_TIME_SEP)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "bg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Background color of the separator for this car. (GBT_CAR_TIME_SEP_BG)"
+                    },
+                    "fg": {
+                      "$ref": "#/$defs/color",
+                      "description": "Foreground color of the separator for this car. (GBT_CAR_TIME_SEP_FG)"
+                    },
+                    "fm": {
+                      "$ref": "#/$defs/format",
+                      "description": "Formatting of the separator for this car. (GBT_CAR_TIME_SEP_FM)"
+                    },
+                    "text": {
+                      "description": "Text content of the separator for this car. (GBT_CAR_TIME_SEP_TEXT)",
+                      "type": [
+                        "string",
+                        "number"
+                      ]
+                    },
+                    "value": {
+                      "description": "Text content of the separator for this car. (GBT_CAR_TIME_SEP)",
+                      "type": [
+                        "string",
+                        "number"
+                      ]
+                    }
+                  },
+                  "type": "object"
+                }
+              ],
+              "description": "Text content of the separator for this car. (GBT_CAR_TIME_SEP)"
+            },
+            "time": {
+              "additionalProperties": false,
+              "properties": {
+                "bg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Background color of the `{{ Host }}` element. (GBT_CAR_TIME_TIME_BG)"
+                },
+                "fg": {
+                  "$ref": "#/$defs/color",
+                  "description": "Foreground color of the `{{ Host }}` element. Default: `light_yellow` (GBT_CAR_TIME_TIME_FG)"
+                },
+                "fm": {
+                  "$ref": "#/$defs/format",
+                  "description": "Formatting of the `{{ Host }}` element. (GBT_CAR_TIME_TIME_FM)"
+                },
+                "format": {
+                  "description": "Text content of the `{{ Host }}` element. The format principles are the same like in the case of the `GBT_CAR_TIME_DATE_FORMAT` variable above. So in order to display time in the 12h format, the value of this variable should be `03:04:05 PM`. Default: `15:04:05` (GBT_CAR_TIME_TIME_FORMAT)",
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "wrap": {
+              "$ref": "#/$defs/bool",
+              "description": "Whether to wrap the prompt line in front of this car. Default: `0` (GBT_CAR_TIME_WRAP)"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "cars": {
+      "$ref": "#/$defs/cars",
+      "description": "List of cars used in the train. Default: `Status, Os, Hostname, Dir, Git, Sign` (GBT_CARS)"
+    },
+    "force_higher_colors": {
+      "$ref": "#/$defs/bool",
+      "description": "Whether to use the colors from the 256 colors palette instead of the basic 16 colors for the named colors and the color numbers 0-15. That makes the colors resistant to the color scheme of the terminal (see [Color scheme resistance](#color-scheme-resistance)). Default: `1` (GBT_FORCE_HIGHER_COLORS)"
+    },
+    "rcars": {
+      "$ref": "#/$defs/cars",
+      "description": "The same like `GBT_CARS` but for the right hand side prompt. Default: `Time` (GBT_RCARS)"
+    },
+    "rseparator": {
+      "description": "The same like `GBT_SEPARATOR` but for the right hand side prompt. Default: `` (GBT_RSEPARATOR)",
+      "type": [
+        "string",
+        "number"
+      ]
+    },
+    "separator": {
+      "anyOf": [
+        {
+          "description": "Character used to separate cars in the train. Default: `` (GBT_SEPARATOR)",
+          "type": [
+            "string",
+            "number"
+          ]
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "bg": {
+              "$ref": "#/$defs/color",
+              "description": "Background color of the separator inherited by every car. (GBT_SEPARATOR_BG)"
+            },
+            "fg": {
+              "$ref": "#/$defs/color",
+              "description": "Foreground color of the separator inherited by every car. (GBT_SEPARATOR_FG)"
+            },
+            "fm": {
+              "$ref": "#/$defs/format",
+              "description": "Formatting of the separator inherited by every car. (GBT_SEPARATOR_FM)"
+            },
+            "value": {
+              "description": "Character used to separate cars in the train. Default: `` (GBT_SEPARATOR)",
+              "type": [
+                "string",
+                "number"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      ],
+      "description": "Character used to separate cars in the train. Default: `` (GBT_SEPARATOR)"
+    },
+    "shell": {
+      "description": "Indicates which shell is used. The value can be either `zsh`, `bash` or `plain`. By default, the value is extracted from the `$SHELL` environment variable. Set this variable to `bash` if your default shell is ZSH but you want to test GBT in Bash: (GBT_SHELL)",
+      "type": [
+        "string",
+        "number"
+      ]
+    }
+  },
+  "title": "GBT config",
+  "type": "object"
+}

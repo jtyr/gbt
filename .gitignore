@@ -1,1 +1,5 @@
 vendor
+/bin/
+/coverage.out
+/.task/
+/dist/

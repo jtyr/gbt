@@ -1,215 +1,273 @@
+// Package main implements the gbt command which prints the shell prompt.
 package main
 
 import (
-    "flag"
-    "fmt"
-    "os"
-    "regexp"
-    "strings"
+	"errors"
+	"flag"
+	"fmt"
+	"io"
+	"os"
+	"regexp"
+	"runtime"
+	"strings"
 
-    awsCar       "github.com/jtyr/gbt/pkg/cars/aws"
-    azureCar     "github.com/jtyr/gbt/pkg/cars/azure"
-    customCar    "github.com/jtyr/gbt/pkg/cars/custom"
-    dirCar       "github.com/jtyr/gbt/pkg/cars/dir"
-    exectimeCar  "github.com/jtyr/gbt/pkg/cars/exectime"
-    gcpCar       "github.com/jtyr/gbt/pkg/cars/gcp"
-    gitCar       "github.com/jtyr/gbt/pkg/cars/git"
-    hostnameCar  "github.com/jtyr/gbt/pkg/cars/hostname"
-    kubectlCar   "github.com/jtyr/gbt/pkg/cars/kubectl"
-    osCar        "github.com/jtyr/gbt/pkg/cars/os"
-    pyvirtenvCar "github.com/jtyr/gbt/pkg/cars/pyvirtenv"
-    signCar      "github.com/jtyr/gbt/pkg/cars/sign"
-    statusCar    "github.com/jtyr/gbt/pkg/cars/status"
-    timeCar      "github.com/jtyr/gbt/pkg/cars/time"
+	awsCar "github.com/jtyr/gbt/pkg/cars/aws"
+	azureCar "github.com/jtyr/gbt/pkg/cars/azure"
+	customCar "github.com/jtyr/gbt/pkg/cars/custom"
+	dirCar "github.com/jtyr/gbt/pkg/cars/dir"
+	exectimeCar "github.com/jtyr/gbt/pkg/cars/exectime"
+	gcpCar "github.com/jtyr/gbt/pkg/cars/gcp"
+	gitCar "github.com/jtyr/gbt/pkg/cars/git"
+	hostnameCar "github.com/jtyr/gbt/pkg/cars/hostname"
+	kubectlCar "github.com/jtyr/gbt/pkg/cars/kubectl"
+	osCar "github.com/jtyr/gbt/pkg/cars/os"
+	pyvirtenvCar "github.com/jtyr/gbt/pkg/cars/pyvirtenv"
+	signCar "github.com/jtyr/gbt/pkg/cars/sign"
+	statusCar "github.com/jtyr/gbt/pkg/cars/status"
+	timeCar "github.com/jtyr/gbt/pkg/cars/time"
 
-    "github.com/jtyr/gbt/pkg/core/car"
-    "github.com/jtyr/gbt/pkg/core/utils"
+	"github.com/jtyr/gbt/pkg/core/car"
+	"github.com/jtyr/gbt/pkg/core/config"
+	"github.com/jtyr/gbt/pkg/core/settings"
 )
 
 // Cars interface for methods from the core.car package.
 type Cars interface {
-    Init()
-    Format() string
-    SetParamStr(string, string)
-    GetColor(string, bool) string
-    GetFormat(string, bool) string
-    DecorateElement(element, bg, fg, fm, text string) string
-    GetModel() map[string]car.ModelElement
-    GetDisplay() bool
-    GetWrap() bool
+	Init()
+	Format() string
+	SetParamStr(string, string)
+	SetSettings(*settings.Settings)
+	GetColor(string, bool) string
+	GetFormat(string, bool) string
+	DecorateElement(element, bg, fg, fm, text string) string
+	GetModel() map[string]car.ModelElement
+	GetDisplay() bool
+	GetWrap() bool
 }
 
 var (
-    build string
-    version string
+	build   string
+	version string
 )
 
-func printCars(cars []Cars, right bool) {
-    prevBg := "\000"
-    prevDisplay := true
-    fakeCar := car.Car{}
-    defaultSeparator := utils.GetEnv("GBT_SEPARATOR", "\ue0b0")
+// buildPrompt returns the prompt composed of the cars.
+func buildPrompt(s *settings.Settings, cars []Cars, right bool) string {
+	var w strings.Builder
 
-    if right {
-        defaultSeparator = utils.GetEnv("GBT_RSEPARATOR", "\ue0b2")
-    }
+	prevBg := "\000"
+	prevDisplay := true
+	fakeCar := car.Car{Settings: s}
+	defaultSeparator := s.Get("GBT_SEPARATOR", "\ue0b0")
 
-    if ! right && utils.GetEnv("GBT_BEGINNING_TEXT", "") != "" {
-        myPrint(
-            fakeCar.DecorateElement(
-                "",
-                fakeCar.GetColor(utils.GetEnv("GBT_BEGINNING_BG", "default"), false),
-                fakeCar.GetColor(utils.GetEnv("GBT_BEGINNING_FG", "default"), true),
-                fakeCar.GetFormat(utils.GetEnv("GBT_BEGINNING_FM", "none"), false),
-                utils.GetEnv("GBT_BEGINNING_TEXT", "")))
-    }
+	if right {
+		defaultSeparator = s.Get("GBT_RSEPARATOR", "\ue0b2")
+	}
 
-    for _, c := range cars {
-        c.Init()
+	if !right && s.Get("GBT_BEGINNING_TEXT", "") != "" {
+		w.WriteString(fakeCar.DecorateElement(
+			"",
+			fakeCar.GetColor(s.Get("GBT_BEGINNING_BG", "default"), false),
+			fakeCar.GetColor(s.Get("GBT_BEGINNING_FG", "default"), true),
+			fakeCar.GetFormat(s.Get("GBT_BEGINNING_FM", "none"), false),
+			s.Get("GBT_BEGINNING_TEXT", "")))
+	}
 
-        cModel := c.GetModel()
-        cDisplay := c.GetDisplay()
+	for _, c := range cars {
+		c.SetSettings(s)
+		c.Init()
 
-        if cDisplay {
-            cWrap := c.GetWrap()
-            cSep := cModel["Sep"]
+		cModel := c.GetModel()
+		cDisplay := c.GetDisplay()
 
-            separator := defaultSeparator
+		if cDisplay {
+			cWrap := c.GetWrap()
+			cSep := cModel["Sep"]
 
-            if cSep.Text != "\000" {
-                separator = cSep.Text
-            }
+			separator := defaultSeparator
 
-            myPrint(fakeCar.GetColor("RESETALL", false))
+			if cSep.Text != "\000" {
+				separator = cSep.Text
+			}
 
-            if prevBg != "\000" && prevDisplay {
-                bg := c.GetColor(cModel["root"].Bg, false)
-                fg := c.GetColor(cModel["root"].Bg, true)
-                fm := ""
+			w.WriteString(fakeCar.GetColor("RESETALL", false))
 
-                if cWrap {
-                    bg = c.GetColor("default", false)
-                    fg = c.GetColor("default", true)
-                }
+			if prevBg != "\000" && prevDisplay {
+				bg := c.GetColor(cModel["root"].Bg, false)
+				fg := c.GetColor(cModel["root"].Bg, true)
+				fm := ""
 
-                if right {
-                    bg = c.GetColor(prevBg, false)
-                } else {
-                    fg = c.GetColor(prevBg, true)
-                }
+				if cWrap {
+					bg = c.GetColor("default", false)
+					fg = c.GetColor("default", true)
+				}
 
-                if cSep.Bg != "\000" {
-                    bg = c.GetColor(cSep.Bg, false)
-                }
+				if right {
+					bg = c.GetColor(prevBg, false)
+				} else {
+					fg = c.GetColor(prevBg, true)
+				}
 
-                if cSep.Fg != "\000" {
-                    fg = c.GetColor(cSep.Fg, true)
-                }
+				if cSep.Bg != "\000" {
+					bg = c.GetColor(cSep.Bg, false)
+				}
 
-                if cSep.Fm != "\000" {
-                    fm = c.GetFormat(cSep.Fm, false)
-                }
+				if cSep.Fg != "\000" {
+					fg = c.GetColor(cSep.Fg, true)
+				}
 
-                myPrint(
-                    c.DecorateElement(
-                        "",
-                        bg,
-                        fg,
-                        fm,
-                        separator))
+				if cSep.Fm != "\000" {
+					fm = c.GetFormat(cSep.Fm, false)
+				}
 
-                if cWrap {
-                    myPrint("\n")
-                }
-            }
+				w.WriteString(c.DecorateElement(
+					"",
+					bg,
+					fg,
+					fm,
+					separator))
 
-            prevBg = cModel["root"].Bg
-            prevDisplay = cDisplay
+				if cWrap {
+					w.WriteString("\n")
+				}
+			}
 
-            myPrint(c.Format())
-        }
-    }
+			prevBg = cModel["root"].Bg
+			prevDisplay = cDisplay
 
-    myPrint(fakeCar.GetColor("RESETALL", false))
+			w.WriteString(c.Format())
+		}
+	}
+
+	w.WriteString(fakeCar.GetColor("RESETALL", false))
+
+	return w.String()
 }
 
-// For the test
-var myPrint = func(s string) {
-    fmt.Print(s)
+// getCars returns the cars listed in the settings in the given order.
+func getCars(s *settings.Settings, right bool, statusArg string) []Cars {
+	carsStr := s.Get("GBT_CARS", "status, os, hostname, dir, git, sign")
+
+	if right {
+		carsStr = s.Get("GBT_RCARS", "time")
+	}
+
+	reCarSplit := regexp.MustCompile(`\s*,\s*`)
+	carsNames := reCarSplit.Split(strings.ToLower(carsStr), -1)
+	cars := []Cars{}
+
+	for _, cn := range carsNames {
+		cn = strings.TrimSpace(cn)
+
+		var c Cars
+
+		switch {
+		case strings.HasPrefix(cn, "custom"):
+			c = &customCar.Car{}
+			c.SetParamStr("name", cn[len("custom"):])
+		case cn == "aws":
+			c = &awsCar.Car{}
+		case cn == "azure":
+			c = &azureCar.Car{}
+		case cn == "dir":
+			c = &dirCar.Car{}
+		case cn == "exectime":
+			c = &exectimeCar.Car{}
+		case cn == "gcp":
+			c = &gcpCar.Car{}
+		case cn == "git":
+			c = &gitCar.Car{}
+		case cn == "hostname":
+			c = &hostnameCar.Car{}
+		case cn == "kubectl":
+			c = &kubectlCar.Car{}
+		case cn == "os":
+			c = &osCar.Car{}
+		case cn == "pyvirtenv":
+			c = &pyvirtenvCar.Car{}
+		case cn == "sign":
+			c = &signCar.Car{}
+		case cn == "status":
+			c = &statusCar.Car{}
+
+			if statusArg != "" {
+				c.SetParamStr("args", statusArg)
+			}
+		case cn == "time":
+			c = &timeCar.Car{}
+		default:
+			continue
+		}
+
+		cars = append(cars, c)
+	}
+
+	return cars
 }
-var printDefaults = flag.PrintDefaults
-var exit = os.Exit
-var argsHelp, argsVersion, argsRight bool
+
+// run runs GBT with the command line arguments (including the command name)
+// and the env vars and returns the exit code.
+func run(args []string, env settings.Lookup, stdout, stderr io.Writer) int {
+	var argsHelp, argsVersion, argsRight bool
+	var argsExport string
+
+	fs := flag.NewFlagSet(args[0], flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	fs.BoolVar(&argsHelp, "help", false, "show this help message and exit")
+	fs.BoolVar(&argsVersion, "version", false, "show version and exit")
+	fs.BoolVar(&argsRight, "right", false, "compose right hand site prompt")
+	fs.StringVar(&argsExport, "export", "", "print the settings from the config file as shell code\n(bash, zsh, sh, pwsh, powershell)")
+
+	if err := fs.Parse(args[1:]); err != nil {
+		if errors.Is(err, flag.ErrHelp) {
+			return 0
+		}
+
+		return 2
+	}
+
+	// Settings from the env vars take precedence over the config file
+	cfg, err := config.Load(config.Path(config.Lookup(env), runtime.GOOS))
+	if err != nil {
+		_, _ = fmt.Fprintf(stderr, "gbt: config: %s\n", err)
+
+		if argsExport != "" {
+			return 1
+		}
+	}
+
+	s := settings.New(env, settings.MapLookup(cfg))
+
+	var out string
+
+	switch {
+	case argsHelp:
+		var usage strings.Builder
+
+		fs.SetOutput(&usage)
+		fs.PrintDefaults()
+
+		out = fmt.Sprintf("Usage of %s:\n%s", args[0], usage.String())
+	case argsVersion && (version == "" || build == ""):
+		out = "GBT version wasn't provided at the build time.\n"
+	case argsVersion:
+		out = fmt.Sprintf("GBT version %s, build %s\n", version, build)
+	case argsExport != "":
+		if out, err = config.Export(cfg, argsExport); err != nil {
+			_, _ = fmt.Fprintf(stderr, "gbt: %s\n", err)
+
+			return 2
+		}
+	default:
+		out = buildPrompt(s, getCars(s, argsRight, fs.Arg(0)), argsRight)
+	}
+
+	if _, err := io.WriteString(stdout, out); err != nil {
+		return 1
+	}
+
+	return 0
+}
 
 func main() {
-    if len(flag.Args()) == 0 {
-        flag.BoolVar(&argsHelp, "help", false, "show this help message and exit")
-        flag.BoolVar(&argsVersion, "version", false, "show version and exit")
-        flag.BoolVar(&argsRight, "right", false, "compose right hand site prompt")
-        flag.Parse()
-    }
-
-    if argsHelp {
-        fmt.Printf("Usage of %s:\n", os.Args[0])
-        printDefaults()
-        exit(0)
-    }
-
-    if argsVersion {
-        if version == "" || build == "" {
-            myPrint("GBT version wasn't provided at the build time.\n")
-        } else {
-            myPrint(fmt.Sprintf("GBT version %s, build %s\n", version, build))
-        }
-        exit(0)
-    }
-
-    carsStr := strings.ToLower(utils.GetEnv("GBT_CARS", "status, os, hostname, dir, git, sign"))
-
-    if argsRight {
-        carsStr = strings.ToLower(utils.GetEnv("GBT_RCARS", "time"))
-    }
-
-    reCarSplit := regexp.MustCompile(`\s*,\s*`)
-    carsNames := reCarSplit.Split(carsStr, -1)
-    carsFactory := map[string]Cars{
-        "aws":       &awsCar.Car{},
-        "azure":     &azureCar.Car{},
-        "custom":    &customCar.Car{},
-        "dir":       &dirCar.Car{},
-        "exectime":  &exectimeCar.Car{},
-        "gcp":       &gcpCar.Car{},
-        "git":       &gitCar.Car{},
-        "hostname":  &hostnameCar.Car{},
-        "kubectl":   &kubectlCar.Car{},
-        "os":        &osCar.Car{},
-        "pyvirtenv": &pyvirtenvCar.Car{},
-        "sign":      &signCar.Car{},
-        "status":    &statusCar.Car{},
-        "time":      &timeCar.Car{},
-    }
-    cars := []Cars{}
-
-    for _, cn := range carsNames {
-        cn = strings.TrimSpace(cn)
-        custom := "\000"
-
-        if len(cn) >= 6 && cn[:6] == "custom" {
-            custom = cn[6:]
-            cn = cn[:6]
-        }
-
-        if val, ok := carsFactory[cn]; ok {
-            if cn == "status" && len(flag.Args()) > 0 {
-                val.SetParamStr("args", flag.Args()[0])
-            } else if custom != "\000" {
-                val = &customCar.Car{}
-                val.SetParamStr("name", custom)
-            }
-
-            cars = append(cars, val)
-        }
-    }
-
-    printCars(cars, argsRight)
+	os.Exit(run(os.Args, os.LookupEnv, os.Stdout, os.Stderr))
 }

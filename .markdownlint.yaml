@@ -1,0 +1,11 @@
+# Ignore line length
+MD013: false
+# Ignore duplicate headings
+MD024: false
+# Ignore table column style (auto-generated tables)
+MD060: false
+# Spaces inside code span elements
+MD038: false
+# Underlined headings for levels 1-2, hashes for the rest
+MD003:
+  style: setext_with_atx

@@ -1,0 +1,190 @@
+# yaml-language-server: $schema=https://goreleaser.com/static/schema.json
+# Release configuration. Run by the .github/workflows/tag.yaml workflow when
+# a v* tag is pushed. Test it locally with:
+#
+#   task release:snapshot
+#
+# The workflow requires these repository secrets:
+#
+#   GPG_PRIVATE_KEY     Armored private key signing the checksums and the
+#                       DEB and RPM packages
+#   GPG_PASSPHRASE      Passphrase of the GPG key
+#   HOMEBREW_TAP_TOKEN  GitHub token with the write access to jtyr/homebrew-repo
+#   AUR_SSH_KEY         Private SSH key of the AUR account
+#   CHOCOLATEY_API_KEY  API key of the Chocolatey community repository
+---
+version: 2
+
+project_name: gbt
+
+builds:
+  - main: ./cmd/gbt
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.version={{ .Version }} -X main.build={{ .ShortCommit }}
+    goos:
+      - darwin
+      - linux
+      - windows
+    goarch:
+      - "386"
+      - amd64
+      - arm
+      - arm64
+    goarm:
+      - "6"
+      - "7"
+    ignore:
+      - goos: darwin
+        goarch: "386"
+      - goos: windows
+        goarch: arm
+
+archives:
+  # The names and the top-level directory are used by the Scoop main bucket
+  # and the Chocolatey package
+  - name_template: >-
+      {{ .ProjectName }}-{{ .Version }}-{{ .Os }}-{{ .Arch }}{{ with .Arm }}{{ . }}{{ end }}
+    wrap_in_directory: "{{ .ProjectName }}-{{ .Version }}"
+    formats:
+      - tar.gz
+    format_overrides:
+      - goos: windows
+        formats:
+          - zip
+    files:
+      - LICENSE
+      - README.md
+      - schema/*
+      - sources/**/*
+      - themes/**/*
+
+# Used by the AUR package
+source:
+  enabled: true
+  name_template: "{{ .ProjectName }}-{{ .Version }}-source"
+  prefix_template: "{{ .ProjectName }}-{{ .Version }}/"
+
+checksum:
+  name_template: "{{ .ProjectName }}-{{ .Version }}-checksums-sha256.txt"
+  algorithm: sha256
+
+signs:
+  - artifacts: checksum
+    args:
+      - --batch
+      - --local-user
+      - "{{ .Env.GPG_FINGERPRINT }}"
+      - --output
+      - ${signature}
+      - --detach-sign
+      - ${artifact}
+
+nfpms:
+  - package_name: gbt
+    file_name_template: "{{ .ConventionalFileName }}"
+    vendor: Jiri Tyr
+    homepage: https://github.com/jtyr/gbt
+    maintainer: Jiri Tyr <jiri.tyr@gmail.com>
+    description: Highly configurable prompt builder for Bash, ZSH and PowerShell written in Go
+    license: MIT
+    section: utils
+    formats:
+      - deb
+      - rpm
+    bindir: /usr/bin
+    contents:
+      - src: sources/
+        dst: /usr/share/gbt/sources
+        type: tree
+      - src: themes/
+        dst: /usr/share/gbt/themes
+        type: tree
+      - src: schema/
+        dst: /usr/share/gbt/schema
+        type: tree
+      - src: README.md
+        dst: /usr/share/doc/gbt/README.md
+      - src: LICENSE
+        dst: /usr/share/doc/gbt/LICENSE
+    deb:
+      signature:
+        key_file: "{{ .Env.GPG_KEY_FILE }}"
+    rpm:
+      signature:
+        key_file: "{{ .Env.GPG_KEY_FILE }}"
+
+homebrew_casks:
+  - name: gbt
+    repository:
+      owner: jtyr
+      name: homebrew-repo
+      token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
+    directory: Casks
+    homepage: https://github.com/jtyr/gbt
+    description: Highly configurable prompt builder for Bash, ZSH and PowerShell written in Go
+    license: MIT
+    binaries:
+      - gbt
+    custom_block: |
+      artifact "gbt-#{version}/sources", target: "#{HOMEBREW_PREFIX}/share/gbt/sources"
+      artifact "gbt-#{version}/themes", target: "#{HOMEBREW_PREFIX}/share/gbt/themes"
+      artifact "gbt-#{version}/schema", target: "#{HOMEBREW_PREFIX}/share/gbt/schema"
+    hooks:
+      post:
+        # The binary isn't notarized
+        install: |
+          if OS.mac?
+            system_command "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "#{staged_path}/gbt"]
+          end
+    skip_upload: auto
+
+# The AUR package is built from the source code
+aur_sources:
+  - name: gbt
+    homepage: https://github.com/jtyr/gbt
+    description: Highly configurable prompt builder for Bash, ZSH and PowerShell written in Go
+    maintainers:
+      - Jiri Tyr <jiri.tyr@gmail.com>
+    license: MIT
+    private_key: "{{ .Env.AUR_SSH_KEY }}"
+    git_url: ssh://aur@aur.archlinux.org/gbt.git
+    arches:
+      - aarch64
+      - armv7h
+      - i686
+      - x86_64
+    makedepends:
+      - go
+    conflicts:
+      - gbt-git
+    optdepends:
+      - "ttf-dejavu-nerd: font with the icons"
+    build: |
+      cd "${srcdir}/gbt-${pkgver}"
+      export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+      go build -ldflags "-s -w -X main.version=${pkgver} -X main.build=release" -o gbt ./cmd/gbt
+    package: |
+      cd "${srcdir}/gbt-${pkgver}"
+      install -Dm755 gbt -t "${pkgdir}/usr/bin"
+      install -Dm644 LICENSE README.md -t "${pkgdir}/usr/share/doc/gbt"
+      mkdir -p "${pkgdir}/usr/share/gbt"
+      cp -r sources themes schema "${pkgdir}/usr/share/gbt/"
+    skip_upload: auto
+
+release:
+  github:
+    owner: jtyr
+    name: gbt
+  prerelease: auto
+  name_template: v{{ .Version }}
+  extra_files:
+    # Public key to verify the signatures of the packages and the checksums
+    - glob: "{{ .Env.GPG_PUBLIC_KEY_FILE }}"
+      name_template: gbt-signing-key.asc
+
+changelog:
+  use: github-native

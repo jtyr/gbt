@@ -1,118 +1,133 @@
 package dir
 
 import (
-    "os"
-    "testing"
+	"os"
+	"os/user"
+	"testing"
 
-    ct "github.com/jtyr/gbt/pkg/core/testing"
+	"github.com/jtyr/gbt/pkg/core/settings"
 )
 
 func TestInit(t *testing.T) {
-    ct.ResetEnv()
+	usr, err := user.Current()
+	if err != nil {
+		t.Fatal(err)
+	}
 
-    tests := []struct {
-        pwd string
-        expectedOutput string
-        sep string
-        depth string
-        nonCurLen string
-    }{
-        {
-            pwd: "/",
-            expectedOutput: "/",
-        },
-        {
-            pwd: "/bin",
-            expectedOutput: "bin",
-        },
-        {
-            pwd: "C:\\",
-            expectedOutput: "C:",
-            sep: "\\",
-        },
-        {
-            pwd: "C:\\tmp",
-            expectedOutput: "tmp",
-            sep: "\\",
-        },
-        {
-            pwd: "//",
-            expectedOutput: "//",
-        },
-        {
-            pwd: os.Getenv("HOME"),
-            expectedOutput: "~",
-        },
-        {
-            pwd: "/usr",
-            expectedOutput: "",
-            depth: "0",
-        },
-        {
-            pwd: "/usr",
-            expectedOutput: "/usr",
-            depth: "999",
-        },
-        {
-            pwd: "C:\\Windows\\system32",
-            expectedOutput: "C:\\Windows\\system32",
-            sep: "\\",
-            depth: "999",
-        },
-        {
-            pwd: "/usr/share/ssl",
-            expectedOutput: "share/ssl",
-            depth: "2",
-        },
-        {
-            pwd: "/usr/share/ssl",
-            expectedOutput: "s/ssl",
-            depth: "2",
-            nonCurLen: "1",
-        },
-        {
-            pwd: "C:\\Windows\\system32",
-            expectedOutput: "W\\system32",
-            sep: "\\",
-            depth: "2",
-            nonCurLen: "1",
-        },
-        {
-            pwd: "C:\\Windows\\system32",
-            expectedOutput: "C:\\W\\system32",
-            sep: "\\",
-            depth: "999",
-            nonCurLen: "1",
-        },
-    }
+	home := usr.HomeDir
 
-    for i, test := range tests {
-        car := Car{}
+	tests := []struct {
+		pwd            string
+		expectedOutput string
+		sep            string
+		depth          string
+		nonCurLen      string
+	}{
+		{
+			pwd:            "/",
+			expectedOutput: "/",
+		},
+		{
+			pwd:            "/bin",
+			expectedOutput: "bin",
+		},
+		{
+			pwd:            "C:\\",
+			expectedOutput: "C:",
+			sep:            "\\",
+		},
+		{
+			pwd:            "C:\\tmp",
+			expectedOutput: "tmp",
+			sep:            "\\",
+		},
+		{
+			pwd:            "//",
+			expectedOutput: "//",
+		},
+		{
+			pwd:            home,
+			expectedOutput: "~",
+		},
+		{
+			pwd:            "/usr",
+			expectedOutput: "",
+			depth:          "0",
+		},
+		{
+			pwd:            "/usr",
+			expectedOutput: "/usr",
+			depth:          "999",
+		},
+		{
+			pwd:            "C:\\Windows\\system32",
+			expectedOutput: "C:\\Windows\\system32",
+			sep:            "\\",
+			depth:          "999",
+		},
+		{
+			pwd:            "/usr/share/ssl",
+			expectedOutput: "share/ssl",
+			depth:          "2",
+		},
+		{
+			pwd:            "/usr/share/ssl",
+			expectedOutput: "s/ssl",
+			depth:          "2",
+			nonCurLen:      "1",
+		},
+		{
+			pwd:            "C:\\Windows\\system32",
+			expectedOutput: "W\\system32",
+			sep:            "\\",
+			depth:          "2",
+			nonCurLen:      "1",
+		},
+		{
+			pwd:            "C:\\Windows\\system32",
+			expectedOutput: "C:\\W\\system32",
+			sep:            "\\",
+			depth:          "999",
+			nonCurLen:      "1",
+		},
+		{
+			pwd:            "/a/bb/ccc",
+			expectedOutput: "a/bb/ccc",
+			depth:          "3",
+			nonCurLen:      "2",
+		},
+		{
+			pwd:            "/žluť/kůň",
+			expectedOutput: "ž/kůň",
+			depth:          "2",
+			nonCurLen:      "1",
+		},
+	}
 
-        os.Setenv("PWD", test.pwd)
+	for i, test := range tests {
+		s := map[string]string{"PWD": test.pwd}
 
-        if test.depth != "" {
-            os.Setenv("GBT_CAR_DIR_DEPTH", test.depth)
-        } else {
-            os.Unsetenv("GBT_CAR_DIR_DEPTH")
-        }
+		if test.depth != "" {
+			s["GBT_CAR_DIR_DEPTH"] = test.depth
+		}
 
-        if test.nonCurLen != "" {
-            os.Setenv("GBT_CAR_DIR_NONCURLEN", test.nonCurLen)
-        } else {
-            os.Unsetenv("GBT_CAR_DIR_NONCURLEN")
-        }
+		if test.nonCurLen != "" {
+			s["GBT_CAR_DIR_NONCURLEN"] = test.nonCurLen
+		}
 
-        if test.sep != "" {
-            osSep = test.sep
-        } else {
-            osSep = string(os.PathSeparator)
-        }
+		car := Car{}
+		car.SetSettings(settings.FromMap(s))
 
-        car.Init()
+		if test.sep != "" {
+			osSep = test.sep
+		} else {
+			osSep = string(os.PathSeparator)
+		}
 
-        if car.Model["Dir"].Text != test.expectedOutput {
-            t.Errorf("Test [%d]: Expected '%s', found '%s'.", i, test.expectedOutput, car.Model["Dir"].Text)
-        }
-    }
+		car.Init()
+
+		if car.Model["Dir"].Text != test.expectedOutput {
+			t.Errorf("Test [%d]: Expected '%s', found '%s'.", i, test.expectedOutput, car.Model["Dir"].Text)
+		}
+	}
 }
