@@ -90,6 +90,18 @@ func TestInit(t *testing.T) {
 			depth:          "999",
 			nonCurLen:      "1",
 		},
+		{
+			pwd:            "/a/bb/ccc",
+			expectedOutput: "a/bb/ccc",
+			depth:          "3",
+			nonCurLen:      "2",
+		},
+		{
+			pwd:            "/žluť/kůň",
+			expectedOutput: "ž/kůň",
+			depth:          "2",
+			nonCurLen:      "1",
+		},
 	}
 
 	for i, test := range tests {

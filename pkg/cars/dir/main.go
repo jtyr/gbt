@@ -43,9 +43,10 @@ func (c *Car) getDir() (ret string) {
 
 	if depth > 1 && nonCurLen < maxDirNameLen {
 		for i := 1; i < dirsLen-1; i++ {
-			l := nonCurLen
-
-			dirs[i] = dirs[i][:l]
+			// Truncate by characters, not by bytes
+			if r := []rune(dirs[i]); len(r) > nonCurLen {
+				dirs[i] = string(r[:nonCurLen])
+			}
 		}
 	} else if depth == 1 && dirsLen == 2 && len(dirs[1]) == 0 {
 		ret += dirs[0]
