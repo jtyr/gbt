@@ -8,6 +8,7 @@ import (
 	"io"
 	"os"
 	"regexp"
+	"runtime"
 	"strings"
 
 	awsCar "github.com/jtyr/gbt/pkg/cars/aws"
@@ -26,6 +27,7 @@ import (
 	timeCar "github.com/jtyr/gbt/pkg/cars/time"
 
 	"github.com/jtyr/gbt/pkg/core/car"
+	"github.com/jtyr/gbt/pkg/core/config"
 	"github.com/jtyr/gbt/pkg/core/settings"
 )
 
@@ -203,15 +205,17 @@ func getCars(s *settings.Settings, right bool, statusArg string) []Cars {
 }
 
 // run runs GBT with the command line arguments (including the command name)
-// and returns the exit code.
-func run(args []string, s *settings.Settings, stdout, stderr io.Writer) int {
+// and the env vars and returns the exit code.
+func run(args []string, env settings.Lookup, stdout, stderr io.Writer) int {
 	var argsHelp, argsVersion, argsRight bool
+	var argsExport string
 
 	fs := flag.NewFlagSet(args[0], flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	fs.BoolVar(&argsHelp, "help", false, "show this help message and exit")
 	fs.BoolVar(&argsVersion, "version", false, "show version and exit")
 	fs.BoolVar(&argsRight, "right", false, "compose right hand site prompt")
+	fs.StringVar(&argsExport, "export", "", "print the settings from the config file as shell code\n(bash, zsh, sh, pwsh, powershell)")
 
 	if err := fs.Parse(args[1:]); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
@@ -220,6 +224,18 @@ func run(args []string, s *settings.Settings, stdout, stderr io.Writer) int {
 
 		return 2
 	}
+
+	// Settings from the env vars take precedence over the config file
+	cfg, err := config.Load(config.Path(config.Lookup(env), runtime.GOOS))
+	if err != nil {
+		_, _ = fmt.Fprintf(stderr, "gbt: config: %s\n", err)
+
+		if argsExport != "" {
+			return 1
+		}
+	}
+
+	s := settings.New(env, settings.MapLookup(cfg))
 
 	var out string
 
@@ -235,6 +251,12 @@ func run(args []string, s *settings.Settings, stdout, stderr io.Writer) int {
 		out = "GBT version wasn't provided at the build time.\n"
 	case argsVersion:
 		out = fmt.Sprintf("GBT version %s, build %s\n", version, build)
+	case argsExport != "":
+		if out, err = config.Export(cfg, argsExport); err != nil {
+			_, _ = fmt.Fprintf(stderr, "gbt: %s\n", err)
+
+			return 2
+		}
 	default:
 		out = buildPrompt(s, getCars(s, argsRight, fs.Arg(0)), argsRight)
 	}
@@ -247,5 +269,5 @@ func run(args []string, s *settings.Settings, stdout, stderr io.Writer) int {
 }
 
 func main() {
-	os.Exit(run(os.Args, settings.FromEnv(), os.Stdout, os.Stderr))
+	os.Exit(run(os.Args, os.LookupEnv, os.Stdout, os.Stderr))
 }

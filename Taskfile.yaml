@@ -78,6 +78,11 @@ tasks:
       - go test -coverprofile=coverage.out ./...
       - go tool cover -func=coverage.out
 
+  schema:
+    desc: Generate the JSON Schema of the config file
+    cmds:
+      - go run ./tools/schema -o schema/config.json
+
   lint:
     desc: Run all the linters via pre-commit
     cmds:

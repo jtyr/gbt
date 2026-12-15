@@ -67,27 +67,27 @@ func (c *Car) Init() {
 		},
 		"Profile": {
 			Bg: c.Setting(
-				"GBT_CAR_AWS_CONFIG_BG", c.Setting(
+				"GBT_CAR_AWS_PROFILE_BG", c.Setting(
 					"GBT_CAR_AWS_BG", defaultRootBg)),
 			Fg: c.Setting(
-				"GBT_CAR_AWS_CONFIG_FG", c.Setting(
+				"GBT_CAR_AWS_PROFILE_FG", c.Setting(
 					"GBT_CAR_AWS_FG", defaultRootFg)),
 			Fm: c.Setting(
-				"GBT_CAR_AWS_CONFIG_FM", c.Setting(
+				"GBT_CAR_AWS_PROFILE_FM", c.Setting(
 					"GBT_CAR_AWS_FM", defaultRootFm)),
-			Text: c.Setting("GBT_CAR_AWS_CONFIG_TEXT", profile),
+			Text: c.Setting("GBT_CAR_AWS_PROFILE_TEXT", profile),
 		},
 		"Region": {
 			Bg: c.Setting(
-				"GBT_CAR_AWS_ACCOUNT_BG", c.Setting(
+				"GBT_CAR_AWS_REGION_BG", c.Setting(
 					"GBT_CAR_AWS_BG", defaultRootBg)),
 			Fg: c.Setting(
-				"GBT_CAR_AWS_ACCOUNT_FG", c.Setting(
+				"GBT_CAR_AWS_REGION_FG", c.Setting(
 					"GBT_CAR_AWS_FG", defaultRootFg)),
 			Fm: c.Setting(
-				"GBT_CAR_AWS_ACCOUNT_FM", c.Setting(
+				"GBT_CAR_AWS_REGION_FM", c.Setting(
 					"GBT_CAR_AWS_FM", defaultRootFm)),
-			Text: c.Setting("GBT_CAR_AWS_ACCOUNT_TEXT", region),
+			Text: c.Setting("GBT_CAR_AWS_REGION_TEXT", region),
 		},
 		"Sep": {
 			Bg: c.Setting(

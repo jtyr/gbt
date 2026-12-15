@@ -127,4 +127,9 @@ function gbt__get_sources() {
         alias | awk '/gbt___/ {sub(/^(alias )?(gbt___)?/, "", $0); print "alias "$0}'
         echo "PS1='\$(GbtMain \$?)'"
     ) | eval "$GBT__SOURCE_MINIMIZE"
+
+    # Settings from the local config file (not minimized to keep the values)
+    if [[ ${GBT__SOURCE_CONFIG:-1} == 1 ]] && command -v gbt >/dev/null 2>&1; then
+        gbt -export bash 2>/dev/null || true
+    fi
 }

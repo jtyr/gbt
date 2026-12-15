@@ -60,6 +60,15 @@ repos:
       - id: check-dependabot
         name: Validate Dependabot config
 
+      - id: check-metaschema
+        name: Validate the config JSON Schema
+        files: ^schema/config\.json$
+
+      - id: check-jsonschema
+        name: Validate the example config
+        files: ^schema/example\.yaml$
+        args: [--schemafile, schema/config.json]
+
   - repo: https://github.com/golangci/golangci-lint
     rev: v2.16.0
     hooks:

@@ -298,3 +298,33 @@ git_repo() {
 
     GBT_FORCE_HIGHER_COLORS=1 GBT_CAR_CUSTOM_BG=red compare
 }
+
+@test "config file" {
+    # The Bash implementation loads the config via the Go binary
+    ln -s "$GO_GBT" "$STUBS/gbt"
+
+    export GBT_CONFIG=$BATS_TEST_TMPDIR/config.yaml
+    write_file "$GBT_CONFIG" \
+        'cars: [customA, dir, customB]' \
+        'separator:' \
+        '  value: "|"' \
+        '  fg: red' \
+        'car:' \
+        '  bg: blue' \
+        '  dir:' \
+        '    depth: 2' \
+        '  customA:' \
+        '    text:' \
+        "      text: \"it's \$HOME\"" \
+        '    fm: bold' \
+        '  customB:' \
+        '    format: " {{ Text }} b "' \
+        '    wrap: true'
+    mkdir -p a/b
+    cd a/b
+
+    compare
+
+    # Env vars take precedence over the config file
+    GBT_CAR_DIR_DEPTH=1 compare
+}

@@ -227,3 +227,20 @@ stub_ssh() {
     [ "$status" -eq 0 ]
     [[ $(strip_escapes <<< "$output") == *'$'* ]]
 }
+
+@test "ssh forwards the settings from the config file" {
+    stub_ssh
+    stub gbt 'echo "[ -n \"\${GBT_CAR_DIR_DEPTH+x}\" ] || export GBT_CAR_DIR_DEPTH='"'"'2'"'"'"'
+    export GBT__SOURCE_SEC_DISABLE=1
+    export GBT__THEME_SSH_CARS=dir
+    mkdir -p a/b
+    cd a/b
+
+    run fwd gbt_ssh myhost
+    [[ $(strip_escapes <<< "$output") == *' a/b '* ]]
+
+    # The forwarding of the config can be disabled
+    GBT__SOURCE_CONFIG=0 run fwd gbt_ssh myhost
+    [[ $(strip_escapes <<< "$output") == *' b '* ]]
+    [[ $(strip_escapes <<< "$output") != *'a/b'* ]]
+}

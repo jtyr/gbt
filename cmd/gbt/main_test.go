@@ -2,6 +2,9 @@ package main
 
 import (
 	"bytes"
+	"os"
+	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -18,7 +21,7 @@ func runGbt(t *testing.T, args []string, s map[string]string) (int, string, stri
 
 	var stdout, stderr bytes.Buffer
 
-	rc := run(append([]string{"gbt"}, args...), settings.FromMap(s), &stdout, &stderr)
+	rc := run(append([]string{"gbt"}, args...), settings.MapLookup(s), &stdout, &stderr)
 
 	return rc, stdout.String(), stderr.String()
 }
@@ -209,5 +212,101 @@ func TestGetCarsDefaults(t *testing.T) {
 		t.Errorf("Expected 1 default right car, found %d.", len(cars))
 	} else if _, ok := cars[0].(*timeCar.Car); !ok {
 		t.Errorf("Expected time car, found %#v.", cars[0])
+	}
+}
+
+func TestRunConfig(t *testing.T) {
+	dir := t.TempDir()
+	valid := filepath.Join(dir, "valid.yaml")
+	invalid := filepath.Join(dir, "invalid.yaml")
+
+	if err := os.WriteFile(valid, []byte("cars: [customA, customB]\ncar:\n  customA:\n    format: a\n  customB:\n    format: b\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := os.WriteFile(invalid, []byte("- a\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := os.MkdirAll(filepath.Join(dir, "gbt"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := os.WriteFile(filepath.Join(dir, "gbt", "config.yaml"), []byte("cars: customA\ncar:\n  customA:\n    format: xdg\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	reEscape := regexp.MustCompile("\x1b\\[[0-9;]*m")
+
+	tests := []struct {
+		name           string
+		args           []string
+		settings       map[string]string
+		expectedRc     int
+		expectedStdout string
+		expectedStderr string
+	}{
+		{
+			name:           "prompt from config",
+			settings:       map[string]string{"GBT_CONFIG": valid, "GBT_SHELL": "plain", "GBT_SEPARATOR": "|"},
+			expectedStdout: "a|b",
+		},
+		{
+			name:           "env takes precedence",
+			settings:       map[string]string{"GBT_CONFIG": valid, "GBT_SHELL": "plain", "GBT_SEPARATOR": "|", "GBT_CAR_CUSTOMB_FORMAT": "env"},
+			expectedStdout: "a|env",
+		},
+		{
+			name:           "config in the XDG directory",
+			settings:       map[string]string{"XDG_CONFIG_HOME": dir, "GBT_SHELL": "plain"},
+			expectedStdout: "xdg",
+		},
+		{
+			name:     "export",
+			args:     []string{"-export", "bash"},
+			settings: map[string]string{"GBT_CONFIG": valid},
+			expectedStdout: "[ -n \"${GBT_CARS+x}\" ] || export GBT_CARS='customA, customB'\n" +
+				"[ -n \"${GBT_CAR_CUSTOMA_FORMAT+x}\" ] || export GBT_CAR_CUSTOMA_FORMAT='a'\n" +
+				"[ -n \"${GBT_CAR_CUSTOMB_FORMAT+x}\" ] || export GBT_CAR_CUSTOMB_FORMAT='b'\n",
+		},
+		{
+			name:           "export unsupported shell",
+			args:           []string{"-export", "fish"},
+			settings:       map[string]string{"GBT_CONFIG": valid},
+			expectedRc:     2,
+			expectedStderr: "gbt: unsupported shell \"fish\"",
+		},
+		{
+			name:           "invalid config",
+			settings:       map[string]string{"GBT_CONFIG": invalid, "GBT_SHELL": "plain", "GBT_CARS": "customA", "GBT_CAR_CUSTOMA_FORMAT": "x"},
+			expectedStdout: "x",
+			expectedStderr: "gbt: config: " + invalid + ": line 1: the config must be a mapping\n",
+		},
+		{
+			name:           "export invalid config",
+			args:           []string{"-export", "bash"},
+			settings:       map[string]string{"GBT_CONFIG": invalid},
+			expectedRc:     1,
+			expectedStderr: "gbt: config: ",
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			rc, stdout, stderr := runGbt(t, test.args, test.settings)
+			stdout = reEscape.ReplaceAllString(stdout, "")
+
+			if rc != test.expectedRc {
+				t.Errorf("Expected rc %d, found %d.", test.expectedRc, rc)
+			}
+
+			if stdout != test.expectedStdout {
+				t.Errorf("Expected stdout %q, found %q.", test.expectedStdout, stdout)
+			}
+
+			if !strings.HasPrefix(stderr, test.expectedStderr) || (test.expectedStderr == "" && stderr != "") {
+				t.Errorf("Expected stderr to start with %q, found %q.", test.expectedStderr, stderr)
+			}
+		})
 	}
 }

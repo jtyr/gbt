@@ -10,7 +10,7 @@ setup_env() {
 
     for var in $(compgen -e); do
         case $var in
-            GBT_* | AWS_* | AZURE_* | CLOUDSDK_* | KUBECONFIG | VIRTUAL_ENV)
+            GBT_* | AWS_* | AZURE_* | CLOUDSDK_* | KUBECONFIG | VIRTUAL_ENV | XDG_CONFIG_HOME)
                 unset "$var"
                 ;;
         esac

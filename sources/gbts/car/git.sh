@@ -165,7 +165,7 @@ function GbtCarGit() {
 
             if [[ $ahead != 0 ]] && [[ $ahead != 'E' ]]; then
                 defaultAheadFormat=${GBT_CAR_GIT_AHEAD_FORMAT-'{{ AheadSymbol }}'}
-                GbtDecorateUnicode "${GBT_CAR_GIT_AHEAD_SYMBOL:- \xe2\xac\x86}"
+                GbtDecorateUnicode "${GBT_CAR_GIT_AHEAD_SYMBOL_TEXT- \xe2\xac\x86}"
                 defaultAheadSymbolText=$GBT__RETVAL
                 defaultAheadCountText=${GBT_CAR_GIT_AHEAD_COUNT_TEXT-$ahead}
             fi
@@ -177,7 +177,7 @@ function GbtCarGit() {
 
             if [[ $behind != 0 ]] && [[ $behind != 'E' ]]; then
                 defaultBehindFormat=${GBT_CAR_GIT_BEHIND_FORMAT-'{{ BehindSymbol }}'}
-                GbtDecorateUnicode "${GBT_CAR_GIT_BEHIND_SYMBOL:- \xe2\xac\x87}"
+                GbtDecorateUnicode "${GBT_CAR_GIT_BEHIND_SYMBOL_TEXT- \xe2\xac\x87}"
                 defaultBehindSymbolText=$GBT__RETVAL
                 defaultBehindCountText=${GBT_CAR_GIT_BEHIND_COUNT_TEXT-$behind}
             fi

@@ -1,5 +1,11 @@
 #!/bin/bash
 
+# Load the settings from the config file if the GBT binary is available. The
+# env vars take precedence over the config file.
+if command -v gbt >/dev/null 2>&1; then
+    eval "$(gbt -export bash 2>/dev/null)"
+fi
+
 # shellcheck disable=SC1091
 source "$GBT__HOME/sources/gbts/car/_common.sh"
 

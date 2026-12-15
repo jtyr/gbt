@@ -21,6 +21,7 @@ setup() {
         '[three]' \
         'key=c'
 
+    # shellcheck source=/dev/null
     source "$GBT__HOME/sources/gbts/car/_common.sh"
 
     [ "$(GbtIniValue test.ini two key)" = 'a = b' ]
@@ -433,4 +434,16 @@ setup() {
 
     run gbts
     [[ $output == *$'\001\xef\x8c\002\x83'* ]]
+}
+
+@test "settings are loaded from the config via the gbt binary" {
+    export GBT_CARS=custom
+    stub gbt '[ "$*" = "-export bash" ] && echo "[ -n \"\${GBT_CAR_CUSTOM_TEXT_TEXT+x}\" ] || export GBT_CAR_CUSTOM_TEXT_TEXT=fromconfig"'
+
+    run prompt
+    [ "$output" = ' fromconfig ' ]
+
+    # Env vars take precedence
+    GBT_CAR_CUSTOM_TEXT_TEXT=fromenv run prompt
+    [ "$output" = ' fromenv ' ]
 }

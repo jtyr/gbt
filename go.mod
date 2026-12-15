@@ -3,6 +3,7 @@ module github.com/jtyr/gbt
 go 1.26.0
 
 require (
+	go.yaml.in/yaml/v3 v3.0.6
 	gopkg.in/go-ini/ini.v1 v1.67.0
 	k8s.io/client-go v0.29.0
 )

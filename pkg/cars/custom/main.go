@@ -43,7 +43,7 @@ func (c *Car) Init() {
 			fmt.Sprintf("%s_DISPLAY_EXECUTOR", prefix),
 			c.Setting("GBT_CAR_CUSTOM_EXECUTOR", "sh"))
 		shellExecutorParam := c.Setting(
-			fmt.Sprintf("%s_TEXT_DISPLAY_EXECUTOR_PARAM", prefix),
+			fmt.Sprintf("%s_DISPLAY_EXECUTOR_PARAM", prefix),
 			c.Setting("GBT_CAR_CUSTOM_EXECUTOR_PARAM", "-c"))
 		_, defaultDisplayOutput, _ := utils.Run([]string{shellExecutor, shellExecutorParam, defaultDisplayCmd})
 

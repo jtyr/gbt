@@ -39,6 +39,7 @@ Table of contents
   - [Activation](#activation)
   - [Fonts and colors](#fonts-and-colors)
 - [Configuration](#configuration)
+  - [Config file](#config-file)
   - [Colors](#colors)
   - [Formatting](#formatting)
   - [Train variables](#train-variables)
@@ -291,6 +292,58 @@ behavior of whole train as well as each car can be influenced by a set of
 environment variables. To set the environment variable, use `export` in the
 Linux and Mac shell and `$Env:` on Windows.
 
+### Config file
+
+All the variables described below can also be set in a YAML config file. GBT
+reads the file from the path in the `GBT_CONFIG` variable or from
+`~/.config/gbt/config.yaml` (`$XDG_CONFIG_HOME/gbt/config.yaml` if
+`XDG_CONFIG_HOME` is set or `%APPDATA%\gbt\config.yaml` on Windows). Set
+`GBT_CONFIG=''` to disable the config file. The variables set in the
+environment take precedence over the config file.
+
+The keys of the config file are the names of the variables without the `GBT_`
+prefix, in lowercase and split on the underscores into nested mappings. Lists
+are joined with a comma and booleans become `1` or `0`. If a variable has
+nested variables (e.g. `GBT_SEPARATOR` and `GBT_SEPARATOR_BG`), its value can be
+set by the `value` key:
+
+```yaml
+# yaml-language-server: $schema=https://raw.githubusercontent.com/jtyr/gbt/main/schema/config.json
+cars: [status, dir, git, sign]   # GBT_CARS='status, dir, git, sign'
+separator:
+  value: "\ue0b0"                # GBT_SEPARATOR
+  bg: red                        # GBT_SEPARATOR_BG='red'
+car:
+  dir:
+    depth: 2                     # GBT_CAR_DIR_DEPTH='2'
+  git:
+    status:
+      dirty:
+        fg: light_red            # GBT_CAR_GIT_STATUS_DIRTY_FG='light_red'
+  customFoo:
+    text:
+      cmd: date +%s              # GBT_CAR_CUSTOMFOO_TEXT_CMD='date +%s'
+    wrap: true                   # GBT_CAR_CUSTOMFOO_WRAP='1'
+```
+
+The config file can be validated by the [JSON Schema](schema/config.json)
+which also enables the auto-completion in the editors supporting the YAML
+Language Server (see the comment at the top of the example above). A complete
+example is in [`schema/example.yaml`](schema/example.yaml).
+
+The Bash implementation of GBT (GBTS) and the [prompt
+forwarding](#prompt-forwarding) load the config file via the `gbt` binary if
+it's available. The settings can be printed as a shell code by
+`gbt -export bash` (or `zsh`, `sh`, `pwsh`):
+
+```shell
+eval "$(gbt -export bash)"
+```
+
+```powershell
+gbt -export pwsh | Out-String | Invoke-Expression
+```
+
 ### Colors
 
 The value of all `_BG` and `_FG` variables defines the background and
@@ -464,6 +517,25 @@ Formatting is done via `_FM` variables. The possible values are:
 
   The same like `GBT_SEPARATOR` but for the right hand side prompt.
 
+- `GBT_SEPARATOR_BG`
+
+  Background color of the separator inherited by every car.
+
+- `GBT_SEPARATOR_FG`
+
+  Foreground color of the separator inherited by every car.
+
+- `GBT_SEPARATOR_FM`
+
+  Formatting of the separator inherited by every car.
+
+- `GBT_FORCE_HIGHER_COLORS='1'`
+
+  Whether to use the colors from the 256 colors palette instead of the basic 16
+  colors for the named colors and the color numbers 0-15. That makes the colors
+  resistant to the color scheme of the terminal (see [Color scheme
+  resistance](#color-scheme-resistance)).
+
 - `GBT_CAR_BG`
 
   Background color inherited by the top background color variable of every car.
@@ -510,10 +582,6 @@ Formatting is done via `_FM` variables. The possible values are:
   If set to `plain`, no shell-specific decoration is included in the output
   text. That's suitable for displaying the GBT-generated string in the console
   output.
-
-- `GBT_DEBUG='0'`
-
-  Shows more verbose output if some of the car modules cannot be imported.
 
 ### Cars variables
 
@@ -824,7 +892,7 @@ custom text.
 
   Executor used to execute all text command (`_TEXT_CMD`).
 
-- `GBT_CAR_CUSTOM_TEXT_EXECUTOR='-c'`
+- `GBT_CAR_CUSTOM_TEXT_EXECUTOR_PARAM='-c'`
 
   Parameter for the executor used to execute text command (`_TEXT_CMD`).
 
@@ -840,11 +908,12 @@ custom text.
 
 - `GBT_CAR_CUSTOM_DISPLAY_EXECUTOR='sh'`
 
-  Executor used to execute all display command (`_TEXT_CMD`).
+  Executor used to execute the display command (`_DISPLAY_CMD`).
 
-- `GBT_CAR_CUSTOM_DISPLAY_EXECUTOR='-c'`
+- `GBT_CAR_CUSTOM_DISPLAY_EXECUTOR_PARAM='-c'`
 
-  Parameter for the executor used to execute display command (`_TEXT_CMD`).
+  Parameter for the executor used to execute the display command
+  (`_DISPLAY_CMD`).
 
   ```shell
   # Show percentage of used disk space of the root partition
@@ -861,7 +930,7 @@ custom text.
 
   Executor used to execute all custom commands (`_TEXT_CMD` and `_DISPLAY_CMD`).
 
-- `GBT_CAR_CUSTOM_EXECUTOR='-c'`
+- `GBT_CAR_CUSTOM_EXECUTOR_PARAM='-c'`
 
   Parameter for the executor used to execute all custom commands (`_TEXT_CMD`
   and `_DISPLAY_CMD`).
@@ -2522,6 +2591,22 @@ Variables used by the car:
   ```shell
   export GBT_CAR_STATUS_DETAILS_FORMAT=' {{ Code }} {{ Signal }}'
   ```
+
+- `GBT_CAR_STATUS_DETAILS_BG`
+
+  Background color of the `{{ Details }}` element.
+
+- `GBT_CAR_STATUS_DETAILS_FG`
+
+  Foreground color of the `{{ Details }}` element.
+
+- `GBT_CAR_STATUS_DETAILS_FM`
+
+  Formatting of the `{{ Details }}` element.
+
+- `GBT_CAR_STATUS_DETAILS_FORMAT=' {{ Signal }}'`
+
+  Format of the `{{ Details }}` element used when the last command failed.
 
 - `GBT_CAR_STATUS_SYMBOL_BG`
 
