@@ -21,7 +21,7 @@ function gbt_exectime_post() {
 
         if [ "$BELL" -gt 0 ]; then
             local EXECS
-            EXECS=$(( $(${GBT__SOURCE_DATE:-date} "${GBT__SOURCE_DATE_ARG:-+%s.%N}") - $GBT_CAR_EXECTIME_SECS ))
+            EXECS=$(( $(${GBT__SOURCE_DATE:-date} "${GBT__SOURCE_DATE_ARG:-+%s.%N}") - GBT_CAR_EXECTIME_SECS ))
 
             if [ "$EXECS" -gt "$BELL" ]; then
                 echo -en '\a'

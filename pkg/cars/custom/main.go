@@ -1,3 +1,4 @@
+// Package custom implements the car which shows the output of a user-defined command.
 package custom
 
 import (

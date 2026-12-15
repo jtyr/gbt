@@ -26,7 +26,7 @@ function GbtCarAws() {
     GbtDecorateUnicode "${GBT_CAR_AWS_ICON_TEXT-'\xef\x94\xad'}"
     local defaultIconText=$GBT__RETVAL
 
-    # shellcheck disable=SC2034
+    # shellcheck disable=SC2034,SC2154
     GBT_CAR=(
         [model-root-Bg]=${GBT_CAR_AWS_BG:-$defaultRootBg}
         [model-root-Fg]=${GBT_CAR_AWS_FG:-$defaultRootFg}

@@ -1,3 +1,4 @@
+// Package main implements the gbt command which prints the shell prompt.
 package main
 
 import (

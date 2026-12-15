@@ -2,7 +2,6 @@ package gcp
 
 import (
 	"fmt"
-	"io/ioutil"
 	"os"
 	"os/user"
 	"path/filepath"
@@ -78,7 +77,7 @@ func TestInit(t *testing.T) {
 
 		// Write config
 		if test.configContent != "" {
-			tmpDir, err := ioutil.TempDir(tmp, "testGcp")
+			tmpDir, err := os.MkdirTemp(tmp, "testGcp")
 			tmpHomeDir = tmpDir
 			if err != nil {
 				t.Errorf("failed to create temp home dir: %s", err)
@@ -91,19 +90,19 @@ func TestInit(t *testing.T) {
 			}
 
 			activeConfig := filepath.Join(tmpDir, ".config", "gcloud", "active_config")
-			if err := ioutil.WriteFile(activeConfig, []byte(test.configName), 0644); err != nil {
+			if err := os.WriteFile(activeConfig, []byte(test.configName), 0644); err != nil {
 				t.Errorf("failed to write active_config file: %s", err)
 			}
 
 			config := filepath.Join(tmpDir, ".config", "gcloud", "configurations", fmt.Sprintf("config_%s", test.configName))
-			if err := ioutil.WriteFile(config, []byte(test.configContent), 0644); err != nil {
+			if err := os.WriteFile(config, []byte(test.configContent), 0644); err != nil {
 				t.Errorf("failed to write config file: %s", err)
 			}
 		}
 
 		// Write cred file
 		if test.credFileContent != "" {
-			tmpFile, err := ioutil.TempFile(tmp, "testGcpCredFile")
+			tmpFile, err := os.CreateTemp(tmp, "testGcpCredFile")
 			credFile = tmpFile.Name()
 			if err != nil {
 				t.Errorf("failed to crete cred file: %s", err)

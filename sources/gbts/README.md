@@ -21,7 +21,6 @@ alias gbt___sudo=gbt_sudo
 alias gbt___su=gbt_su
 ```
 
-
 Additional settings
 -------------------
 
@@ -74,7 +73,6 @@ export GBT__SOURCE_MD5_CUT_REMOTE=4
 export GBT__SOURCE_MD5_LOCAL=md5
 export GBT__SOURCE_MD5_CUT_LOCAL=4
 ```
-
 
 Development
 -----------

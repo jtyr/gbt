@@ -1,7 +1,6 @@
 package aws
 
 import (
-	"io/ioutil"
 	"os"
 	"os/user"
 	"path/filepath"
@@ -46,7 +45,7 @@ func TestInit(t *testing.T) {
 
 		// Write config
 		if test.configContent != "" {
-			tmpDir, err := ioutil.TempDir(tmp, "testAws")
+			tmpDir, err := os.MkdirTemp(tmp, "testAws")
 			tmpHomeDir = tmpDir
 			if err != nil {
 				t.Errorf("failed to create temp home dir: %s", err)
@@ -59,7 +58,7 @@ func TestInit(t *testing.T) {
 			}
 
 			config := filepath.Join(tmpDir, ".aws", "config")
-			if err := ioutil.WriteFile(config, []byte(test.configContent), 0644); err != nil {
+			if err := os.WriteFile(config, []byte(test.configContent), 0644); err != nil {
 				t.Errorf("failed to write config file: %s", err)
 			}
 		}

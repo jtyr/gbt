@@ -37,7 +37,7 @@ function GbtCarTime() {
 
     local defaultSep="\x00"
 
-    # shellcheck disable=SC2034
+    # shellcheck disable=SC2034,SC2154
     GBT_CAR=(
         [model-root-Bg]=${GBT_CAR_TIME_BG:-$defaultRootBg}
         [model-root-Fg]=${GBT_CAR_TIME_FG:-$defaultRootFg}

@@ -1,3 +1,4 @@
+// Package pyvirtenv implements the car which shows the active Python virtual environment.
 package pyvirtenv
 
 import (

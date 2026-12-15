@@ -24,7 +24,6 @@ All the above works well on Linux (Terminator, Konsole, Gnome Terminal), Mac
 [![Coverage Status](https://coveralls.io/repos/github/jtyr/gbt/badge.svg?branch=master)](https://coveralls.io/github/jtyr/gbt?branch=master)
 [![Packagecloud](https://img.shields.io/badge/%E2%98%81-Packagecloud-707aed.svg)](https://packagecloud.io/gbt/release)
 
-
 Table of contents
 -----------------
 
@@ -67,7 +66,6 @@ Table of contents
 - [TODO](#todo)
 - [Author](#author)
 - [License](#license)
-
 
 Setup
 -----
@@ -127,6 +125,7 @@ Using [`brew`](https://brew.sh):
 brew tap jtyr/repo
 brew install gbt
 ```
+
 Or install `gbt-git` if you would like to run the latest greatest from the
 `master` branch:
 
@@ -284,7 +283,6 @@ to set the following:
 export TERM='xterm-256color'
 ```
 
-
 Configuration
 -------------
 
@@ -292,7 +290,6 @@ The prompt (train) is assembled from several elements (cars). The look and
 behavior of whole train as well as each car can be influenced by a set of
 environment variables. To set the environment variable, use `export` in the
 Linux and Mac shell and `$Env:` on Windows.
-
 
 ### Colors
 
@@ -382,7 +379,6 @@ can be disabled with the following variable:
 export GBT_FORCE_HIGHER_COLORS='0'
 ```
 
-
 ### Formatting
 
 Formatting is done via `_FM` variables. The possible values are:
@@ -429,7 +425,6 @@ Formatting is done via `_FM` variables. The possible values are:
   # Set the directory name to be bold and underlined
   export GBT_CAR_DIR_FM='bold,underline'
   ```
-
 
 ### Train variables
 
@@ -511,6 +506,7 @@ Formatting is done via `_FM` variables. The possible values are:
   export GBT_SHELL='bash'
   bash
   ```
+
   If set to `plain`, no shell-specific decoration is included in the output
   text. That's suitable for displaying the GBT-generated string in the console
   output.
@@ -518,7 +514,6 @@ Formatting is done via `_FM` variables. The possible values are:
 - `GBT_DEBUG='0'`
 
   Shows more verbose output if some of the car modules cannot be imported.
-
 
 ### Cars variables
 
@@ -614,7 +609,6 @@ configuration.
 - `GBT_CAR_AWS_SEP_FM`
 
   Formatting of the separator for this car.
-
 
 #### `Azure` car
 
@@ -778,7 +772,6 @@ configuration.
 
   Formatting of the separator for this car.
 
-
 #### `Custom` car
 
 The main purpose of this car is to provide the possibility to create car with
@@ -904,7 +897,6 @@ export GBT_CAR_CUSTOM1_TEXT_TEXT='1'
 export GBT_CAR_CUSTOM1_BG='magenta'
 ```
 
-
 #### `Dir` car
 
 Car that displays current directory name.
@@ -983,7 +975,6 @@ Car that displays current directory name.
 - `GBT_CAR_DIR_SEP_FM`
 
   Formatting of the separator for this car.
-
 
 #### `ExecTime` car
 
@@ -1106,7 +1097,6 @@ source /usr/share/gbt/sources/exectime/zsh.sh
 
 On macOS the `date` command does not support `%N` format for milliseconds and
 you need to override the environment variable `GBT__SOURCE_DATE_ARG='+%s`.
-
 
 #### `Gcp` car
 
@@ -1231,7 +1221,6 @@ configuration.
 - `GBT_CAR_GCP_SEP_FM`
 
   Formatting of the separator for this car.
-
 
 #### `Git` car
 
@@ -1961,7 +1950,6 @@ displayed only if the current directory is a Git repository.
 
   Formatting of the separator for this car.
 
-
 #### `Hostname` car
 
 Car that displays username of the currently logged user and the hostname of the
@@ -2072,7 +2060,6 @@ local machine.
 - `GBT_CAR_HOSTNAME_SEP_FM`
 
   Formatting of the separator for this car.
-
 
 #### `Kubectl` car
 
@@ -2199,7 +2186,6 @@ Car that displays `kubectl` information.
 
   Formatting of the separator for this car.
 
-
 #### `Os` car
 
 Car that displays icon of the operating system.
@@ -2297,7 +2283,6 @@ Car that displays icon of the operating system.
 
   Formatting of the separator for this car.
 
-
 #### `PyVirtEnv` car
 
 Car that displays Python Virtual Environment name. This car is displayed only
@@ -2383,7 +2368,6 @@ Variables used by the car:
 - `GBT_CAR_PYVIRTENV_SEP_FM`
 
   Formatting of the separator for this car.
-
 
 #### `Sign` car
 
@@ -2478,7 +2462,6 @@ train.
 - `GBT_CAR_SIGN_SEP_FM`
 
   Formatting of the separator for this car.
-
 
 #### `Status` car
 
@@ -2646,7 +2629,6 @@ Variables used by the car:
 
   Formatting of the separator for this car.
 
-
 #### `Time` car
 
 Car that displays current date and time.
@@ -2747,7 +2729,6 @@ Car that displays current date and time.
 
   Formatting of the separator for this car.
 
-
 Benchmark
 ---------
 
@@ -2827,7 +2808,6 @@ testing script was as simple as possible. You can also notice that GBT was using
 more CPU than Bash or ZSH. That's probably because of the built-in concurrency
 support in Go.
 
-
 Prompt forwarding
 -----------------
 
@@ -2868,7 +2848,6 @@ The idea behind prompt forwarding is coming from Vladimir Babichev
 before GBT even existed. After seeing the potential of GBT, he sparked the
 implementation of prompt forwarding into GBT which later turned into GBTS.
 
-
 ### Principle
 
 Principle of GBTS is to pass the GBTS scripts to the application and then execute
@@ -2896,12 +2875,10 @@ The same or very similar principle applies to other supported commands like
 SSH](https://cloud.google.com/sdk/gcloud/reference/compute/ssh)), `kubectl`,
 `mysql`, `screen`, `su`, `sudo` and `vagrant`.
 
-
 ### Additional settings
 
 GBTS has few settings which can be used to influence its behaviour. See the
-details [here](https://github.com/jtyr/gbt/tree/master/sources/gbts/README.md).
-
+details in the [GBTS README](sources/gbts/README.md).
 
 ### MacOS users
 
@@ -2956,7 +2933,6 @@ working on MacOS:
 export GBT__SOURCE_BASE64_DEC='-D'
 ```
 
-
 ### Limitations
 
 - Requires Bash v4.x to run.
@@ -2965,40 +2941,37 @@ export GBT__SOURCE_BASE64_DEC='-D'
   5.6 and above. But it works just fine in all versions of Percona and MariaDB.
 - Plugins `su` and `sudo` are not supported on MacOS.
 
-
 TODO
 ----
 
 Contribution to the following is more than welcome:
 
 - Optimize generated escape sequence
-    - Don't decorate empty string
-    - Don't decorate child element with the same attributes used by the parent
+  - Don't decorate empty string
+  - Don't decorate child element with the same attributes used by the parent
 - Implement templating language to allow more dynamic configuration
-    - Jinja2-like syntax
-    - Should be able to refer variables from the local car
-        - `GBT_CAR_GIT_BG="{% 'red' if Status == '{{ StatusDirty }}' else 'light_gray' %}"`
-    - Should be able to refer ENV variables (e.g. `env('HOME')`)
-    - Could be able to refer variables from another car
-    - Advanced functionality via pipes (e.g. `<expr> | substr(1,3)`)
+  - Jinja2-like syntax
+  - Should be able to refer variables from the local car
+    - `GBT_CAR_GIT_BG="{% 'red' if Status == '{{ StatusDirty }}' else 'light_gray' %}"`
+  - Should be able to refer ENV variables (e.g. `env('HOME')`)
+  - Could be able to refer variables from another car
+  - Advanced functionality via pipes (e.g. `<expr> | substr(1,3)`)
 - Add support for GBT [plugins](https://golang.org/pkg/plugin/)
-    - Load plugins with `GBT_PLUGINS='mycar1:/path/to/mycar1.so;mycar2:/path/to/mycar2.so'`
-    - Load the plugin, read the `Car` symbol and assign the reference to the
-      `mycar1` in the `carsFactory`
+  - Load plugins with `GBT_PLUGINS='mycar1:/path/to/mycar1.so;mycar2:/path/to/mycar2.so'`
+  - Load the plugin, read the `Car` symbol and assign the reference to the
+    `mycar1` in the `carsFactory`
 - Implement Vim statusline using GBT as the generator
 - Implement Tmux statusline using GBT as the generator
 - Add weather car
-    - Using Yahoo Weather API
-    - Needs to cache the results in a file and refresh only if its timestamp is
-      older than certain time. Or perhaps store the last update in env var?
+  - Using Yahoo Weather API
+  - Needs to cache the results in a file and refresh only if its timestamp is
+    older than certain time. Or perhaps store the last update in env var?
 - Add more themes
-
 
 Author
 ------
 
 Jiri Tyr
-
 
 License
 -------

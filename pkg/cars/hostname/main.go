@@ -1,3 +1,4 @@
+// Package hostname implements the car which shows the user and host name.
 package hostname
 
 import (

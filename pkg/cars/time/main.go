@@ -1,3 +1,4 @@
+// Package ttime implements the car which shows the current date and time.
 package ttime
 
 import (

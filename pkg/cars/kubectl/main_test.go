@@ -1,7 +1,6 @@
 package kubectl
 
 import (
-	"io/ioutil"
 	"os"
 	"testing"
 
@@ -62,12 +61,12 @@ func TestInit(t *testing.T) {
 	}
 
 	for i, test := range tests {
-		config, err := ioutil.TempFile("", "")
+		config, err := os.CreateTemp("", "")
 		if err != nil {
 			t.Errorf("failed to create config file: %s", err)
 		}
 
-		if err := ioutil.WriteFile(config.Name(), []byte(test.config), 0644); err != nil {
+		if err := os.WriteFile(config.Name(), []byte(test.config), 0644); err != nil {
 			t.Errorf("failed to write config file: %s", err)
 		}
 

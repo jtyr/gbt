@@ -9,6 +9,7 @@ function GbtCarPyVirtEnv() {
 
     local defaultSep="\x00"
 
+    # shellcheck disable=SC2034,SC2154
     GBT_CAR=(
         [model-root-Bg]=${GBT_CAR_PYVIRTENV_BG:-$defaultRootBg}
         [model-root-Fg]=${GBT_CAR_PYVIRTENV_FG:-$defaultRootFg}
@@ -35,7 +36,7 @@ function GbtCarPyVirtEnv() {
     )
 
     if [ -n "$VIRTUAL_ENV" ]; then
-        # shellcheck disable=SC2034
+        # shellcheck disable=SC2034,SC2154
         GBT_CAR[display]=${GBT_CAR_PYVIRTENV_DISPLAY:-1}
     fi
 }

@@ -1,9 +1,9 @@
+// Package gcp implements the car which shows the GCP account, project and config.
 package gcp
 
 import (
 	"encoding/json"
 	"fmt"
-	"io/ioutil"
 	"os"
 	"os/user"
 	"runtime"
@@ -47,7 +47,7 @@ func getDefaultConfDir() (defaultDir string) {
 
 // getActiveConfig returns active config.
 func getActiveConfig(configDir string) (config string) {
-	dat, err := ioutil.ReadFile(strings.Join([]string{configDir, "active_config"}, osSep))
+	dat, err := os.ReadFile(strings.Join([]string{configDir, "active_config"}, osSep))
 
 	if err == nil {
 		config = strings.TrimSpace(string(dat))
@@ -72,14 +72,15 @@ func (c *Car) Init() {
 	if c.Display {
 		if os.Getenv("CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE") != "" {
 			jsonFile := os.Getenv("CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE")
-			byteValue, err := ioutil.ReadFile(jsonFile)
+			byteValue, err := os.ReadFile(jsonFile)
 
 			if err == nil {
 				var data map[string]interface{}
-				json.Unmarshal([]byte(byteValue), &data)
 
-				if val, ok := data["client_email"]; ok {
-					account = val.(string)
+				if err := json.Unmarshal(byteValue, &data); err == nil {
+					if val, ok := data["client_email"].(string); ok {
+						account = val
+					}
 				}
 			}
 		}

@@ -1,3 +1,4 @@
+// Package aws implements the car which shows the AWS profile and region.
 package aws
 
 import (

@@ -1,9 +1,9 @@
+// Package azure implements the car which shows the Azure cloud, subscription and user.
 package azure
 
 import (
 	"bytes"
 	"encoding/json"
-	"io/ioutil"
 	"os"
 	"os/user"
 	"strings"
@@ -115,14 +115,15 @@ func (c *Car) Init() {
 			if subscrID != "" {
 				azureProfileFile := strings.Join([]string{confDir, "azureProfile.json"}, osSep)
 
-				if byteValue, err := ioutil.ReadFile(azureProfileFile); err == nil {
+				if byteValue, err := os.ReadFile(azureProfileFile); err == nil {
 					// There is some garbage at the beginning of the file!
-					if bytes.Compare(byteValue[:3], []byte{'\xEF', '\xBB', '\xBF'}) == 0 {
-						byteValue = byteValue[3:]
-					}
+					byteValue = bytes.TrimPrefix(byteValue, []byte{'\xEF', '\xBB', '\xBF'})
 
 					var data azureProfile
-					json.Unmarshal(byteValue, &data)
+
+					if err := json.Unmarshal(byteValue, &data); err != nil {
+						data = azureProfile{}
+					}
 
 					for _, s := range data.Subscriptions {
 						if s.ID == subscrID {

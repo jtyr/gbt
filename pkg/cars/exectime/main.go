@@ -1,3 +1,4 @@
+// Package exectime implements the car which shows the execution time of the last command.
 package exectime
 
 import (

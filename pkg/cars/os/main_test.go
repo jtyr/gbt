@@ -1,8 +1,6 @@
 package os
 
 import (
-	"io/ioutil"
-	"log"
 	"os"
 	"testing"
 
@@ -48,22 +46,22 @@ func TestInitDefault(t *testing.T) {
 
 		if test.osReleaseFile == "" {
 			content := []byte("ID=" + test.name)
-			tmpfile, err := ioutil.TempFile("", "test")
+			tmpfile, err := os.CreateTemp("", "test")
 
 			if err != nil {
-				log.Fatal(err)
+				t.Fatal(err)
 			}
 
 			osReleaseFile = tmpfile.Name()
 
-			defer os.Remove(tmpfile.Name())
+			t.Cleanup(func() { _ = os.Remove(tmpfile.Name()) })
 
 			if _, err := tmpfile.Write(content); err != nil {
-				log.Fatal(err)
+				t.Fatal(err)
 			}
 
 			if err := tmpfile.Close(); err != nil {
-				log.Fatal(err)
+				t.Fatal(err)
 			}
 		} else {
 			osReleaseFile = test.osReleaseFile

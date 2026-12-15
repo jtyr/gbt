@@ -1,3 +1,4 @@
+// Package testing provides helpers for the tests of the other packages.
 package testing
 
 import (
@@ -33,7 +34,7 @@ func ResetEnv() {
 		}
 
 		if !ignore {
-			os.Unsetenv(k)
+			_ = os.Unsetenv(k)
 		}
 	}
 }

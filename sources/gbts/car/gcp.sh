@@ -69,7 +69,7 @@ function GbtCarGcp() {
     GbtDecorateUnicode "${GBT_CAR_GCP_ICON_TEXT-'\xee\x9e\xb2'}"
     local defaultIconText=$GBT__RETVAL
 
-    # shellcheck disable=SC2034
+    # shellcheck disable=SC2034,SC2154
     GBT_CAR=(
         [model-root-Bg]=${GBT_CAR_GCP_BG:-$defaultRootBg}
         [model-root-Fg]=${GBT_CAR_GCP_FG:-$defaultRootFg}

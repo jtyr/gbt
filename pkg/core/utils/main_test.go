@@ -185,7 +185,8 @@ func TestRun(t *testing.T) {
 		stderr string
 	}{
 		{cmd: []string{"find", "/", "-maxdepth", "1", "-name", "tmp"}, trim: true, rc: 0, stdout: "/tmp", stderr: ""},
-		{cmd: []string{"curl", "-s", "-S", "http://localhost:12345"}, trim: true, rc: 7, stdout: "", stderr: "curl: (7) Failed to connect to localhost port 12345 after 0 ms: Couldn't connect to server"},
+		{cmd: []string{"sh", "-c", "echo ' out '; echo ' err ' >&2; exit 7"}, trim: true, rc: 7, stdout: "out", stderr: "err"},
+		{cmd: []string{"sh", "-c", "echo ' out '; echo ' err ' >&2; exit 7"}, trim: false, rc: 7, stdout: " out \n", stderr: " err \n"},
 		{cmd: []string{"unknown_command"}, trim: false, rc: 1, stdout: "", stderr: "exec: \"unknown_command\": executable file not found in $PATH"},
 	}
 

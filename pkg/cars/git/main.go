@@ -1,3 +1,4 @@
+// Package git implements the car which shows the Git branch and repository status.
 package git
 
 import (
@@ -80,8 +81,8 @@ func isDirty() (bool, statusCount) {
 		dirty = true
 
 		// Normalize new lines (is it needed?)
-		out = strings.Replace(out, "\r\n", "\n", -1)
-		out = strings.Replace(out, "\r", "\n", -1)
+		out = strings.ReplaceAll(out, "\r\n", "\n")
+		out = strings.ReplaceAll(out, "\r", "\n")
 
 		for _, line := range strings.Split(out, "\n") {
 			if len(line) > 4 {

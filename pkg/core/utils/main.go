@@ -1,3 +1,4 @@
+// Package utils provides helpers for reading env vars and running commands.
 package utils
 
 import (
@@ -85,11 +86,7 @@ const defaultFailedCode = 1
 
 // Run runs a command and returns the exit code, stdour and stderr output.
 func Run(args []string, params ...bool) (rc int, stdout string, stderr string) {
-	trim := true
-
-	if len(params) != 0 && !params[0] {
-		trim = false
-	}
+	trim := len(params) == 0 || params[0]
 
 	var outbuf, errbuf bytes.Buffer
 	cmd := exec.Command(args[0], args[1:]...)

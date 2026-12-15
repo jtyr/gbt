@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 export GBT_CARS='Time, Hostname, Dir, Git, Status'
 
 # Reset all colors and formatting

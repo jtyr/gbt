@@ -1,3 +1,4 @@
+// Package sign implements the car which shows the prompt sign.
 package sign
 
 import (

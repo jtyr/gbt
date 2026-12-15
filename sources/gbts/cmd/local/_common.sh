@@ -1,5 +1,6 @@
 # shellcheck shell=bash
 # shellcheck disable=SC2207
+# shellcheck disable=SC2034
 GBT__PLUGINS_LOCAL__HASH=($(echo "${GBT__PLUGINS_LOCAL:-docker,gssh,kubectl,mysql,screen,ssh,su,sudo,vagrant}" | sed -E 's/,\ */ /g' | tr '[:upper:]' '[:lower:]'))
 GBT__PLUGINS_REMOTE__HASH=($(echo "${GBT__PLUGINS_REMOTE:-docker,gssh,kubectl,mysql,screen,ssh,su,sudo,vagrant}" | sed -E 's/,\ */ /g' | tr '[:upper:]' '[:lower:]'))
 GBT__CARS_REMOTE__HASH=($(echo "${GBT__CARS_REMOTE:-dir,git,hostname,os,sign,status,time}" | sed -E 's/,\ */ /g' | tr '[:upper:]' '[:lower:]'))

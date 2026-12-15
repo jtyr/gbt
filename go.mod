@@ -1,8 +1,6 @@
 module github.com/jtyr/gbt
 
-go 1.21
-
-toolchain go1.21.4
+go 1.26.0
 
 require (
 	gopkg.in/go-ini/ini.v1 v1.67.0

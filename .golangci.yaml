@@ -1,0 +1,24 @@
+version: "2"
+
+linters:
+  enable:
+    - gocritic
+    - misspell
+    - revive
+
+  exclusions:
+    rules:
+      # The tests are reworked to stop changing the process environment.
+      - path: _test\.go
+        linters:
+          - errcheck
+        text: os\.(Setenv|Unsetenv|Remove|RemoveAll)
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0

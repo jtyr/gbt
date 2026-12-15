@@ -1,7 +1,6 @@
 package azure
 
 import (
-	"io/ioutil"
 	"os"
 	"os/user"
 	"path/filepath"
@@ -65,7 +64,7 @@ func TestInit(t *testing.T) {
 		tmp := os.TempDir()
 
 		// Create faked home and config directory
-		tmpDir, err := ioutil.TempDir(tmp, "testAzure")
+		tmpDir, err := os.MkdirTemp(tmp, "testAzure")
 		if err != nil {
 			t.Errorf("failed to create temp home dir: %s", err)
 		}
@@ -83,7 +82,7 @@ func TestInit(t *testing.T) {
 		// Write config
 		if test.config != "" {
 			config := filepath.Join(tmpDir, ".azure", "config")
-			if err := ioutil.WriteFile(config, []byte(test.config), 0644); err != nil {
+			if err := os.WriteFile(config, []byte(test.config), 0644); err != nil {
 				t.Errorf("failed to write config file: %s", err)
 			}
 		}
@@ -91,7 +90,7 @@ func TestInit(t *testing.T) {
 		// Write clouds.config
 		if test.cloudsConfig != "" {
 			cloudsConfig := filepath.Join(tmpDir, ".azure", "clouds.config")
-			if err := ioutil.WriteFile(cloudsConfig, []byte(test.cloudsConfig), 0644); err != nil {
+			if err := os.WriteFile(cloudsConfig, []byte(test.cloudsConfig), 0644); err != nil {
 				t.Errorf("failed to write clouds.config file: %s", err)
 			}
 		}
@@ -99,7 +98,7 @@ func TestInit(t *testing.T) {
 		// Write azureProfile.json
 		if test.azureProfile != "" {
 			azureProfile := filepath.Join(tmpDir, ".azure", "azureProfile.json")
-			if err := ioutil.WriteFile(azureProfile, []byte(test.azureProfile), 0644); err != nil {
+			if err := os.WriteFile(azureProfile, []byte(test.azureProfile), 0644); err != nil {
 				t.Errorf("failed to write azureProfile.json file: %s", err)
 			}
 		}

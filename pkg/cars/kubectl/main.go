@@ -1,3 +1,4 @@
+// Package kubectl implements the car which shows the current Kubernetes context and namespace.
 package kubectl
 
 import (

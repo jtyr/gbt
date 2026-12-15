@@ -19,7 +19,7 @@ function GbtCarHostname() {
         uaFormat='{{ Admin }}'
     fi
 
-    # shellcheck disable=SC2034
+    # shellcheck disable=SC2034,SC2154
     GBT_CAR=(
         [model-root-Bg]=${GBT_CAR_HOSTNAME_BG:-$defaultRootBg}
         [model-root-Fg]=${GBT_CAR_HOSTNAME_FG:-$defaultRootFg}

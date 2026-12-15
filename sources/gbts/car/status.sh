@@ -76,6 +76,7 @@ function GbtCarStatus() {
         defaultDetailsFormat=${GBT_CAR_STATUS_DETAILS_FORMAT-$defaultDetailsFormat}
     fi
 
+    # shellcheck disable=SC2034,SC2154
     GBT_CAR=(
         [model-root-Bg]=${GBT_CAR_STATUS_BG:-$defaultRootBg}
         [model-root-Fg]=${GBT_CAR_STATUS_FG:-$defaultRootFg}
@@ -122,7 +123,7 @@ function GbtCarStatus() {
     )
 
     if [[ $1 == 0 ]]; then
-        # shellcheck disable=SC2034
+        # shellcheck disable=SC2034,SC2154
         GBT_CAR[display]=${GBT_CAR_STATUS_DISPLAY:-0}
     fi
 }

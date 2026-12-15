@@ -1,7 +1,7 @@
+// Package dir implements the car which shows the current directory.
 package dir
 
 import (
-	"fmt"
 	"os"
 	"os/user"
 	"strings"
@@ -54,13 +54,14 @@ func getDir() (ret string) {
 		ret += dirs[0]
 	}
 
-	if pwd == sep {
+	switch pwd {
+	case sep:
 		ret += dirSep
-	} else if pwd == fmt.Sprintf("%s%s", sep, sep) {
-		ret += fmt.Sprintf("%s%s", dirSep, dirSep)
-	} else if pwd == "~" {
+	case sep + sep:
+		ret += dirSep + dirSep
+	case "~":
 		ret += pwd
-	} else {
+	default:
 		ret += strings.Join(dirs[(dirsLen-depth):], dirSep)
 	}
 

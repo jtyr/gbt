@@ -27,9 +27,9 @@ func TestMain(t *testing.T) {
 	myPrint("")
 
 	// Redefine some functions
-	exit = func(i int) {}
+	exit = func(_ int) {}
 	printDefaults = func() {}
-	myPrint = func(s string) {
+	myPrint = func(_ string) {
 		ran = true
 	}
 

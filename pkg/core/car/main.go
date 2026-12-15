@@ -1,3 +1,4 @@
+// Package car provides the base Car type and the color and format handling shared by all cars.
 package car
 
 import (
@@ -178,12 +179,13 @@ func (c *Car) GetColor(name string, isFg bool) (ret string) {
 		esc = "\\e"
 	}
 
-	if name == "RESETALL" {
+	switch name {
+	case "RESETALL":
 		seq = fmt.Sprintf("%s[0m", esc)
-	} else if name == "default" {
+	case "default":
 		// Default
 		seq = fmt.Sprintf("%s[%s9m", esc, kind)
-	} else {
+	default:
 		if val, ok := colors[name]; ok {
 			if forceHigherColors {
 				val = higherColors[name]
@@ -276,14 +278,17 @@ func (c *Car) GetFormat(name string, end bool) (ret string) {
 // decorateShell decorates the string with shell-specific closure.
 func decorateShell(seq string) (ret string) {
 	if len(seq) == 0 {
-		ret = ""
-	} else if Shell == "zsh" {
+		return ""
+	}
+
+	switch Shell {
+	case "zsh":
 		ret = fmt.Sprintf("%%{%s%%}", seq)
-	} else if Shell == "_bash" {
+	case "_bash":
 		ret = fmt.Sprintf("\\[%s\\]", seq)
-	} else if Shell == "plain" {
-		ret = fmt.Sprintf("%s", seq)
-	} else {
+	case "plain":
+		ret = seq
+	default:
 		// bash
 		ret = fmt.Sprintf("\001%s\002", seq)
 	}

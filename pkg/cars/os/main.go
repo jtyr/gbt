@@ -1,3 +1,4 @@
+// Package os implements the car which shows the operating system.
 package os
 
 import (
@@ -87,7 +88,7 @@ func getOsName() string {
 			return osName
 		}
 
-		defer file.Close()
+		defer func() { _ = file.Close() }()
 
 		scanner := bufio.NewScanner(file)
 		scanner.Split(bufio.ScanLines)
@@ -96,8 +97,8 @@ func getOsName() string {
 			line := scanner.Text()
 
 			if len(line) > 3 && line[:3] == "ID=" {
-				id := strings.Replace(
-					strings.Replace(line[3:], "\"", "", -1), "'", "", -1)
+				id := strings.ReplaceAll(
+					strings.ReplaceAll(line[3:], "\"", ""), "'", "")
 
 				if _, ok := symbols[id]; ok {
 					osName = id

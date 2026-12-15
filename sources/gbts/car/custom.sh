@@ -50,7 +50,7 @@ function GbtCarCustom() {
         fi
     fi
 
-    # shellcheck disable=SC2034
+    # shellcheck disable=SC2034,SC2154
     GBT_CAR=(
         [model-root-Bg]=${!C_BG:-$defaultRootBg}
         [model-root-Fg]=${!C_FG:-$defaultRootFg}

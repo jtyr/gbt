@@ -1,3 +1,4 @@
+// Package status implements the car which shows the exit status of the last command.
 package status
 
 import (

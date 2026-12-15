@@ -85,7 +85,7 @@ function GbtCarAzure() {
     GbtDecorateUnicode "${GBT_CAR_AZURE_ICON_TEXT-'\xef\xb4\x83'}"
     local defaultIconText=$GBT__RETVAL
 
-    # shellcheck disable=SC2034
+    # shellcheck disable=SC2034,SC2154
     GBT_CAR=(
         [model-root-Bg]=${GBT_CAR_AZURE_BG:-$defaultRootBg}
         [model-root-Fg]=${GBT_CAR_AZURE_FG:-$defaultRootFg}

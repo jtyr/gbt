@@ -36,7 +36,7 @@ function GbtCarKubectl() {
     GbtDecorateUnicode "${GBT_CAR_KUBECTL_ICON_TEXT-'\xe2\x8e\x88'}"
     local defaultIconText=$GBT__RETVAL
 
-    # shellcheck disable=SC2034
+    # shellcheck disable=SC2034,SC2154
     GBT_CAR=(
         [model-root-Bg]=${GBT_CAR_KUBECTL_BG:-$defaultRootBg}
         [model-root-Fg]=${GBT_CAR_KUBECTL_FG:-$defaultRootFg}

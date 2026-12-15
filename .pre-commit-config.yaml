@@ -1,0 +1,83 @@
+exclude: ^vendor/
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: end-of-file-fixer
+        name: Fix end of files
+
+      - id: trailing-whitespace
+        name: Trim trailing whitespace
+        args:
+          - --markdown-linebreak-ext=md,markdown
+
+      - id: mixed-line-ending
+        name: Check mixed line endings
+        args:
+          - --fix=lf
+
+      - id: check-json
+        name: Check JSON files
+
+      - id: check-yaml
+        name: Check YAML files
+
+      - id: check-executables-have-shebangs
+        name: Check executables have shebangs
+
+      - id: check-shebang-scripts-are-executable
+        name: Check scripts with shebangs are executable
+
+  - repo: https://github.com/adrienverge/yamllint
+    rev: v1.38.0
+    hooks:
+      - id: yamllint
+        name: Lint YAML files
+        args:
+          - --strict
+
+  - repo: https://github.com/igorshubovych/markdownlint-cli
+    rev: v0.50.1
+    hooks:
+      - id: markdownlint
+        name: Lint Markdown files
+
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: v0.11.0.1
+    hooks:
+      - id: shellcheck
+        name: Lint shell scripts
+        # Replaced by GoReleaser
+        exclude: ^dist/
+
+  - repo: https://github.com/python-jsonschema/check-jsonschema
+    rev: 0.40.0
+    hooks:
+      - id: check-github-workflows
+        name: Validate GitHub Workflows
+
+      - id: check-dependabot
+        name: Validate Dependabot config
+
+  - repo: https://github.com/golangci/golangci-lint
+    rev: v2.16.0
+    hooks:
+      - id: golangci-lint-full
+        name: Lint Go code
+
+  - repo: local
+    hooks:
+      - id: go-mod-tidy
+        name: Check go.mod and go.sum are tidy
+        entry: go mod tidy -diff
+        language: system
+        files: (\.go|^go\.(mod|sum))$
+        pass_filenames: false
+
+      - id: go-test
+        name: Run Go tests
+        entry: go test ./...
+        language: system
+        files: (\.go|^go\.(mod|sum))$
+        pass_filenames: false

@@ -80,7 +80,7 @@ function GbtCarExecTime() {
         exectime=$(echo "${hours%%.*} ${mins%%.*} ${secs%%.*} ${subsecs:1:$precision+1}" | awk '{printf "%.2d:%.2d:%02d%s", $1, $2, $3, $4 }')
     fi
 
-    # shellcheck disable=SC2034
+    # shellcheck disable=SC2034,SC2154
     GBT_CAR=(
         [model-root-Bg]=${GBT_CAR_EXECTIME_BG:-$defaultRootBg}
         [model-root-Fg]=${GBT_CAR_EXECTIME_FG:-$defaultRootFg}
