@@ -9,7 +9,7 @@ import (
 
 	"github.com/jtyr/gbt/pkg/core/car"
 
-	"gopkg.in/go-ini/ini.v1"
+	"gopkg.in/ini.v1"
 )
 
 // Car inherits the core.Car.
